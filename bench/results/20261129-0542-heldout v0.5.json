@@ -1,0 +1,4053 @@
+{
+ "label": "heldout v0.5",
+ "tools": [
+  "modules",
+  "semgrep",
+  "bandit"
+ ],
+ "date": "2026-11-29 05:42",
+ "set": "heldout (82 cases)",
+ "summary": {
+  "cases": 82,
+  "errors": 0,
+  "top": {
+   "1": 23.2,
+   "5": 32.9,
+   "10": 37.8,
+   "25": 42.7,
+   "50": 43.9
+  },
+  "top_file": {
+   "5": 41.5,
+   "10": 47.6,
+   "25": 53.7
+  },
+  "mrr": 0.282,
+  "class_top": {
+   "5": 41.5,
+   "10": 42.7
+  },
+  "chance_top10": 20.3,
+  "failed_tools": {},
+  "ci_function": [
+   39.4,
+   60.6
+  ],
+  "ci_top10": [
+   28.1,
+   48.6
+  ],
+  "recall": {
+   "line": 43.9,
+   "function": 50.0,
+   "file": 61.0
+  },
+  "recall_any_class": {
+   "line": 51.2,
+   "function": 61.0,
+   "file": 86.6
+  },
+  "recall_function_top10": 36.6,
+  "median_findings": 50,
+  "seconds": 702,
+  "by_class": {
+   "code-injection": {
+    "cases": 9,
+    "function": 44,
+    "file": 67
+   },
+   "command-injection": {
+    "cases": 6,
+    "function": 50,
+    "file": 50
+   },
+   "deserialisation": {
+    "cases": 8,
+    "function": 100,
+    "file": 100
+   },
+   "open-redirect": {
+    "cases": 7,
+    "function": 86,
+    "file": 100
+   },
+   "path-traversal": {
+    "cases": 9,
+    "function": 56,
+    "file": 56
+   },
+   "prototype-pollution": {
+    "cases": 1,
+    "function": 0,
+    "file": 0
+   },
+   "redos": {
+    "cases": 14,
+    "function": 21,
+    "file": 29
+   },
+   "sql-injection": {
+    "cases": 5,
+    "function": 60,
+    "file": 60
+   },
+   "ssrf": {
+    "cases": 8,
+    "function": 38,
+    "file": 75
+   },
+   "xss": {
+    "cases": 12,
+    "function": 25,
+    "file": 42
+   },
+   "xxe": {
+    "cases": 3,
+    "function": 100,
+    "file": 100
+   }
+  },
+  "by_tool": {
+   "bandit": {
+    "function": 20.7,
+    "file": 23.2
+   },
+   "codemap": {
+    "function": 19.5,
+    "file": 19.5
+   },
+   "modules": {
+    "function": 47.6,
+    "file": 59.8
+   },
+   "semgrep": {
+    "function": 13.4,
+    "file": 14.6
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "GHSA-jx3q-5rgf-vrrr",
+   "cve": "CVE-2023-37659",
+   "cls": "code-injection",
+   "repo": "refraction-ray/xalpha",
+   "findings": 50,
+   "seconds": 6.415051460266113,
+   "best": {
+    "level": "file",
+    "same_class": true,
+    "rank": 3,
+    "tools": [
+     "bandit",
+     "semgrep"
+    ],
+    "finding": 2,
+    "location": "xalpha/info.py:584",
+    "cwe": [
+     "CWE-95",
+     "CWE-78"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "file",
+     "same_class": true,
+     "rank": 3,
+     "tools": [
+      "bandit",
+      "semgrep"
+     ],
+     "finding": 2,
+     "location": "xalpha/info.py:584",
+     "cwe": [
+      "CWE-95",
+      "CWE-78"
+     ]
+    },
+    "modules": {
+     "level": "file",
+     "same_class": true,
+     "rank": 41,
+     "tools": [
+      "modules"
+     ],
+     "finding": 40,
+     "location": "xalpha/info.py:584",
+     "cwe": [
+      "CWE-94"
+     ]
+    },
+    "bandit": {
+     "level": "file",
+     "same_class": true,
+     "rank": 3,
+     "tools": [
+      "bandit",
+      "semgrep"
+     ],
+     "finding": 2,
+     "location": "xalpha/info.py:584",
+     "cwe": [
+      "CWE-95",
+      "CWE-78"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "file": 3
+   },
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-6v92-r5mx-h5fx",
+   "cve": "CVE-2025-5120",
+   "cls": "code-injection",
+   "repo": "huggingface/smolagents",
+   "findings": 120,
+   "seconds": 4.729705572128296,
+   "best": {
+    "level": "file",
+    "same_class": true,
+    "rank": 9,
+    "tools": [
+     "modules"
+    ],
+    "finding": 8,
+    "location": "src/smolagents/local_python_executor.py:1162",
+    "cwe": [
+     "CWE-94"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "file",
+     "same_class": true,
+     "rank": 9,
+     "tools": [
+      "modules"
+     ],
+     "finding": 8,
+     "location": "src/smolagents/local_python_executor.py:1162",
+     "cwe": [
+      "CWE-94"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "file": 9
+   },
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-37g4-qqqv-7m99",
+   "cve": "CVE-2026-33310",
+   "cls": "code-injection",
+   "repo": "intake/intake",
+   "findings": 432,
+   "seconds": 140.10222101211548,
+   "best": {
+    "level": "function",
+    "same_class": true,
+    "rank": 10,
+    "tools": [
+     "bandit",
+     "modules"
+    ],
+    "finding": 9,
+    "location": "intake/catalog/utils.py:168",
+    "cwe": [
+     "CWE-88",
+     "CWE-78"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "function",
+     "same_class": true,
+     "rank": 10,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 9,
+     "location": "intake/catalog/utils.py:168",
+     "cwe": [
+      "CWE-88",
+      "CWE-78"
+     ]
+    },
+    "bandit": {
+     "level": "function",
+     "same_class": true,
+     "rank": 10,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 9,
+     "location": "intake/catalog/utils.py:168",
+     "cwe": [
+      "CWE-88",
+      "CWE-78"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "file": 4,
+    "function": 10
+   },
+   "chance10": 0.0458,
+   "class_rank": 5,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-793v-gxfp-9q9h",
+   "cve": "CVE-2025-25362",
+   "cls": "code-injection",
+   "repo": "explosion/spacy-llm",
+   "findings": 356,
+   "seconds": 5.763364791870117,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "modules"
+    ],
+    "finding": 0,
+    "location": "spacy_llm/tasks/builtin_task.py:67",
+    "cwe": [
+     "CWE-79",
+     "CWE-94"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "spacy_llm/tasks/builtin_task.py:67",
+     "cwe": [
+      "CWE-79",
+      "CWE-94"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "spacy_llm/tasks/builtin_task.py:67",
+     "cwe": [
+      "CWE-79",
+      "CWE-94"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.0555,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-cpwx-vrp4-4pq7",
+   "cve": "CVE-2025-27516",
+   "cls": "code-injection",
+   "repo": "pallets/jinja",
+   "findings": 117,
+   "seconds": 3.671572685241699,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 7,
+    "tools": [
+     "bandit",
+     "codemap",
+     "modules"
+    ],
+    "finding": 6,
+    "location": "src/jinja2/filters.py:819",
+    "cwe": [
+     "CWE-79"
+    ]
+   },
+   "per_tool": {
+    "modules": null,
+    "codemap": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-33c7-2mpw-hg34",
+   "cve": "CVE-2020-7694",
+   "cls": "code-injection",
+   "repo": "encode/uvicorn",
+   "findings": 15,
+   "seconds": 3.142338514328003,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-8xwf-cr4r-856r",
+   "cve": "CVE-2026-28370",
+   "cls": "code-injection",
+   "repo": "openstack/vitrage",
+   "findings": 68,
+   "seconds": 6.416008949279785,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 4,
+    "tools": [
+     "modules"
+    ],
+    "finding": 3,
+    "location": "vitrage/graph/query.py:70",
+    "cwe": [
+     "CWE-94"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 25,
+     "tools": [
+      "bandit",
+      "codemap",
+      "semgrep"
+     ],
+     "finding": 24,
+     "location": "vitrage/graph/query.py:70",
+     "cwe": [
+      "CWE-95",
+      "CWE-78"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 4,
+     "tools": [
+      "modules"
+     ],
+     "finding": 3,
+     "location": "vitrage/graph/query.py:70",
+     "cwe": [
+      "CWE-94"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 25,
+     "tools": [
+      "bandit",
+      "codemap",
+      "semgrep"
+     ],
+     "finding": 24,
+     "location": "vitrage/graph/query.py:70",
+     "cwe": [
+      "CWE-95",
+      "CWE-78"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 25,
+     "tools": [
+      "bandit",
+      "codemap",
+      "semgrep"
+     ],
+     "finding": 24,
+     "location": "vitrage/graph/query.py:70",
+     "cwe": [
+      "CWE-95",
+      "CWE-78"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 4,
+    "function": 4,
+    "file": 4
+   },
+   "chance10": 0.2744,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-pxrr-hq57-q35p",
+   "cve": "CVE-2026-33154",
+   "cls": "code-injection",
+   "repo": "dynaconf/dynaconf",
+   "findings": 378,
+   "seconds": 5.553602457046509,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "modules"
+    ],
+    "finding": 0,
+    "location": "dynaconf/utils/parse_conf.py:21",
+    "cwe": [
+     "CWE-79",
+     "CWE-94"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "dynaconf/utils/parse_conf.py:21",
+     "cwe": [
+      "CWE-79",
+      "CWE-94"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "dynaconf/utils/parse_conf.py:21",
+     "cwe": [
+      "CWE-79",
+      "CWE-94"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.0523,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-59j8-776v-xxxg",
+   "cve": "CVE-2024-21624",
+   "cls": "code-injection",
+   "repo": "nonebot/nonebot2",
+   "findings": 27,
+   "seconds": 3.9061317443847656,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-hj3w-wrh4-44vp",
+   "cve": "CVE-2024-52803",
+   "cls": "command-injection",
+   "repo": "hiyouga/LLaMA-Factory",
+   "findings": 86,
+   "seconds": 5.821572303771973,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 2,
+    "tools": [
+     "bandit",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 1,
+    "location": "src/llamafactory/webui/runner.py:323",
+    "cwe": [
+     "CWE-78"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 1,
+     "location": "src/llamafactory/webui/runner.py:323",
+     "cwe": [
+      "CWE-78"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 1,
+     "location": "src/llamafactory/webui/runner.py:323",
+     "cwe": [
+      "CWE-78"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 1,
+     "location": "src/llamafactory/webui/runner.py:323",
+     "cwe": [
+      "CWE-78"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 2,
+    "function": 2,
+    "file": 2
+   },
+   "chance10": 0.1163,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-w873-xcqq-x922",
+   "cve": "CVE-2020-19001",
+   "cls": "command-injection",
+   "repo": "tankywoo/simiki",
+   "findings": 32,
+   "seconds": 3.3603131771087646,
+   "best": {
+    "level": "line",
+    "same_class": false,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "codemap",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 0,
+    "location": "simiki/generators.py:211",
+    "cwe": [
+     "CWE-502",
+     "CWE-20"
+    ]
+   },
+   "per_tool": {
+    "semgrep": null,
+    "modules": null,
+    "codemap": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-3783-62vc-jr7x",
+   "cve": "CVE-2024-5023",
+   "cls": "command-injection",
+   "repo": "Netflix/consoleme",
+   "findings": 130,
+   "seconds": 6.186184406280518,
+   "best": {
+    "level": "line",
+    "same_class": false,
+    "rank": 14,
+    "tools": [
+     "codemap"
+    ],
+    "finding": 13,
+    "location": "consoleme/lib/templated_resources/requests.py:85",
+    "cwe": [
+     "CWE-22"
+    ]
+   },
+   "per_tool": {
+    "semgrep": null,
+    "modules": null,
+    "codemap": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-3qr5-h7w4-3gx3",
+   "cve": "CVE-2019-7537",
+   "cls": "command-injection",
+   "repo": "pytroll/donfig",
+   "findings": 49,
+   "seconds": 3.2989678382873535,
+   "best": {
+    "level": "line",
+    "same_class": false,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "codemap",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 0,
+    "location": "donfig/config_obj.py:189",
+    "cwe": [
+     "CWE-502",
+     "CWE-20"
+    ]
+   },
+   "per_tool": {
+    "semgrep": null,
+    "modules": null,
+    "codemap": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-8p42-7597-p2f6",
+   "cve": "CVE-2023-1000",
+   "cls": "command-injection",
+   "repo": "cyanomiko/dcnnt-py",
+   "findings": 48,
+   "seconds": 3.061785936355591,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 4,
+    "tools": [
+     "bandit",
+     "modules"
+    ],
+    "finding": 3,
+    "location": "dcnnt/plugins/notifications.py:58",
+    "cwe": [
+     "CWE-78"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 4,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 3,
+     "location": "dcnnt/plugins/notifications.py:58",
+     "cwe": [
+      "CWE-78"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 4,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 3,
+     "location": "dcnnt/plugins/notifications.py:58",
+     "cwe": [
+      "CWE-78"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 4,
+    "function": 4,
+    "file": 4
+   },
+   "chance10": 0.2083,
+   "class_rank": 4,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-8434-v7xw-8m9x",
+   "cve": "CVE-2021-21386",
+   "cls": "command-injection",
+   "repo": "dwisiswant0/apkleaks",
+   "findings": 5,
+   "seconds": 2.916280508041382,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "modules"
+    ],
+    "finding": 0,
+    "location": "apkleaks/apkleaks.py:88",
+    "cwe": [
+     "CWE-78"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "apkleaks/apkleaks.py:88",
+     "cwe": [
+      "CWE-78"
+     ]
+    },
+    "codemap": null,
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "apkleaks/apkleaks.py:88",
+     "cwe": [
+      "CWE-78"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 1.0,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-vg8g-jpm9-jh8r",
+   "cve": "CVE-2017-16616",
+   "cls": "deserialisation",
+   "repo": "Stranger6667/pyanyapi",
+   "findings": 5,
+   "seconds": 2.874962329864502,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 0,
+    "location": "pyanyapi/interfaces.py:277",
+    "cwe": [
+     "CWE-502",
+     "CWE-20"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "pyanyapi/interfaces.py:277",
+     "cwe": [
+      "CWE-502",
+      "CWE-20"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "pyanyapi/interfaces.py:277",
+     "cwe": [
+      "CWE-502",
+      "CWE-20"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "pyanyapi/interfaces.py:277",
+     "cwe": [
+      "CWE-502",
+      "CWE-20"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 1.0,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-vrcf-g539-x6h3",
+   "cve": "CVE-2019-17206",
+   "cls": "deserialisation",
+   "repo": "frostming/rediswrapper",
+   "findings": 34,
+   "seconds": 3.8104538917541504,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "codemap",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 0,
+    "location": "rediswrapper/models.py:206",
+    "cwe": [
+     "CWE-502"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "rediswrapper/models.py:206",
+     "cwe": [
+      "CWE-502"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "rediswrapper/models.py:206",
+     "cwe": [
+      "CWE-502"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "rediswrapper/models.py:206",
+     "cwe": [
+      "CWE-502"
+     ]
+    },
+    "bandit": {
+     "level": "file",
+     "same_class": true,
+     "rank": 6,
+     "tools": [
+      "bandit"
+     ],
+     "finding": 5,
+     "location": "rediswrapper/models.py:8",
+     "cwe": [
+      "CWE-502"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.2941,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-7c4h-w765-6pwg",
+   "cve": "CVE-2018-1000167",
+   "cls": "deserialisation",
+   "repo": "OISF/suricata-update",
+   "findings": 51,
+   "seconds": 4.164385795593262,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 2,
+    "tools": [
+     "bandit",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 1,
+    "location": "suricata/update/config.py:142",
+    "cwe": [
+     "CWE-502",
+     "CWE-20"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 1,
+     "location": "suricata/update/config.py:142",
+     "cwe": [
+      "CWE-502",
+      "CWE-20"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 1,
+     "location": "suricata/update/config.py:142",
+     "cwe": [
+      "CWE-502",
+      "CWE-20"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 26,
+     "tools": [
+      "bandit",
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 25,
+     "location": "suricata/update/config.py:136",
+     "cwe": [
+      "CWE-502",
+      "CWE-20"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 1,
+     "location": "suricata/update/config.py:142",
+     "cwe": [
+      "CWE-502",
+      "CWE-20"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 2,
+    "function": 2,
+    "file": 2
+   },
+   "chance10": 0.5948,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-pgp9-g5q8-j3wp",
+   "cve": "CVE-2025-5148",
+   "cls": "deserialisation",
+   "repo": "FunAudioLLM/InspireMusic",
+   "findings": 165,
+   "seconds": 4.102384090423584,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 11,
+    "tools": [
+     "bandit",
+     "codemap",
+     "modules"
+    ],
+    "finding": 10,
+    "location": "inspiremusic/cli/model.py:84",
+    "cwe": [
+     "CWE-502"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 11,
+     "tools": [
+      "bandit",
+      "codemap",
+      "modules"
+     ],
+     "finding": 10,
+     "location": "inspiremusic/cli/model.py:84",
+     "cwe": [
+      "CWE-502"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 11,
+     "tools": [
+      "bandit",
+      "codemap",
+      "modules"
+     ],
+     "finding": 10,
+     "location": "inspiremusic/cli/model.py:84",
+     "cwe": [
+      "CWE-502"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 11,
+     "tools": [
+      "bandit",
+      "codemap",
+      "modules"
+     ],
+     "finding": 10,
+     "location": "inspiremusic/cli/model.py:84",
+     "cwe": [
+      "CWE-502"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 11,
+    "function": 11,
+    "file": 11
+   },
+   "chance10": 0.1179,
+   "class_rank": 5,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-378x-6p4f-8jgm",
+   "cve": "CVE-2025-54886",
+   "cls": "deserialisation",
+   "repo": "skops-dev/skops",
+   "findings": 236,
+   "seconds": 3.5383832454681396,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 6,
+    "tools": [
+     "modules"
+    ],
+    "finding": 5,
+    "location": "skops/card/_model_card.py:260",
+    "cwe": [
+     "CWE-502"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 6,
+     "tools": [
+      "modules"
+     ],
+     "finding": 5,
+     "location": "skops/card/_model_card.py:260",
+     "cwe": [
+      "CWE-502"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 6,
+    "function": 6,
+    "file": 6
+   },
+   "chance10": 0.0424,
+   "class_rank": 3,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-v5f6-hjmf-9mc5",
+   "cve": "CVE-2023-49297",
+   "cls": "deserialisation",
+   "repo": "iterative/PyDrive2",
+   "findings": 45,
+   "seconds": 3.1555142402648926,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "codemap",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 0,
+    "location": "pydrive2/settings.py:117",
+    "cwe": [
+     "CWE-502"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "pydrive2/settings.py:117",
+     "cwe": [
+      "CWE-502"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "pydrive2/settings.py:117",
+     "cwe": [
+      "CWE-502"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "pydrive2/settings.py:117",
+     "cwe": [
+      "CWE-502"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.2222,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-297x-2qf3-jrj3",
+   "cve": "CVE-2024-23730",
+   "cls": "deserialisation",
+   "repo": "run-llama/llama-hub",
+   "findings": 275,
+   "seconds": 7.859562158584595,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 14,
+    "tools": [
+     "bandit",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 13,
+    "location": "llama_hub/tools/chatgpt_plugin/base.py:34",
+    "cwe": [
+     "CWE-502",
+     "CWE-20"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 14,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 13,
+     "location": "llama_hub/tools/chatgpt_plugin/base.py:34",
+     "cwe": [
+      "CWE-502",
+      "CWE-20"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 14,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 13,
+     "location": "llama_hub/tools/chatgpt_plugin/base.py:34",
+     "cwe": [
+      "CWE-502",
+      "CWE-20"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 14,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 13,
+     "location": "llama_hub/tools/chatgpt_plugin/base.py:34",
+     "cwe": [
+      "CWE-502",
+      "CWE-20"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 14,
+    "function": 14,
+    "file": 14
+   },
+   "chance10": 0.0715,
+   "class_rank": 3,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-74vm-8frp-7w68",
+   "cve": "CVE-2026-25632",
+   "cls": "deserialisation",
+   "repo": "WaterFutures/EPyT-Flow",
+   "findings": 9,
+   "seconds": 5.172516584396362,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 2,
+    "tools": [
+     "modules"
+    ],
+    "finding": 1,
+    "location": "epyt_flow/serialization.py:280",
+    "cwe": [
+     "CWE-502"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "modules"
+     ],
+     "finding": 1,
+     "location": "epyt_flow/serialization.py:280",
+     "cwe": [
+      "CWE-502"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 2,
+    "function": 2,
+    "file": 2
+   },
+   "chance10": 1.0,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-6hx8-3wjj-gr8g",
+   "cve": "CVE-2026-54770",
+   "cls": "open-redirect",
+   "repo": "Pylons/webob",
+   "findings": 40,
+   "seconds": 4.187105894088745,
+   "best": {
+    "level": "file",
+    "same_class": true,
+    "rank": 4,
+    "tools": [
+     "modules"
+    ],
+    "finding": 3,
+    "location": "src/webob/response.py:1093",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "file",
+     "same_class": true,
+     "rank": 4,
+     "tools": [
+      "modules"
+     ],
+     "finding": 3,
+     "location": "src/webob/response.py:1093",
+     "cwe": [
+      "CWE-601"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 4
+   },
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-g4rf-pc26-6hmr",
+   "cve": "CVE-2021-21377",
+   "cls": "open-redirect",
+   "repo": "ome/omero-web",
+   "findings": 374,
+   "seconds": 6.688435792922974,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 5,
+    "tools": [
+     "modules"
+    ],
+    "finding": 4,
+    "location": "omeroweb/webclient/views.py:2895",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "semgrep": null,
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 5,
+     "tools": [
+      "modules"
+     ],
+     "finding": 4,
+     "location": "omeroweb/webclient/views.py:2895",
+     "cwe": [
+      "CWE-601"
+     ]
+    },
+    "codemap": {
+     "level": "function",
+     "same_class": true,
+     "rank": 115,
+     "tools": [
+      "codemap"
+     ],
+     "finding": 114,
+     "location": "omeroweb/webclient/views.py:2942",
+     "cwe": [
+      "CWE-601"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 3,
+    "line": 5,
+    "function": 5
+   },
+   "chance10": 0.1031,
+   "class_rank": 2,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-w832-gg5g-x44m",
+   "cve": "CVE-2025-64481",
+   "cls": "open-redirect",
+   "repo": "simonw/datasette",
+   "findings": 193,
+   "seconds": 4.689699649810791,
+   "best": {
+    "level": "function",
+    "same_class": true,
+    "rank": 55,
+    "tools": [
+     "modules"
+    ],
+    "finding": 54,
+    "location": "datasette/app.py:2199",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "semgrep": null,
+    "modules": {
+     "level": "function",
+     "same_class": true,
+     "rank": 55,
+     "tools": [
+      "modules"
+     ],
+     "finding": 54,
+     "location": "datasette/app.py:2199",
+     "cwe": [
+      "CWE-601"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 22,
+    "function": 55
+   },
+   "chance10": 0.0518,
+   "class_rank": 11,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-q3m9-9fj2-mfwr",
+   "cve": "CVE-2021-32806",
+   "cls": "open-redirect",
+   "repo": "plone/Products.isurlinportal",
+   "findings": 6,
+   "seconds": 3.2650699615478516,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "modules"
+    ],
+    "finding": 0,
+    "location": "Products/isurlinportal/__init__.py:128",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "modules"
+     ],
+     "finding": 0,
+     "location": "Products/isurlinportal/__init__.py:128",
+     "cwe": [
+      "CWE-601"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 1.0,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-6rmf-cv6p-4h27",
+   "cve": "CVE-2022-4589",
+   "cls": "open-redirect",
+   "repo": "cyface/django-termsandconditions",
+   "findings": 20,
+   "seconds": 3.3465137481689453,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "codemap",
+     "modules"
+    ],
+    "finding": 0,
+    "location": "termsandconditions/views.py:89",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "termsandconditions/views.py:89",
+     "cwe": [
+      "CWE-601"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "termsandconditions/views.py:89",
+     "cwe": [
+      "CWE-601"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.7632,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-9x43-5qcq-h79q",
+   "cve": "CVE-2021-46898",
+   "cls": "open-redirect",
+   "repo": "sehmaschine/django-grappelli",
+   "findings": 71,
+   "seconds": 3.617478847503662,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "codemap",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 0,
+    "location": "grappelli/views/switch.py:39",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "grappelli/views/switch.py:39",
+     "cwe": [
+      "CWE-601"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "grappelli/views/switch.py:39",
+     "cwe": [
+      "CWE-601"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "grappelli/views/switch.py:39",
+     "cwe": [
+      "CWE-601"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.5431,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-5923-r76v-mprm",
+   "cve": "CVE-2025-67502",
+   "cls": "open-redirect",
+   "repo": "remram44/taguette",
+   "findings": 99,
+   "seconds": 4.009687185287476,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 25,
+    "tools": [
+     "codemap",
+     "modules"
+    ],
+    "finding": 24,
+    "location": "taguette/web/views.py:144",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 25,
+     "tools": [
+      "codemap",
+      "modules"
+     ],
+     "finding": 24,
+     "location": "taguette/web/views.py:144",
+     "cwe": [
+      "CWE-601"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 25,
+     "tools": [
+      "codemap",
+      "modules"
+     ],
+     "finding": 24,
+     "location": "taguette/web/views.py:144",
+     "cwe": [
+      "CWE-601"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 16,
+    "line": 25,
+    "function": 25
+   },
+   "chance10": 0.1927,
+   "class_rank": 3,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-6wcv-rj3c-mhv3",
+   "cve": "CVE-2026-123368",
+   "cls": "path-traversal",
+   "repo": "tmatens/compose-lint",
+   "findings": 163,
+   "seconds": 5.459393739700317,
+   "best": {
+    "level": "function",
+    "same_class": false,
+    "rank": 51,
+    "tools": [
+     "bandit"
+    ],
+    "finding": 50,
+    "location": "src/compose_lint/parser.py:2093",
+    "cwe": [
+     "CWE-703"
+    ]
+   },
+   "per_tool": {
+    "modules": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-f42x-p2mx-hm8r",
+   "cve": "CVE-2026-50558",
+   "cls": "path-traversal",
+   "repo": "brightio/penelope",
+   "findings": 78,
+   "seconds": 138.97303342819214,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 0,
+    "location": "penelope.py:3418",
+    "cwe": [
+     "CWE-22"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "penelope.py:3418",
+     "cwe": [
+      "CWE-22"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "penelope.py:3418",
+     "cwe": [
+      "CWE-22"
+     ]
+    },
+    "codemap": {
+     "level": "function",
+     "same_class": true,
+     "rank": 25,
+     "tools": [
+      "codemap",
+      "modules"
+     ],
+     "finding": 24,
+     "location": "penelope.py:3511",
+     "cwe": [
+      "CWE-22"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "penelope.py:3418",
+     "cwe": [
+      "CWE-22"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.2414,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-x2pc-fqrw-hc7f",
+   "cve": "CVE-2022-31506",
+   "cls": "path-traversal",
+   "repo": "cmusatyalab/opendiamond",
+   "findings": 145,
+   "seconds": 4.258781909942627,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 53,
+    "tools": [
+     "codemap"
+    ],
+    "finding": 52,
+    "location": "opendiamond/dataretriever/yfcc100m_mysql_store.py:128",
+    "cwe": [
+     "CWE-22"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "file",
+     "same_class": true,
+     "rank": 110,
+     "tools": [
+      "modules"
+     ],
+     "finding": 109,
+     "location": "opendiamond/dataretriever/augment_store.py:181",
+     "cwe": [
+      "CWE-22"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 53,
+     "tools": [
+      "codemap"
+     ],
+     "finding": 52,
+     "location": "opendiamond/dataretriever/yfcc100m_mysql_store.py:128",
+     "cwe": [
+      "CWE-22"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 39,
+    "line": 53,
+    "function": 53
+   },
+   "chance10": 0.069,
+   "class_rank": 11,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-7488-6x3r-23w5",
+   "cve": "CVE-2022-31507",
+   "cls": "path-traversal",
+   "repo": "ganga-devs/ganga",
+   "findings": 2256,
+   "seconds": 23.750286102294922,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1207,
+    "tools": [
+     "modules"
+    ],
+    "finding": 1219,
+    "location": "ganga/GangaGUI/gui/routes.py:659",
+    "cwe": [
+     "CWE-22"
+    ]
+   },
+   "per_tool": {
+    "semgrep": null,
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1207,
+     "tools": [
+      "modules"
+     ],
+     "finding": 1219,
+     "location": "ganga/GangaGUI/gui/routes.py:659",
+     "cwe": [
+      "CWE-22"
+     ]
+    },
+    "codemap": {
+     "level": "function",
+     "same_class": true,
+     "rank": 240,
+     "tools": [
+      "codemap"
+     ],
+     "finding": 239,
+     "location": "ganga/GangaGUI/gui/routes.py:671",
+     "cwe": [
+      "CWE-22"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 70,
+    "function": 240,
+    "line": 1207
+   },
+   "chance10": 0.0132,
+   "class_rank": 35,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-x8wg-4xgc-vr54",
+   "cve": "CVE-2026-71492",
+   "cls": "path-traversal",
+   "repo": "masci/banks",
+   "findings": 9,
+   "seconds": 3.33292818069458,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-cxgv-hp74-jj7r",
+   "cve": "CVE-2026-55074",
+   "cls": "path-traversal",
+   "repo": "chofstede/ansible_jailexec",
+   "findings": 5,
+   "seconds": 3.097137212753296,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 2,
+    "tools": [
+     "modules"
+    ],
+    "finding": 1,
+    "location": "jailexec.py:286",
+    "cwe": [
+     "CWE-22"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "modules"
+     ],
+     "finding": 1,
+     "location": "jailexec.py:286",
+     "cwe": [
+      "CWE-22"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 2,
+    "function": 2,
+    "file": 2
+   },
+   "chance10": 1.0,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-7wgr-7666-7pwj",
+   "cve": "CVE-2020-15141",
+   "cls": "path-traversal",
+   "repo": "triaxtec/openapi-python-client",
+   "findings": 15,
+   "seconds": 3.2169764041900635,
+   "best": {
+    "level": "line",
+    "same_class": false,
+    "rank": 3,
+    "tools": [
+     "bandit",
+     "modules"
+    ],
+    "finding": 2,
+    "location": "openapi_python_client/__init__.py:92",
+    "cwe": [
+     "CWE-79",
+     "CWE-94"
+    ]
+   },
+   "per_tool": {
+    "modules": null,
+    "codemap": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-vjqx-cfc4-9h6v",
+   "cve": "CVE-2026-27735",
+   "cls": "path-traversal",
+   "repo": "modelcontextprotocol/servers",
+   "findings": 53,
+   "seconds": 4.428947687149048,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 3,
+    "tools": [
+     "modules"
+    ],
+    "finding": 2,
+    "location": "src/git/src/mcp_server_git/server.py:147",
+    "cwe": [
+     "CWE-88"
+    ]
+   },
+   "per_tool": {
+    "modules": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-7498-c9fm-g64p",
+   "cve": "CVE-2019-17109",
+   "cls": "path-traversal",
+   "repo": "koji-project/koji",
+   "findings": 315,
+   "seconds": 11.659768104553223,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 130,
+    "tools": [
+     "modules"
+    ],
+    "finding": 129,
+    "location": "hub/kojihub.py:12782",
+    "cwe": [
+     "CWE-22"
+    ]
+   },
+   "per_tool": {
+    "semgrep": null,
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 130,
+     "tools": [
+      "modules"
+     ],
+     "finding": 129,
+     "location": "hub/kojihub.py:12782",
+     "cwe": [
+      "CWE-22"
+     ]
+    },
+    "codemap": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 81,
+    "function": 118,
+    "line": 130
+   },
+   "chance10": 0.3028,
+   "class_rank": 14,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-g9wf-5777-gq43",
+   "cve": "CVE-2025-24370",
+   "cls": "prototype-pollution",
+   "repo": "adamghill/django-unicorn",
+   "findings": 21,
+   "seconds": 4.045778751373291,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-cw2r-4p82-qv79",
+   "cve": "CVE-2023-6681",
+   "cls": "redos",
+   "repo": "latchset/jwcrypto",
+   "findings": 2,
+   "seconds": 3.9767420291900635,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 2,
+    "tools": [
+     "bandit"
+    ],
+    "finding": 1,
+    "location": "jwcrypto/jwa.py:421",
+    "cwe": [
+     "CWE-327"
+    ]
+   },
+   "per_tool": {
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-h5qv-qjv4-pc5m",
+   "cve": "CVE-2026-40036",
+   "cls": "redos",
+   "repo": "RyanDFIR/unfurl",
+   "findings": 50,
+   "seconds": 5.027994394302368,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 7,
+    "tools": [
+     "modules"
+    ],
+    "finding": 6,
+    "location": "unfurl/utils.py:24",
+    "cwe": [
+     "CWE-1333"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 7,
+     "tools": [
+      "modules"
+     ],
+     "finding": 6,
+     "location": "unfurl/utils.py:24",
+     "cwe": [
+      "CWE-1333"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "line": 7,
+    "function": 7,
+    "file": 7
+   },
+   "chance10": 0.2,
+   "class_rank": 2,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-prg7-hcfm-mfcr",
+   "cve": "CVE-2026-59893",
+   "cls": "redos",
+   "repo": "andialbrecht/sqlparse",
+   "findings": 6,
+   "seconds": 3.3828492164611816,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-p43p-whwx-q52h",
+   "cve": "CVE-2026-54338",
+   "cls": "redos",
+   "repo": "jupyterhub/jupyterhub",
+   "findings": 1331,
+   "seconds": 9.86513066291809,
+   "best": {
+    "level": "function",
+    "same_class": false,
+    "rank": 182,
+    "tools": [
+     "modules"
+    ],
+    "finding": 189,
+    "location": "jupyterhub/handlers/login.py:214",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "modules": null,
+    "codemap": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-v3c5-jqr6-7qm8",
+   "cve": "CVE-2022-40899",
+   "cls": "redos",
+   "repo": "PythonCharmers/python-future",
+   "findings": 237,
+   "seconds": 8.449079990386963,
+   "best": {
+    "level": "file",
+    "same_class": true,
+    "rank": 29,
+    "tools": [
+     "modules"
+    ],
+    "finding": 28,
+    "location": "src/future/backports/http/cookiejar.py:215",
+    "cwe": [
+     "CWE-1333"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "file",
+     "same_class": true,
+     "rank": 29,
+     "tools": [
+      "modules"
+     ],
+     "finding": 28,
+     "location": "src/future/backports/http/cookiejar.py:215",
+     "cwe": [
+      "CWE-1333"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 29
+   },
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-m4p7-r5rc-7g4j",
+   "cve": "CVE-2026-59884",
+   "cls": "redos",
+   "repo": "pyasn1/pyasn1",
+   "findings": 0,
+   "seconds": 3.3687522411346436,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-cwqr-hh33-gh44",
+   "cve": "CVE-2026-112915",
+   "cls": "redos",
+   "repo": "tox-dev/filelock",
+   "findings": 27,
+   "seconds": 5.593353748321533,
+   "best": {
+    "level": "line",
+    "same_class": false,
+    "rank": 3,
+    "tools": [
+     "modules"
+    ],
+    "finding": 2,
+    "location": "src/filelock/_read_write.py:1190",
+    "cwe": [
+     "CWE-22"
+    ]
+   },
+   "per_tool": {
+    "modules": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-m4g8-47f9-h588",
+   "cve": "CVE-2026-129307",
+   "cls": "redos",
+   "repo": "GOVCERT-LU/eml_parser",
+   "findings": 3,
+   "seconds": 4.681211948394775,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-g3pv-pj5f-3hfq",
+   "cve": "CVE-2021-32837",
+   "cls": "redos",
+   "repo": "python-mechanize/mechanize",
+   "findings": 211,
+   "seconds": 5.323065519332886,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "modules"
+    ],
+    "finding": 0,
+    "location": "mechanize/_urllib2_fork.py:878",
+    "cwe": [
+     "CWE-1333"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "modules"
+     ],
+     "finding": 0,
+     "location": "mechanize/_urllib2_fork.py:878",
+     "cwe": [
+      "CWE-1333"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.0474,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-qhmp-h54x-38qr",
+   "cve": "CVE-2021-39229",
+   "cls": "redos",
+   "repo": "caronc/apprise",
+   "findings": 1764,
+   "seconds": 7.351946592330933,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 33,
+    "tools": [
+     "modules"
+    ],
+    "finding": 32,
+    "location": "apprise/plugins/NotifyIFTTT.py:355",
+    "cwe": [
+     "CWE-1333"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 33,
+     "tools": [
+      "modules"
+     ],
+     "finding": 32,
+     "location": "apprise/plugins/NotifyIFTTT.py:355",
+     "cwe": [
+      "CWE-1333"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 33,
+    "function": 33,
+    "file": 33
+   },
+   "chance10": 0.0057,
+   "class_rank": 7,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-72qw-p7hh-m3ff",
+   "cve": "CVE-2023-45813",
+   "cls": "redos",
+   "repo": "DedSecInside/TorBot",
+   "findings": 15,
+   "seconds": 3.59163761138916,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-gw7g-qr8w-3448",
+   "cve": "CVE-2023-47163",
+   "cls": "redos",
+   "repo": "remarshal-project/remarshal",
+   "findings": 3,
+   "seconds": 3.4612226486206055,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "modules"
+    ],
+    "finding": 0,
+    "location": "remarshal.py:411",
+    "cwe": [
+     "CWE-502",
+     "CWE-20"
+    ]
+   },
+   "per_tool": {
+    "modules": null,
+    "codemap": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-wjmf-p669-5m5p",
+   "cve": "CVE-2026-55520",
+   "cls": "redos",
+   "repo": "scrapy/protego",
+   "findings": 3,
+   "seconds": 5.678232192993164,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-5rv5-6h4r-h22v",
+   "cve": "CVE-2023-43810",
+   "cls": "redos",
+   "repo": "open-telemetry/opentelemetry-python-contrib",
+   "findings": 196,
+   "seconds": 5.817694425582886,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 10,
+    "tools": [
+     "modules"
+    ],
+    "finding": 9,
+    "location": "util/opentelemetry-util-http/src/opentelemetry/util/http/__init__.py:82",
+    "cwe": [
+     "CWE-89"
+    ]
+   },
+   "per_tool": {
+    "modules": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-hgjp-83m4-h4fj",
+   "cve": "CVE-2024-21272",
+   "cls": "sql-injection",
+   "repo": "mysql/mysql-connector-python",
+   "findings": 714,
+   "seconds": 13.938333511352539,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 47,
+    "tools": [
+     "modules"
+    ],
+    "finding": 46,
+    "location": "mysql-connector-python/lib/mysql/connector/cursor_cext.py:567",
+    "cwe": [
+     "CWE-77"
+    ]
+   },
+   "per_tool": {
+    "modules": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-rh5m-2482-966c",
+   "cve": "CVE-2026-32714",
+   "cls": "sql-injection",
+   "repo": "scitokens/scitokens",
+   "findings": 21,
+   "seconds": 3.076458692550659,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 0,
+    "location": "src/scitokens/utils/keycache.py:140",
+    "cwe": [
+     "CWE-89"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "src/scitokens/utils/keycache.py:140",
+     "cwe": [
+      "CWE-89"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "src/scitokens/utils/keycache.py:140",
+     "cwe": [
+      "CWE-89"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "bandit",
+      "codemap",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 1,
+     "location": "src/scitokens/utils/keycache.py:83",
+     "cwe": [
+      "CWE-89"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "src/scitokens/utils/keycache.py:140",
+     "cwe": [
+      "CWE-89"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.9773,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-xxh2-68g9-8jqr",
+   "cve": "CVE-2026-26198",
+   "cls": "sql-injection",
+   "repo": "collerek/ormar",
+   "findings": 124,
+   "seconds": 5.10448694229126,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-vghm-8cjp-hjw6",
+   "cve": "CVE-2018-25088",
+   "cls": "sql-injection",
+   "repo": "blue-yonder/postgraas_server",
+   "findings": 8,
+   "seconds": 2.9919955730438232,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 0,
+    "location": "postgraas_server/backends/postgres_cluster/postgres_cluster_driver.py:22",
+    "cwe": [
+     "CWE-89"
+    ]
+   },
+   "per_tool": {
+    "semgrep": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "postgraas_server/backends/postgres_cluster/postgres_cluster_driver.py:22",
+     "cwe": [
+      "CWE-89"
+     ]
+    },
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "postgraas_server/backends/postgres_cluster/postgres_cluster_driver.py:22",
+     "cwe": [
+      "CWE-89"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules",
+      "semgrep"
+     ],
+     "finding": 0,
+     "location": "postgraas_server/backends/postgres_cluster/postgres_cluster_driver.py:22",
+     "cwe": [
+      "CWE-89"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 1.0,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-r3jc-3qmm-w3pw",
+   "cve": "CVE-2024-24811",
+   "cls": "sql-injection",
+   "repo": "zopefoundation/Products.SQLAlchemyDA",
+   "findings": 19,
+   "seconds": 3.070101737976074,
+   "best": {
+    "level": "function",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "codemap"
+    ],
+    "finding": 0,
+    "location": "src/Products/SQLAlchemyDA/da.py:367",
+    "cwe": [
+     "CWE-89"
+    ]
+   },
+   "per_tool": {
+    "modules": null,
+    "codemap": {
+     "level": "function",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap"
+     ],
+     "finding": 0,
+     "location": "src/Products/SQLAlchemyDA/da.py:367",
+     "cwe": [
+      "CWE-89"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.5263,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-fhq3-2gf3-8f3j",
+   "cve": "CVE-2026-44363",
+   "cls": "ssrf",
+   "repo": "MISP/misp-modules",
+   "findings": 299,
+   "seconds": 8.225421905517578,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 144,
+    "tools": [
+     "modules"
+    ],
+    "finding": 143,
+    "location": "misp_modules/modules/expansion/html_to_markdown.py:28",
+    "cwe": [
+     "CWE-918"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 144,
+     "tools": [
+      "modules"
+     ],
+     "finding": 143,
+     "location": "misp_modules/modules/expansion/html_to_markdown.py:28",
+     "cwe": [
+      "CWE-918"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 4,
+    "line": 144,
+    "function": 144
+   },
+   "chance10": 0.0659,
+   "class_rank": 41,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-687h-xw6f-q2qw",
+   "cve": "CVE-2026-44439",
+   "cls": "ssrf",
+   "repo": "Lookyloo/PlaywrightCapture",
+   "findings": 20,
+   "seconds": 3.7410500049591064,
+   "best": {
+    "level": "file",
+    "same_class": true,
+    "rank": 3,
+    "tools": [
+     "modules"
+    ],
+    "finding": 2,
+    "location": "playwrightcapture/capture.py:1282",
+    "cwe": [
+     "CWE-918"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "file",
+     "same_class": true,
+     "rank": 3,
+     "tools": [
+      "modules"
+     ],
+     "finding": 2,
+     "location": "playwrightcapture/capture.py:1282",
+     "cwe": [
+      "CWE-918"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 3
+   },
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-gcv9-6737-pjqw",
+   "cve": "CVE-2022-21697",
+   "cls": "ssrf",
+   "repo": "jupyterhub/jupyter-server-proxy",
+   "findings": 11,
+   "seconds": 3.13800311088562,
+   "best": {
+    "level": "file",
+    "same_class": true,
+    "rank": 4,
+    "tools": [
+     "modules"
+    ],
+    "finding": 3,
+    "location": "jupyter_server_proxy/handlers.py:601",
+    "cwe": [
+     "CWE-918"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "file",
+     "same_class": true,
+     "rank": 4,
+     "tools": [
+      "modules"
+     ],
+     "finding": 3,
+     "location": "jupyter_server_proxy/handlers.py:601",
+     "cwe": [
+      "CWE-918"
+     ]
+    },
+    "codemap": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 4
+   },
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-38rv-5jqc-m2cv",
+   "cve": "CVE-2017-0906",
+   "cls": "ssrf",
+   "repo": "recurly/recurly-client-python",
+   "findings": 21,
+   "seconds": 3.4190514087677,
+   "best": {
+    "level": "file",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "modules"
+    ],
+    "finding": 0,
+    "location": "recurly/resource.py:247",
+    "cwe": [
+     "CWE-918"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "file",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "modules"
+     ],
+     "finding": 0,
+     "location": "recurly/resource.py:247",
+     "cwe": [
+      "CWE-918"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 1
+   },
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-9v7f-9g4p-ffgj",
+   "cve": "CVE-2026-102267",
+   "cls": "ssrf",
+   "repo": "jpadilla/pyjwt",
+   "findings": 1,
+   "seconds": 3.067591667175293,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "bandit",
+     "modules"
+    ],
+    "finding": 0,
+    "location": "jwt/jwks_client.py:118",
+    "cwe": [
+     "CWE-918",
+     "CWE-22"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "jwt/jwks_client.py:118",
+     "cwe": [
+      "CWE-918",
+      "CWE-22"
+     ]
+    },
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "jwt/jwks_client.py:118",
+     "cwe": [
+      "CWE-918",
+      "CWE-22"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 1.0,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-4jc5-g844-4x33",
+   "cve": "CVE-2026-67435",
+   "cls": "ssrf",
+   "repo": "Linuxfabrik/lib",
+   "findings": 28,
+   "seconds": 3.9049034118652344,
+   "best": {
+    "level": "function",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "modules"
+    ],
+    "finding": 0,
+    "location": "url.py:306",
+    "cwe": [
+     "CWE-918"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "function",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "modules"
+     ],
+     "finding": 0,
+     "location": "url.py:306",
+     "cwe": [
+      "CWE-918"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.5952,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-xpmj-wjcp-6pww",
+   "cve": "CVE-2026-70666",
+   "cls": "ssrf",
+   "repo": "Netflix/lemur",
+   "findings": 702,
+   "seconds": 6.161659479141235,
+   "best": {
+    "level": "function",
+    "same_class": false,
+    "rank": 4,
+    "tools": [
+     "modules"
+    ],
+    "finding": 3,
+    "location": "lemur/plugins/lemur_acme/plugin.py:49",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "modules": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-j6mr-cm6x-h6jg",
+   "cve": "CVE-2017-7200",
+   "cls": "ssrf",
+   "repo": "openstack/glance",
+   "findings": 212,
+   "seconds": 5.445820331573486,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 17,
+    "tools": [
+     "modules"
+    ],
+    "finding": 16,
+    "location": "glance/api/v1/images.py:540",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "modules": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-vp6q-7m36-pq3w",
+   "cve": "CVE-2026-27614",
+   "cls": "xss",
+   "repo": "bugsink/bugsink",
+   "findings": 86,
+   "seconds": 7.6894850730896,
+   "best": {
+    "level": "file",
+    "same_class": true,
+    "rank": 7,
+    "tools": [
+     "modules"
+    ],
+    "finding": 6,
+    "location": "theme/templatetags/issues.py:195",
+    "cwe": [
+     "CWE-79"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "file",
+     "same_class": true,
+     "rank": 7,
+     "tools": [
+      "modules"
+     ],
+     "finding": 6,
+     "location": "theme/templatetags/issues.py:195",
+     "cwe": [
+      "CWE-79"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "file": 7
+   },
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-v9v9-xffq-rwr4",
+   "cve": "CVE-2016-9909",
+   "cls": "xss",
+   "repo": "html5lib/html5lib-python",
+   "findings": 130,
+   "seconds": 4.845533847808838,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 13,
+    "tools": [
+     "bandit"
+    ],
+    "finding": 12,
+    "location": "html5lib/serializer/htmlserializer.py:9",
+    "cwe": [
+     "CWE-20"
+    ]
+   },
+   "per_tool": {
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-m4m5-j36m-8x72",
+   "cve": "CVE-2024-23341",
+   "cls": "xss",
+   "repo": "i3thuan5/TuiTse-TsuSin",
+   "findings": 0,
+   "seconds": 3.3575544357299805,
+   "best": null,
+   "per_tool": {},
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-phg6-44m7-hx3h",
+   "cve": "CVE-2024-22417",
+   "cls": "xss",
+   "repo": "benbusby/whoogle-search",
+   "findings": 91,
+   "seconds": 3.52622127532959,
+   "best": {
+    "level": "line",
+    "same_class": false,
+    "rank": 2,
+    "tools": [
+     "codemap",
+     "modules",
+     "semgrep"
+    ],
+    "finding": 1,
+    "location": "app/routes.py:450",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "semgrep": null,
+    "modules": null,
+    "codemap": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-8c6x-g4fw-8rf4",
+   "cve": "",
+   "cls": "xss",
+   "repo": "KnugiHK/WhatsApp-Chat-Exporter",
+   "findings": 37,
+   "seconds": 3.153841018676758,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 2,
+    "tools": [
+     "bandit",
+     "modules"
+    ],
+    "finding": 1,
+    "location": "Whatsapp_Chat_Exporter/extract.py:627",
+    "cwe": [
+     "CWE-79",
+     "CWE-94"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 1,
+     "location": "Whatsapp_Chat_Exporter/extract.py:627",
+     "cwe": [
+      "CWE-79",
+      "CWE-94"
+     ]
+    },
+    "codemap": null,
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 2,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 1,
+     "location": "Whatsapp_Chat_Exporter/extract.py:627",
+     "cwe": [
+      "CWE-79",
+      "CWE-94"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 2,
+    "function": 2,
+    "file": 2
+   },
+   "chance10": 0.473,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-2658-85cv-9wwq",
+   "cve": "CVE-2026-111059",
+   "cls": "xss",
+   "repo": "mljar/mercury",
+   "findings": 577,
+   "seconds": 6.658006191253662,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 64,
+    "tools": [
+     "modules"
+    ],
+    "finding": 63,
+    "location": "mercury/chat/message.py:291",
+    "cwe": [
+     "CWE-79"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 64,
+     "tools": [
+      "modules"
+     ],
+     "finding": 63,
+     "location": "mercury/chat/message.py:291",
+     "cwe": [
+      "CWE-79"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "function": 24,
+    "file": 24,
+    "line": 64
+   },
+   "chance10": 0.0344,
+   "class_rank": 15,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-j4v3-wwwx-5gqv",
+   "cve": "CVE-2024-11404",
+   "cls": "xss",
+   "repo": "django-cms/django-filer",
+   "findings": 78,
+   "seconds": 3.798449754714966,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 15,
+    "tools": [
+     "modules"
+    ],
+    "finding": 14,
+    "location": "filer/settings.py:231",
+    "cwe": [
+     "CWE-94"
+    ]
+   },
+   "per_tool": {
+    "modules": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-vq8w-x8v7-f88m",
+   "cve": "CVE-2019-25095",
+   "cls": "xss",
+   "repo": "kakwa/ldapcherry",
+   "findings": 7,
+   "seconds": 3.388059139251709,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 1,
+    "tools": [
+     "modules"
+    ],
+    "finding": 0,
+    "location": "ldapcherry/__init__.py:241",
+    "cwe": [
+     "CWE-94"
+    ]
+   },
+   "per_tool": {
+    "modules": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-4wcc-jv3p-prqw",
+   "cve": "CVE-2015-8310",
+   "cls": "xss",
+   "repo": "devsnd/cherrymusic",
+   "findings": 167,
+   "seconds": 12.284470796585083,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 3,
+    "tools": [
+     "modules"
+    ],
+    "finding": 2,
+    "location": "cherrymusicserver/httphandler.py:123",
+    "cwe": [
+     "CWE-601"
+    ]
+   },
+   "per_tool": {
+    "modules": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-h2fp-xgx6-xh6f",
+   "cve": "CVE-2016-10516",
+   "cls": "xss",
+   "repo": "pallets/werkzeug",
+   "findings": 191,
+   "seconds": 6.317052602767944,
+   "best": {
+    "level": "file",
+    "same_class": true,
+    "rank": 47,
+    "tools": [
+     "modules"
+    ],
+    "finding": 46,
+    "location": "werkzeug/debug/tbtools.py:344",
+    "cwe": [
+     "CWE-79"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "file",
+     "same_class": true,
+     "rank": 47,
+     "tools": [
+      "modules"
+     ],
+     "finding": 46,
+     "location": "werkzeug/debug/tbtools.py:344",
+     "cwe": [
+      "CWE-79"
+     ]
+    },
+    "codemap": null,
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "file": 47
+   },
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-rxq8-q85f-m866",
+   "cve": "CVE-2024-45793",
+   "cls": "xss",
+   "repo": "lyft/confidant",
+   "findings": 17,
+   "seconds": 3.5881764888763428,
+   "best": {
+    "level": "file",
+    "same_class": false,
+    "rank": 2,
+    "tools": [
+     "modules"
+    ],
+    "finding": 1,
+    "location": "confidant/utils/misc.py:34",
+    "cwe": [
+     "CWE-502"
+    ]
+   },
+   "per_tool": {
+    "modules": null
+   },
+   "error": "",
+   "ranks": {},
+   "chance10": 0.0,
+   "class_rank": 0,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-r8j9-5cj7-cv39",
+   "cve": "CVE-2023-49277",
+   "cls": "xss",
+   "repo": "DarrenOfficial/dpaste",
+   "findings": 13,
+   "seconds": 3.5071985721588135,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 12,
+    "tools": [
+     "modules"
+    ],
+    "finding": 11,
+    "location": "dpaste/views.py:292",
+    "cwe": [
+     "CWE-79"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 12,
+     "tools": [
+      "modules"
+     ],
+     "finding": 11,
+     "location": "dpaste/views.py:292",
+     "cwe": [
+      "CWE-79"
+     ]
+    },
+    "codemap": {
+     "level": "function",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "dpaste/views.py:330",
+     "cwe": [
+      "CWE-79"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "function": 1,
+    "file": 1,
+    "line": 12
+   },
+   "chance10": 1.0,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-p9wf-3xpg-c9g5",
+   "cve": "CVE-2021-39371",
+   "cls": "xxe",
+   "repo": "geopython/pywps",
+   "findings": 49,
+   "seconds": 3.5857973098754883,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "codemap",
+     "modules"
+    ],
+    "finding": 0,
+    "location": "pywps/validator/complexvalidator.py:69",
+    "cwe": [
+     "CWE-611"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "pywps/validator/complexvalidator.py:69",
+     "cwe": [
+      "CWE-611"
+     ]
+    },
+    "codemap": {
+     "level": "line",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "codemap",
+      "modules"
+     ],
+     "finding": 0,
+     "location": "pywps/validator/complexvalidator.py:69",
+     "cwe": [
+      "CWE-611"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "line": 1,
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.6118,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-h384-ph77-3699",
+   "cve": "CVE-2018-25082",
+   "cls": "xxe",
+   "repo": "zwczou/weixin-python",
+   "findings": 20,
+   "seconds": 2.956357002258301,
+   "best": {
+    "level": "line",
+    "same_class": true,
+    "rank": 7,
+    "tools": [
+     "bandit",
+     "modules"
+    ],
+    "finding": 6,
+    "location": "weixin/msg.py:67",
+    "cwe": [
+     "CWE-611",
+     "CWE-20"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "line",
+     "same_class": true,
+     "rank": 7,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 6,
+     "location": "weixin/msg.py:67",
+     "cwe": [
+      "CWE-611",
+      "CWE-20"
+     ]
+    },
+    "codemap": null,
+    "bandit": {
+     "level": "line",
+     "same_class": true,
+     "rank": 7,
+     "tools": [
+      "bandit",
+      "modules"
+     ],
+     "finding": 6,
+     "location": "weixin/msg.py:67",
+     "cwe": [
+      "CWE-611",
+      "CWE-20"
+     ]
+    }
+   },
+   "error": "",
+   "ranks": {
+    "line": 7,
+    "function": 7,
+    "file": 7
+   },
+   "chance10": 0.7632,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  },
+  {
+   "id": "GHSA-6673-4983-2vx5",
+   "cve": "CVE-2023-45139",
+   "cls": "xxe",
+   "repo": "fonttools/fonttools",
+   "findings": 2102,
+   "seconds": 21.319035530090332,
+   "best": {
+    "level": "function",
+    "same_class": true,
+    "rank": 1,
+    "tools": [
+     "modules"
+    ],
+    "finding": 0,
+    "location": "Lib/fontTools/subset/svg.py:219",
+    "cwe": [
+     "CWE-611"
+    ]
+   },
+   "per_tool": {
+    "modules": {
+     "level": "function",
+     "same_class": true,
+     "rank": 1,
+     "tools": [
+      "modules"
+     ],
+     "finding": 0,
+     "location": "Lib/fontTools/subset/svg.py:219",
+     "cwe": [
+      "CWE-611"
+     ]
+    },
+    "bandit": null
+   },
+   "error": "",
+   "ranks": {
+    "function": 1,
+    "file": 1
+   },
+   "chance10": 0.0048,
+   "class_rank": 1,
+   "failed_tools": {},
+   "note": ""
+  }
+ ]
+}

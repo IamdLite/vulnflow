@@ -1,0 +1,280 @@
+{
+"cases": 294,
+"modules": {
+"python/auth/missing": [
+59,
+20,
+2
+],
+"python/code/dynamic-import": [
+577,
+138,
+2
+],
+"python/code/eval": [
+408,
+114,
+11
+],
+"python/code/format-string": [
+121,
+42,
+0
+],
+"python/code/remote-code": [
+119,
+4,
+0
+],
+"python/command/argument": [
+810,
+130,
+4
+],
+"python/command/script-text": [
+432,
+78,
+2
+],
+"python/command/shell": [
+357,
+62,
+5
+],
+"python/deserialise/loader-class": [
+33,
+8,
+2
+],
+"python/deserialise/object-hook": [
+29,
+21,
+1
+],
+"python/deserialise/pickle-default": [
+16,
+10,
+1
+],
+"python/deserialise/unsafe-load": [
+326,
+81,
+13
+],
+"python/dos/decompression": [
+59,
+32,
+3
+],
+"python/dos/kdf": [
+8,
+4,
+1
+],
+"python/dos/leak": [
+163,
+47,
+1
+],
+"python/dos/message-limit": [
+22,
+16,
+1
+],
+"python/dos/varint": [
+6,
+4,
+2
+],
+"python/guard/code-filter": [
+152,
+45,
+2
+],
+"python/guard/command-sanitiser": [
+64,
+43,
+0
+],
+"python/guard/deny-list": [
+68,
+36,
+0
+],
+"python/guard/escaping": [
+247,
+87,
+2
+],
+"python/guard/html-sanitiser": [
+133,
+61,
+1
+],
+"python/guard/inline-deny-list": [
+12,
+5,
+2
+],
+"python/guard/path-containment": [
+389,
+100,
+10
+],
+"python/guard/quote-escaping": [
+67,
+25,
+3
+],
+"python/guard/regex-anchor": [
+94,
+37,
+1
+],
+"python/guard/ssrf-filter": [
+174,
+69,
+3
+],
+"python/guard/type-check": [
+17,
+12,
+1
+],
+"python/guard/url-validator": [
+214,
+92,
+5
+],
+"python/path/archive": [
+100,
+47,
+11
+],
+"python/path/join": [
+1386,
+174,
+22
+],
+"python/path/predictable-temp": [
+235,
+49,
+4
+],
+"python/path/resolver": [
+347,
+104,
+10
+],
+"python/path/untrusted-name": [
+156,
+67,
+5
+],
+"python/path/url-or-file": [
+33,
+23,
+1
+],
+"python/path/url-path": [
+214,
+45,
+2
+],
+"python/pollution/attribute": [
+622,
+134,
+1
+],
+"python/redirect/credentials": [
+61,
+25,
+3
+],
+"python/redirect/host-header": [
+34,
+18,
+2
+],
+"python/redirect/open": [
+485,
+77,
+11
+],
+"python/redos/constant": [
+566,
+70,
+5
+],
+"python/redos/dynamic": [
+495,
+123,
+3
+],
+"python/redos/regex": [
+711,
+130,
+10
+],
+"python/sql/built-statement": [
+646,
+77,
+6
+],
+"python/sql/like": [
+83,
+17,
+1
+],
+"python/sql/replace": [
+6,
+5,
+1
+],
+"python/ssrf/host-suffix": [
+17,
+7,
+1
+],
+"python/ssrf/request": [
+1509,
+158,
+13
+],
+"python/xss/html-string": [
+877,
+117,
+12
+],
+"python/xss/response": [
+408,
+62,
+3
+],
+"python/xss/safe-markup": [
+201,
+63,
+9
+],
+"python/xss/uneven-escaping": [
+137,
+37,
+1
+],
+"python/xxe/lxml": [
+55,
+19,
+9
+],
+"python/xxe/parser": [
+121,
+43,
+3
+],
+"template/xss/unescaped": [
+595,
+60,
+0
+]
+}
+}

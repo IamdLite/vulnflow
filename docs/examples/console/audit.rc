@@ -1,0 +1,11 @@
+# vulnflow console -r docs/examples/console/audit.rc
+# Scan one in-scope target, class by class.
+set TARGET pygoat
+set LIMIT 10
+set CONFIDENCE medium
+use python/deserialise/*
+run
+use python/guard/*
+run
+back
+findings

@@ -1,0 +1,126 @@
+# VulnFlow Semgrep taint rules: untrusted input (web request, CLI, stdin) reaching dangerous sinks.
+# Run with --dataflow-traces so each result carries its source -> sink trace.
+rules:
+  - id: taint-command-injection
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: Untrusted input reaches a shell command.
+    metadata: {title: "Command injection (taint)", cwe: ["CWE-78"], confidence: high, vulnflow_severity: critical}
+    pattern-sources: &sources
+      - pattern: flask.request.$ANY
+      - pattern: flask.request.$ANY.get(...)
+      - pattern: flask.request.get_json(...)
+      - patterns:
+          - pattern-inside: |
+              def $VIEW(request, ...):
+                ...
+          - pattern-either:
+              - pattern: request.GET
+              - pattern: request.POST
+              - pattern: request.FILES
+              - pattern: request.body
+              - pattern: request.COOKIES
+              - pattern: request.headers
+      - pattern: sys.argv
+      - pattern: input(...)
+    pattern-sanitizers: &sanitizers
+      - pattern: shlex.quote(...)
+      - pattern: int(...)
+      - pattern: os.path.basename(...)
+      - pattern: werkzeug.utils.secure_filename(...)
+    pattern-sinks:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+      - pattern: subprocess.$F(..., shell=True, ...)
+
+  - id: taint-code-injection
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: Untrusted input is evaluated as Python code.
+    metadata: {title: "Code injection (taint)", cwe: ["CWE-95"], confidence: high, vulnflow_severity: critical}
+    pattern-sources: *sources
+    pattern-sanitizers: *sanitizers
+    pattern-sinks:
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: taint-deserialisation
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: Untrusted input is deserialised with a loader that can instantiate arbitrary objects.
+    metadata: {title: "Unsafe deserialisation (taint)", cwe: ["CWE-502"], confidence: high, vulnflow_severity: critical}
+    pattern-sources: *sources
+    pattern-sinks:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: yaml.load(..., Loader=yaml.Loader)
+      - pattern: yaml.load(..., Loader=yaml.UnsafeLoader)
+      - pattern: yaml.unsafe_load(...)
+      - pattern: jsonpickle.decode(...)
+
+  - id: taint-path-traversal
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: Untrusted input is used as a file system path.
+    metadata: {title: "Path traversal (taint)", cwe: ["CWE-22"], confidence: medium, vulnflow_severity: high}
+    pattern-sources: *sources
+    pattern-sanitizers: *sanitizers
+    pattern-sinks:
+      - pattern: open(...)
+      - pattern: flask.send_file(...)
+      - pattern: os.remove(...)
+      - pattern: shutil.rmtree(...)
+
+  - id: taint-sql-injection
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: Untrusted input reaches a SQL statement built with string operations.
+    metadata: {title: "SQL injection (taint)", cwe: ["CWE-89"], confidence: high, vulnflow_severity: high}
+    pattern-sources: *sources
+    pattern-sanitizers: *sanitizers
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $C.execute($Q, ...)
+              - pattern: $C.executemany($Q, ...)
+              - pattern: $C.raw($Q, ...)
+          - focus-metavariable: $Q
+
+  - id: taint-ssrf
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: Untrusted input controls the URL of an outbound request.
+    metadata: {title: "Server-side request forgery (taint)", cwe: ["CWE-918"], confidence: medium, vulnflow_severity: high}
+    pattern-sources: *sources
+    pattern-sinks:
+      - pattern: requests.$M($URL, ...)
+      - pattern: urllib.request.urlopen(...)
+      - pattern: httpx.$M($URL, ...)
+
+  - id: taint-template-injection
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: Untrusted input is compiled as a template (server-side template injection).
+    metadata: {title: "Template injection (taint)", cwe: ["CWE-1336"], confidence: high, vulnflow_severity: critical}
+    pattern-sources: *sources
+    pattern-sinks:
+      - pattern: flask.render_template_string(...)
+      - pattern: jinja2.Template(...)
+
+  - id: taint-open-redirect
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: Untrusted input controls a redirect target.
+    metadata: {title: "Open redirect (taint)", cwe: ["CWE-601"], confidence: medium, vulnflow_severity: medium}
+    pattern-sources: *sources
+    pattern-sinks:
+      - pattern: flask.redirect(...)
+      - pattern: django.shortcuts.redirect(...)

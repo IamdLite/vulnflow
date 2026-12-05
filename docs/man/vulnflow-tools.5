@@ -1,0 +1,279 @@
+.TH VULNFLOW-TOOLS 5 "November 2026" "VulnFlow 0.3" "File Formats"
+.SH NAME
+vulnflow-tools \- add any analyser to the VulnFlow workflow
+.SH SYNOPSIS
+.nf
+\fB./vulnflow-tools/\fINAME\fB.yml\fR            (next to scope.yml: this project only)
+\fB~/.config/vulnflow/tools/\fINAME\fB.yml\fR    (every project)
+\fB$VULNFLOW_TOOLS_PATH\fR                  (colon-separated folders, searched first)
+.fi
+.SH DESCRIPTION
+VulnFlow runs a set of built-in analysers (Semgrep, CodeQL, SonarQube, Bandit, osv-scanner,
+Trivy, Gitleaks) plus its own code map. Any other analyser can join the workflow without
+changing VulnFlow: describe it in a small YAML \fItool file\fR. From then on the tool
+.IP \(bu 2
+appears in \fBvulnflow tools list\fR, \fBvulnflow doctor\fR and the \fBvulnflow setup\fR wizard
+(with its download size);
+.IP \(bu 2
+runs inside \fBvulnflow hunt\fR in parallel with the other analysers, on the live board;
+.IP \(bu 2
+has its results normalised to CWE, merged with the other tools' results at the same location
+(so a finding confirmed by your tool and Semgrep counts as "confirmed by 2 tools"), categorised
+(sink, source, entry point, dependency, secret, config, weakness), ranked, re-checked against
+published CVEs, and shown in \fBvulnflow explore\fR;
+.IP \(bu 2
+goes through the same guarded workflow: triage, canary PoC, sandboxed verification, advisory.
+.PP
+A tool needs no code when it can write \fBSARIF\fR (most modern analysers can), \fBSemgrep JSON\fR,
+or any \fBJSON\fR / \fBJSON Lines\fR report: you map the report's fields to VulnFlow's.
+Tools that need real code (an API to call, a database to query) can be added as a Python
+adapter instead; see \fBPYTHON ADAPTERS\fR.
+.SH STEP BY STEP
+.TP
+.B 1. Create the file
+.nf
+vulnflow tools add mytool            # ./vulnflow-tools/mytool.yml (this project)
+vulnflow tools add mytool \-\-user     # ~/.config/vulnflow/tools/mytool.yml (all projects)
+.fi
+The file is a commented template. Working examples ship in \fIdocs/examples/tools/\fR:
+\fIruff-security.yml\fR (SARIF on stdout) and \fIbandit-json.yml\fR (JSON field mapping).
+.TP
+.B 2. Say how to run it
+Give \fBbinary\fR (a program on PATH), \fBimage\fR (a Docker image with a pinned version), or
+both; the local binary is preferred. Write \fBcommand\fR as a list of arguments that come after
+the binary or the image's entrypoint. Two placeholders are replaced at run time:
+.RS
+.TP
+.B {src}
+the target's source tree, mounted \fBread-only\fR (\fI/src\fR in the container, the real path
+for a local binary). Required.
+.TP
+.B {out}
+a writable, empty directory for the report (\fI/out\fR in the container).
+.RE
+.TP
+.B 3. Say where the report is and what format it has
+\fBoutput.file\fR is \fBstdout\fR or a path below \fB{out}/\fR; \fBoutput.format\fR is one of
+\fBsarif\fR, \fBsemgrep\fR, \fBjson\fR, \fBjsonl\fR. For json/jsonl, map the fields (next section).
+.TP
+.B 4. Check it
+.nf
+vulnflow tools validate mytool                       # schema + install state
+vulnflow tools validate mytool \-\-target TARGET       # run it and show what was parsed
+.fi
+.TP
+.B 5. Install and use it
+.nf
+vulnflow setup                     # it is listed with its size; pick its number
+vulnflow hunt TARGET \-t mytool,semgrep,codeql
+.fi
+Set \fBdefault: true\fR to run it in every \fBvulnflow hunt\fR without \fB\-t\fR.
+.SH KEYS
+.TP
+.BR name " (required)"
+lower-case letters, digits, \- and _; must not be a built-in tool's name.
+.TP
+.B category, what, homepage, languages
+free text shown by \fBdoctor\fR, \fBtools list\fR and the hunt board.
+.TP
+.B binary, image
+at least one. Images must carry a version tag; \fB:latest\fR is refused (results must be
+reproducible).
+.TP
+.B install
+how \fBvulnflow setup\fR installs it: \fBdocker\fR (pull \fBimage\fR), \fBpip\fR (install
+\fBpip\fR into VulnFlow's environment), \fBmanual\fR (setup only shows \fBhomepage\fR).
+.TP
+.B pip
+pip requirement, e.g. \fBruff==0.8.4\fR.
+.TP
+.B download_mb, size_note
+approximate download size and what it covers, shown by \fBvulnflow setup\fR.
+.TP
+.B command
+list of arguments (never a shell string), must contain \fB{src}\fR.
+.TP
+.B ok_codes
+exit codes that mean "ran fine"; default \fB[0, 1]\fR because many analysers exit 1 when they
+find something.
+.TP
+.B timeout
+seconds, default 1800.
+.TP
+.B network
+default \fBfalse\fR: the container gets no network. Set \fBtrue\fR only for tools that must
+download rules or vulnerability data.
+.TP
+.B env
+map of extra environment variables.
+.TP
+.B default
+\fBtrue\fR: part of \fBvulnflow hunt\fR when \fB\-t\fR is not given. Default \fBfalse\fR.
+.TP
+.B category_default
+category for every finding of the tool: \fBsink\fR, \fBsource\fR, \fBentrypoint\fR,
+\fBdependency\fR, \fBsecret\fR, \fBconfig\fR, \fBweakness\fR, or empty (VulnFlow decides from the
+CWE, the code map and the location; recommended for SAST tools).
+.TP
+.B output.file, output.format
+see step 3.
+.TP
+.B output.results
+json only: dotted path to the list of results (e.g. \fBresults\fR, \fBreport.issues\fR). Empty:
+the document itself is the list. A dict of results is accepted too.
+.TP
+.B output.fields
+json/jsonl only: VulnFlow field \(-> dotted path inside one result. Path segments may be list
+indices (\fBlocations.0.line\fR).
+.RS
+.TP
+.BR file ", " line
+required: file (absolute, \fI/src/\fR-relative or repository-relative) and line number.
+.TP
+.B rule, title, message
+rule id, short title, longer text.
+.TP
+.B severity, confidence
+the tool's words; mapped through \fBseverity_map\fR, then critical/high/error/medium/
+warning/low/note/info are understood.
+.TP
+.B cwe
+\fB78\fR, \fB"CWE-78"\fR or a list. The CWE drives merging, the category and the
+published-CVE re-check, so map it whenever the tool reports one.
+.TP
+.B package
+for dependency scanners: the vulnerable package.
+.RE
+.TP
+.B output.severity_map
+the tool's severity \(-> critical | high | medium | low | info (case-insensitive).
+.SH EXAMPLES
+SARIF on stdout (\fIdocs/examples/tools/ruff-security.yml\fR):
+.PP
+.nf
+.RS 4
+name: ruff-security
+category: SAST
+what: Ruff's flake8-bandit security rules
+binary: ruff
+image: ghcr.io/astral-sh/ruff:0.8.4
+install: pip
+pip: ruff==0.8.4
+download_mb: 11
+ok_codes: [0]
+command: ["check", "\-\-select", "S", "\-\-output\-format", "sarif",
+          "\-\-exit\-zero", "\-\-no\-cache", "{src}"]
+output:
+  file: stdout
+  format: sarif
+.RE
+.fi
+.PP
+A JSON report mapped field by field (\fIdocs/examples/tools/bandit-json.yml\fR):
+.PP
+.nf
+.RS 4
+name: bandit-json
+binary: bandit
+install: pip
+pip: bandit>=1.7.9
+command: ["\-r", "\-q", "\-f", "json", "\-o", "{out}/bandit.json", "{src}"]
+output:
+  file: "{out}/bandit.json"
+  format: json
+  results: results
+  fields:
+    file: filename
+    line: line_number
+    rule: test_id
+    title: test_name
+    message: issue_text
+    severity: issue_severity
+    confidence: issue_confidence
+    cwe: issue_cwe.id
+  severity_map: {UNDEFINED: info}
+.RE
+.fi
+.PP
+JSON Lines (one result per line) from a Docker-only tool that writes to a file:
+.PP
+.nf
+.RS 4
+name: mylinter
+image: registry.example.org/mylinter:2.4.1
+download_mb: 120
+command: ["scan", "\-\-jsonl", "\-\-out", "{out}/r.jsonl", "{src}"]
+output:
+  file: "{out}/r.jsonl"
+  format: jsonl
+  fields: {file: path, line: start.line, rule: check, message: msg,
+           severity: level, cwe: cwe}
+  severity_map: {error: high, warning: medium, note: low}
+.RE
+.fi
+.SH PYTHON ADAPTERS
+When a tool needs code (for example it is a server with an API, like SonarQube), write a
+subclass of \fBvulnflow.adapters.base.Adapter\fR in your own package:
+.PP
+.nf
+.RS 4
+from vulnflow.adapters.base import Adapter, AdapterResult
+from vulnflow.models import Finding, Location, Severity
+
+class MyAdapter(Adapter):
+    """One line shown by `vulnflow tools list`."""
+    name = "mytool"
+    binary = "mytool"             # used by available()
+
+    def execute(self, root, out_dir):          # return the raw report (str)
+        ...
+    def parse(self, raw, target, root):        # return list[Finding]
+        ...
+.RE
+.fi
+.PP
+and register it in your package's \fIpyproject.toml\fR:
+.PP
+.nf
+.RS 4
+[project.entry-points."vulnflow.adapters"]
+mytool = "mypackage.adapter:MyAdapter"
+.RE
+.fi
+.PP
+After \fBpip install\fR of your package, \fBvulnflow tools list\fR shows it and
+\fBvulnflow hunt TARGET \-t mytool\fR runs it. Use \fBvulnflow.tools.run\fR to execute
+binaries/images so the read-only mount and network rules apply.
+.SH SECURITY RULES
+VulnFlow analyses \fIsource code\fR you are allowed to analyse; tool files cannot change that:
+.IP \(bu 2
+the source tree is always mounted read-only; only \fB{out}\fR is writable;
+.IP \(bu 2
+containers run with \fB\-\-cap\-drop ALL\fR, \fBno-new-privileges\fR, your uid, and no network
+unless \fBnetwork: true\fR;
+.IP \(bu 2
+\fBcommand\fR is an argument list, never run through a shell;
+.IP \(bu 2
+the target must be listed in \fIscope.yml\fR; every run is in the audit log;
+.IP \(bu 2
+tools that attack running services (scanners, fuzzers against URLs) do not belong here.
+.PP
+A tool file runs programs with your rights: only add files you wrote or reviewed.
+A broken file never breaks VulnFlow: it is skipped and reported by \fBvulnflow doctor\fR and
+\fBvulnflow tools validate\fR.
+.SH FILES
+.TP
+.I ./vulnflow-tools/*.yml
+project tool files (folder next to the scope file).
+.TP
+.I ~/.config/vulnflow/tools/*.yml
+user tool files (\fB$XDG_CONFIG_HOME\fR is honoured).
+.PP
+When two files define the same name, the first folder wins: \fB$VULNFLOW_TOOLS_PATH\fR, then the
+project folder, then the user folder.
+.SH SEE ALSO
+.BR vulnflow (1),
+.I https://docs.oasis-open.org/sarif/sarif/v2.1.0/
+.SH NOTES
+Invalid files are reported with the exact key at fault, e.g. "pin the image version" or
+"json output needs output.fields with at least file and line".

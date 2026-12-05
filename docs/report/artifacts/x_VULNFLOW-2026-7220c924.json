@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.6.0",
+  "id": "x_VULNFLOW-2026-7220c924",
+  "modified": "2026-11-25T09:16:02Z",
+  "published": "2026-11-25T09:16:02Z",
+  "aliases": [],
+  "summary": "Unsafe YAML deserialisation in tinyarchive",
+  "details": "yaml.load with a full/unsafe Loader constructs arbitrary Python objects from untrusted YAML.\n\nAffected code:\n- `tinyarchive/__init__.py:29` (bandit, semgrep)\n\nVerified in an isolated sandbox: 3/3 runs reproduced with a harmless canary.",
+  "severity": [
+    {
+      "type": "CVSS_V3",
+      "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+    }
+  ],
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "PyPI",
+        "name": "tinyarchive"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "1.1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "type": "WEB",
+      "url": "https://cwe.mitre.org/data/definitions/20.html"
+    },
+    {
+      "type": "WEB",
+      "url": "https://cwe.mitre.org/data/definitions/502.html"
+    }
+  ],
+  "credits": [
+    {
+      "name": "CBS-03-G04 VulnFlow team <vulnflow-team@example.org>",
+      "type": "FINDER"
+    }
+  ],
+  "database_specific": {
+    "cwe_ids": [
+      "CWE-20",
+      "CWE-502"
+    ],
+    "cvss_base_score": 9.8,
+    "severity": "CRITICAL",
+    "vulnflow_findings": [
+      "7220c9249cdfce2b"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+.venv/
+.vulnflow/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+self-scope.yml
+vulnflow.sarif
+docs/**/*.aux
+docs/**/*.log
+docs/**/*.out
+docs/**/*.toc
+
+# third-party clones made by `vulnflow targets add`
+targets/
+.coverage
+coverage.xml
+.mypy_cache/
+.ruff_cache/

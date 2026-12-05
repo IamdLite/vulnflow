@@ -1,0 +1,118 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{microtype,booktabs,tabularx,enumitem,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black]{hyperref}
+\setlist{nosep,leftmargin=1.3em}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{\vspace{-1.5cm}\textbf{Project Proposal}\\[2pt]\large VulnFlow: an open-source pipeline for responsible CVE discovery\\ --- from target selection to coordinated disclosure}
+\author{Group CBS-03-G04 \quad Network and Cyber Security (F26), Innopolis University}
+\date{25 November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section{Problem}
+Independent researchers and student security teams who look for new vulnerabilities in open-source software repeat the same
+manual chain for every project: pick a target by intuition, run several analysers whose outputs have different formats, wade
+through duplicates and known CVEs, write a proof of concept that only works on their laptop, and then track disclosure through
+scattered e-mails while deadlines slip. Each step is supported by excellent open-source tools, but nothing \emph{connects} them
+into a reproducible, auditable and ethical workflow. The result is lost findings, unreproducible reports that maintainers
+reject, and disclosure mistakes (contacting the wrong channel, publishing too early, forgetting the CVE request).
+
+\section{Goal}
+Build \textbf{VulnFlow}, an open-source command-line pipeline that orchestrates existing state-of-the-art tools across the full
+CVE-discovery life cycle and adds only the missing glue:
+\begin{center}
+\begin{tikzpicture}[node distance=0.25cm,>=Stealth,font=\small]
+\tikzset{s/.style={draw,rounded corners,fill=blue!8,align=center,minimum height=1.05cm,text width=2.05cm,font=\scriptsize}}
+\node[s] (a) {\textbf{1 Select}\\scope-checked target ranking};
+\node[s,right=of a] (b) {\textbf{2 Analyse}\\Semgrep, Bandit, SCA, any SARIF tool};
+\node[s,right=of b] (c) {\textbf{3 Triage}\\normalise, dedup, drop known CVEs, CWE};
+\node[s,right=of c] (d) {\textbf{4 Verify}\\PoC in hardened Docker sandbox};
+\node[s,right=of d] (e) {\textbf{5 Report}\\CVSS 3.1, OSV advisory, SARIF/DefectDojo};
+\node[s,right=of e] (f) {\textbf{6 Disclose}\\contacts, 90-day CVD tracker, CVE request};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}{\draw[->] (\x) -- (\y);}
+\end{tikzpicture}
+\end{center}
+
+\section{Maturing the idea: does it fit the project requirements?}
+\begin{tabularx}{\linewidth}{lL}
+\toprule
+Requirement (assignment) & How VulnFlow satisfies it \\\midrule
+Related to course, extends to AppSec / Security Engineering & Vulnerability discovery (SAST/SCA), exploitation in Docker, CWE/CVSS, DevSecOps tool integration, secure-by-design sandboxing. \\
+Docker environment per attack scenario (3.1) & Each verified finding runs its proof of concept in a disposable, network-less container against the target pinned at a commit. \\
+CWE + CVSS for each vulnerability (3.1) & Findings carry CWE IDs; advisories carry a CVSS 3.1 vector and computed score. \\
+$\geq$2 tools + vulnerability management platform (3.3) & Semgrep and Bandit (+ pip-audit/OSV-Scanner, any SARIF tool such as CodeQL); results exported to SARIF and pushed to DefectDojo through its import API. \\
+PoC, open repository, demo & Public GitHub repository with code, tests, Compose files; recorded end-to-end demo on a lab target. \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Not reinventing the wheel.} Detection is delegated to mature analysers; vulnerability management to DefectDojo;
+interchange to standards (SARIF 2.1.0, OSV schema, CVSS 3.1, \texttt{security.txt}/RFC 9116, ISO/IEC 29147 disclosure).
+VulnFlow's own code is limited to what no existing tool provides for an \emph{external researcher}: a scope guard, a unified
+finding model with cross-tool deduplication and known-CVE filtering, sandboxed reproducible verification, advisory generation
+and a coordinated-disclosure tracker. Every stage is a plugin, so new tools are added as adapters.
+
+\textbf{Scope reduction (to stay feasible in 4 weeks).} Python targets first (best tool coverage); fuzzing (OSS-Fuzz,
+Atheris, AFL++) and other languages are designed as adapters but implemented only if time allows.
+
+\section{Ethics and legal boundaries (built into the tool)}
+\begin{enumerate}
+  \item \textbf{Source code only.} VulnFlow analyses open-source code checked out locally. It does not scan, probe or attack
+        third-party running services; network targets are rejected by the scope guard.
+  \item \textbf{Explicit scope.} Every run requires a \texttt{scope.yml} listing allowed targets and the researcher's
+        acceptance of the disclosure policy; every action is written to an audit log.
+  \item \textbf{Harmless, sandboxed proofs.} Proofs of concept demonstrate impact with a \emph{canary} (e.g.\ a marker file
+        written outside an extraction directory) inside a container without network, with a read-only root file system,
+        non-root user, dropped capabilities and CPU/memory/PID limits.
+  \item \textbf{Coordinated disclosure.} The tool never publishes or sends anything automatically. It drafts reports for the
+        maintainers' preferred private channel, enforces a 90-day embargo by default and reminds before deadlines.
+  \item \textbf{Course demo targets} are our own intentionally vulnerable library and the deliberately vulnerable PyGoat
+        application; any real-world finding is reported only to its maintainers.
+\end{enumerate}
+
+\section{Team and responsibilities}
+\begin{tabularx}{\linewidth}{lL}
+\toprule
+Member & Responsibilities \\\midrule
+Esdras Diffouo Fopa (lead) & Architecture, finding model, triage/dedup engine, CLI, report editing. \\
+Member 2 & Analyser adapters (Semgrep with custom rules, Bandit, SCA, generic SARIF), target selection. \\
+Member 3 & Docker sandbox and verification engine, PoC templates, lab targets. \\
+Member 4 & CVSS/advisory generation, disclosure tracker, SARIF/DefectDojo export, demo video. \\
+\bottomrule
+\end{tabularx}
+
+\section{Execution plan}
+\begin{tabularx}{\linewidth}{lL}
+\toprule
+Week & Work and outputs \\\midrule
+1 & Proposal approval; repository, CI; finding model; Semgrep and Bandit adapters; lab target with three seeded CWEs. \\
+2 & Normalisation, deduplication, known-CVE filter, triage ranking; scope guard; target scoring. \\
+3 & Hardened sandbox, PoC templates and verification; CVSS and OSV advisory generation; SARIF and DefectDojo export. \\
+4 & Disclosure tracker; tests; end-to-end runs on the lab target and PyGoat; report and demo video. \\
+\bottomrule
+\end{tabularx}
+
+\section{Success criteria (measured in the final report)}
+\begin{enumerate}
+  \item All three seeded vulnerabilities (CWE-22, CWE-78, CWE-502) in the lab target are found, triaged and verified.
+  \item Cross-tool deduplication measurably reduces raw findings on PyGoat; known-CVE dependency findings are separated.
+  \item A verified PoC reproduces in 3/3 runs, fails on the fixed version, and cannot reach the network from the sandbox.
+  \item Generated advisories validate against the OSV schema fields and carry a correct CVSS 3.1 score.
+  \item Findings are importable into DefectDojo; the scope guard rejects out-of-scope and network targets (unit tests).
+\end{enumerate}
+
+\section{Risks}
+Tool installation on slow networks (mitigation: Docker images, pinned versions); false positives (mitigation: triage + mandatory
+verification); misuse of the tool (mitigation: scope guard, canary-only templates, CVD policy, Apache-2.0 licence with a
+responsible-use statement); limited time (mitigation: Python-first scope, plugins).
+
+\end{document}

@@ -1,0 +1,4291 @@
+{
+ "version": 1,
+ "built": "2026-11-29",
+ "cases": [
+  {
+   "id": "GHSA-6fmw-82m7-jq6p",
+   "cve": "CVE-2026-29039",
+   "package": "changedetection-io",
+   "repo": "dgtlmoon/changedetection.io",
+   "fix": "417d57e5749441e4be9acc4010369bded805d66f",
+   "parent": "1d7d812eb0faab37042246e2fbce04f29bb1b3aa",
+   "cwes": [
+    "CWE-94"
+   ],
+   "class": "code-injection",
+   "published": "2026-03-04",
+   "summary": "changedetection.io vulnerable to XPath - Arbitrary File Read via unparsed-text()",
+   "files": {
+    "changedetectionio/forms.py": [
+     611,
+     612,
+     617
+    ],
+    "changedetectionio/html_tools.py": [
+     186,
+     187,
+     213
+    ]
+   },
+   "functions": {
+    "changedetectionio/forms.py": [
+     [
+      "ValidateCSSJSONXPATHInput.__call__",
+      593,
+      679
+     ]
+    ],
+    "changedetectionio/html_tools.py": [
+     [
+      "xpath_filter",
+      175,
+      243
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-fwfg-vprh-97ph",
+   "cve": "CVE-2023-41047",
+   "package": "octoprint",
+   "repo": "OctoPrint/OctoPrint",
+   "fix": "d0072cff894509c77e243d6562245ad3079e17db",
+   "parent": "2b7c01563f080089ffdc1404a290b9f4f689cdb6",
+   "cwes": [
+    "CWE-1336"
+   ],
+   "class": "code-injection",
+   "published": "2023-10-10",
+   "summary": "OctoPrint vulnerable to Improper Neutralization of Special Elements Used in a Template Engine",
+   "files": {
+    "src/octoprint/settings/__init__.py": [
+     596,
+     667,
+     669
+    ]
+   },
+   "functions": {
+    "src/octoprint/settings/__init__.py": [
+     [
+      "Settings._init_script_templating",
+      595,
+      703
+     ],
+     [
+      "Settings._init_script_templating.RelEnvironment.__init__",
+      668,
+      670
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-v7mh-3jgf-r26c",
+   "cve": "CVE-2012-4406",
+   "package": "swift",
+   "repo": "openstack/swift",
+   "fix": "e1ff51c04554d51616d2845f92ab726cb0e5831a",
+   "parent": "ef3f8bb335de47439211e3e72835ffa50beb3559",
+   "cwes": [
+    "CWE-502",
+    "CWE-94"
+   ],
+   "class": "code-injection",
+   "published": "2022-05-17",
+   "summary": "OpenStack Object Storage (swift) Code Injection vulnerability",
+   "files": {
+    "swift/common/memcached.py": [
+     60,
+     133,
+     140,
+     154,
+     155,
+     171,
+     261,
+     271,
+     305
+    ],
+    "swift/common/middleware/memcache.py": [
+     30,
+     35,
+     36,
+     37,
+     38,
+     39,
+     43
+    ]
+   },
+   "functions": {
+    "swift/common/memcached.py": [],
+    "swift/common/middleware/memcache.py": [
+     [
+      "MemcacheMiddleware.__init__",
+      27,
+      43
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-cx63-2mw6-8hw5",
+   "cve": "CVE-2024-6345",
+   "package": "setuptools",
+   "repo": "pypa/setuptools",
+   "fix": "88807c7062788254f654ea8c03427adc859321f0",
+   "parent": "4a0a9ce587515edce83ab97aa5c7943c045ac180",
+   "cwes": [
+    "CWE-94"
+   ],
+   "class": "code-injection",
+   "published": "2024-07-15",
+   "summary": "setuptools vulnerable to Command Injection via package URL",
+   "files": {
+    "setuptools/package_index.py": [
+     590,
+     819,
+     834,
+     835,
+     836,
+     837,
+     838,
+     839,
+     840,
+     841,
+     842,
+     843,
+     844,
+     845,
+     846,
+     862,
+     863,
+     864,
+     866,
+     867,
+     869,
+     872,
+     873,
+     874,
+     875,
+     876,
+     877,
+     878,
+     879,
+     880,
+     881,
+     882,
+     883,
+     884,
+     885,
+     886,
+     887,
+     888,
+     889,
+     890,
+     891,
+     892,
+     893,
+     894,
+     895,
+     896,
+     897,
+     898,
+     900,
+     902,
+     903,
+     904,
+     906,
+     907,
+     908,
+     909,
+     910,
+     911,
+     912,
+     913,
+     914,
+     915,
+     916,
+     917,
+     918,
+     919
+    ]
+   },
+   "functions": {
+    "setuptools/package_index.py": [
+     [
+      "PackageIndex.download",
+      568,
+      600
+     ],
+     [
+      "PackageIndex._download_url",
+      819,
+      846
+     ],
+     [
+      "PackageIndex._download_svn",
+      862,
+      863
+     ],
+     [
+      "PackageIndex._vcs_split_rev_from_url",
+      865,
+      881
+     ],
+     [
+      "PackageIndex._download_git",
+      883,
+      900
+     ],
+     [
+      "PackageIndex._download_hg",
+      902,
+      919
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-w832-v3c6-m6rg",
+   "cve": "CVE-2023-39660",
+   "package": "pandasai",
+   "repo": "gventuri/pandas-ai",
+   "fix": "3aac79be8fc1d18b53d66a566adddbbdd2b38ad5",
+   "parent": "b452b3b878ec1f5552472a857a7a6e11c61381b1",
+   "cwes": [
+    "CWE-94"
+   ],
+   "class": "code-injection",
+   "published": "2023-08-21",
+   "summary": "pandasai vulnerable to prompt injection",
+   "files": {
+    "pandasai/__init__.py": [
+     611
+    ]
+   },
+   "functions": {
+    "pandasai/__init__.py": [
+     [
+      "PandasAI._clean_code",
+      589,
+      616
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-x2rj-828p-hx9m",
+   "cve": "CVE-2026-61539",
+   "package": "xinference",
+   "repo": "xorbitsai/inference",
+   "fix": "1b3d220f342ce68d34cec4586d9409d457dadc42",
+   "parent": "4cefcaa1e63d7e29d26bcd4be96cb267da113871",
+   "cwes": [
+    "CWE-95"
+   ],
+   "class": "code-injection",
+   "published": "2026-08-21",
+   "summary": "Xinference vulnerable to remote code execution via unsafe `eval()` in Llama3 tool-call parsing",
+   "files": {
+    "xinference/model/llm/tool_parsers/llama3_tool_parser.py": [
+     32,
+     33,
+     46,
+     48
+    ],
+    "xinference/model/llm/utils.py": [
+     753,
+     755
+    ]
+   },
+   "functions": {
+    "xinference/model/llm/tool_parsers/llama3_tool_parser.py": [
+     [
+      "Llama3ToolParser.extract_tool_calls",
+      26,
+      49
+     ]
+    ],
+    "xinference/model/llm/utils.py": [
+     [
+      "ChatModelMixin._eval_llama3_chat_arguments",
+      749,
+      756
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-9pv8-q5rx-c8gq",
+   "cve": "CVE-2017-16764",
+   "package": "django-make-app",
+   "repo": "illagrenan/django-make-app",
+   "fix": "acd814433d1021aa8783362521b0bd151fdfc9d2",
+   "parent": "e42d3bf31e7c66dc741a96de79daef0ba76f74a1",
+   "cwes": [
+    "CWE-94"
+   ],
+   "class": "code-injection",
+   "published": "2018-07-13",
+   "summary": "django_make_app is vulnerable to Code Injection",
+   "files": {
+    "django_make_app/io_utils.py": [
+     15
+    ]
+   },
+   "functions": {
+    "django_make_app/io_utils.py": [
+     [
+      "read_yaml_file",
+      13,
+      15
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-c2w9-48qc-qpj4",
+   "cve": "CVE-2017-2809",
+   "package": "ansible-vault",
+   "repo": "tomoh1r/ansible-vault",
+   "fix": "3f8f659ef443ab870bb19f95d43543470168ae04",
+   "parent": "1ae50a312349656280fbe7d2acfbda9c1d560dd1",
+   "cwes": [
+    "CWE-94"
+   ],
+   "class": "code-injection",
+   "published": "2018-07-13",
+   "summary": "Code injection in ansible",
+   "files": {
+    "ansible_vault/api.py": [
+     18
+    ],
+    "setup.py": [
+     35,
+     38,
+     43
+    ]
+   },
+   "functions": {
+    "ansible_vault/api.py": [
+     [
+      "Vault.load",
+      16,
+      18
+     ]
+    ],
+    "setup.py": []
+   }
+  },
+  {
+   "id": "GHSA-gh9r-c94j-cmp5",
+   "cve": "CVE-2026-115878",
+   "package": "stanza",
+   "repo": "stanfordnlp/stanza",
+   "fix": "b21e1c9b47b4fccff21d3b0a6c0687a19410c2f0",
+   "parent": "670dfb524f8516ea7ff3f6e6e530d8b6c27a9170",
+   "cwes": [
+    "CWE-502",
+    "CWE-94"
+   ],
+   "class": "code-injection",
+   "published": "2026-11-03",
+   "summary": "Stanza: RCE via pickle deserialization in the lemmatizer",
+   "files": {
+    "setup.py": [
+     87
+    ],
+    "stanza/models/lemma/trainer.py": [
+     33,
+     34,
+     46,
+     47,
+     55,
+     59
+    ],
+    "stanza/utils/lemma/convert_lemma_dict.py": [
+     2,
+     3,
+     4,
+     11,
+     12,
+     13,
+     14,
+     15,
+     32,
+     33,
+     59,
+     60,
+     73
+    ]
+   },
+   "functions": {
+    "setup.py": [],
+    "stanza/models/lemma/trainer.py": [
+     [
+      "_pack_pos_dict",
+      45,
+      51
+     ],
+     [
+      "_unpack_pos_dict",
+      54,
+      59
+     ]
+    ],
+    "stanza/utils/lemma/convert_lemma_dict.py": [
+     [
+      "_pack_pos_dict",
+      58,
+      64
+     ],
+     [
+      "convert",
+      67,
+      96
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-98h9-4798-4q5v",
+   "cve": "CVE-2026-44513",
+   "package": "diffusers",
+   "repo": "huggingface/diffusers",
+   "fix": "a37f6f8394ac2a7ee8360c3abea811efe54512b1",
+   "parent": "267b7a0e4e483afec1cd259cc818181de4579b3a",
+   "cwes": [
+    "CWE-94"
+   ],
+   "class": "code-injection",
+   "published": "2026-05-07",
+   "summary": "Diffusers has a `trust_remote_code` bypass via `custom_pipeline` and local custom components",
+   "files": {
+    "src/diffusers/models/auto_model.py": [
+     120,
+     121,
+     122,
+     123,
+     124,
+     125,
+     143,
+     144,
+     145,
+     146,
+     147,
+     148,
+     318,
+     319,
+     320,
+     321,
+     322,
+     323
+    ],
+    "src/diffusers/modular_pipelines/modular_pipeline.py": [
+     437,
+     438,
+     439,
+     440,
+     441,
+     442
+    ],
+    "src/diffusers/pipelines/pipeline_loading_utils.py": [
+     413,
+     429
+    ],
+    "src/diffusers/pipelines/pipeline_utils.py": [
+     1687,
+     1688,
+     1689,
+     1690,
+     1691,
+     1692,
+     1693,
+     1694,
+     1695,
+     1696,
+     1697,
+     1698,
+     1699,
+     1700,
+     1701,
+     2136
+    ],
+    "src/diffusers/utils/dynamic_modules_utils.py": [
+     307,
+     310
+    ]
+   },
+   "functions": {
+    "src/diffusers/models/auto_model.py": [
+     [
+      "AutoModel.from_config",
+      38,
+      151
+     ],
+     [
+      "AutoModel.from_pretrained",
+      153,
+      345
+     ]
+    ],
+    "src/diffusers/modular_pipelines/modular_pipeline.py": [
+     [
+      "ModularPipelineBlocks.from_pretrained",
+      401,
+      447
+     ]
+    ],
+    "src/diffusers/pipelines/pipeline_loading_utils.py": [
+     [
+      "get_class_obj_and_candidates",
+      412,
+      443
+     ]
+    ],
+    "src/diffusers/pipelines/pipeline_utils.py": [
+     [
+      "DiffusionPipeline.download",
+      1510,
+      1838
+     ],
+     [
+      "DiffusionPipeline.from_pipe",
+      2104,
+      2227
+     ]
+    ],
+    "src/diffusers/utils/dynamic_modules_utils.py": [
+     [
+      "get_cached_module_file",
+      245,
+      430
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-8jxq-75rw-fhj9",
+   "cve": "CVE-2018-8097",
+   "package": "eve",
+   "repo": "pyeve/eve",
+   "fix": "f8f7019ffdf9b4e05faf95e1f04e204aa4c91f98",
+   "parent": "6d1526bf8ad93a3d259b1fd357f0c40e4ed9dbf5",
+   "cwes": [
+    "CWE-94"
+   ],
+   "class": "code-injection",
+   "published": "2018-07-12",
+   "summary": "Eve allows execution of arbitrary code",
+   "files": {
+    "eve/io/mongo/parser.py": [
+     125,
+     127,
+     131,
+     132,
+     133,
+     134
+    ]
+   },
+   "functions": {
+    "eve/io/mongo/parser.py": [
+     [
+      "MongoVisitor.visit_Call",
+      120,
+      134
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-69qj-pvh9-c5wg",
+   "cve": "",
+   "package": "yt-dlp",
+   "repo": "yt-dlp/yt-dlp",
+   "fix": "5faffa999fd33b373d47773e8ee639d072accec2",
+   "parent": "7aac95eae663be82cffeaf2a8c1193a5e349e401",
+   "cwes": [
+    "CWE-78"
+   ],
+   "class": "command-injection",
+   "published": "2026-06-16",
+   "summary": "yt-dlp: Arbitrary command injection possible if --exec option used with yt-dlp",
+   "files": {
+    "yt_dlp/YoutubeDL.py": [
+     829,
+     830,
+     831,
+     1257
+    ],
+    "yt_dlp/__init__.py": [
+     1080
+    ],
+    "yt_dlp/options.py": [
+     572,
+     573,
+     1772
+    ],
+    "yt_dlp/postprocessor/exec.py": [
+     8
+    ],
+    "yt_dlp/utils/_utils.py": [
+     1182,
+     1183,
+     1184,
+     1185,
+     1186,
+     1187
+    ]
+   },
+   "functions": {
+    "yt_dlp/YoutubeDL.py": [
+     [
+      "YoutubeDL.__init__",
+      629,
+      851
+     ],
+     [
+      "YoutubeDL.prepare_outtmpl",
+      1257,
+      1486
+     ]
+    ],
+    "yt_dlp/__init__.py": [
+     [
+      "main",
+      1076,
+      1092
+     ]
+    ],
+    "yt_dlp/options.py": [
+     [
+      "create_parser",
+      247,
+      2003
+     ]
+    ],
+    "yt_dlp/postprocessor/exec.py": [
+     [
+      "ExecPP.__init__",
+      7,
+      9
+     ]
+    ],
+    "yt_dlp/utils/_utils.py": [
+     [
+      "is_path_like",
+      1185,
+      1186
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-mq26-g339-26xf",
+   "cve": "CVE-2023-5752",
+   "package": "pip",
+   "repo": "pypa/pip",
+   "fix": "389cb799d0da9a840749fcd14878928467ed49b4",
+   "parent": "71df02c412998aa07c358ad04388e1573b3c5348",
+   "cwes": [
+    "CWE-77"
+   ],
+   "class": "command-injection",
+   "published": "2023-10-25",
+   "summary": "Command Injection in pip when used with Mercurial",
+   "files": {
+    "src/pip/_internal/vcs/mercurial.py": [
+     34
+    ]
+   },
+   "functions": {
+    "src/pip/_internal/vcs/mercurial.py": [
+     [
+      "Mercurial.get_base_rev_args",
+      32,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-vw27-fwjf-5qxm",
+   "cve": "CVE-2021-41146",
+   "package": "qutebrowser",
+   "repo": "qutebrowser/qutebrowser",
+   "fix": "8f46ba3f6dc7b18375f7aa63c48a1fe461190430",
+   "parent": "1547a48e6f1a8af8dc618d5afe858084ebfd317f",
+   "cwes": [
+    "CWE-641",
+    "CWE-77",
+    "CWE-88"
+   ],
+   "class": "command-injection",
+   "published": "2021-10-22",
+   "summary": "Arbitrary command execution on Windows via qutebrowserurl: URL handler",
+   "files": {
+    "qutebrowser/qutebrowser.py": [
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     207,
+     208,
+     209,
+     210,
+     211,
+     212,
+     213
+    ]
+   },
+   "functions": {
+    "qutebrowser/qutebrowser.py": [
+     [
+      "get_argparser",
+      59,
+      143
+     ],
+     [
+      "_unpack_json_args",
+      197,
+      207
+     ],
+     [
+      "main",
+      210,
+      220
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-2ggp-cmvm-f62f",
+   "cve": "CVE-2023-39523",
+   "package": "scancodeio",
+   "repo": "nexB/scancode.io",
+   "fix": "07ec0de1964b14bf085a1c9a27ece2b61ab6105c",
+   "parent": "2f5a6cce23058684633326fc27b0f052a218b64e",
+   "cwes": [
+    "CWE-77"
+   ],
+   "class": "command-injection",
+   "published": "2023-08-09",
+   "summary": "ScanCode.io command injection in docker image fetch process",
+   "files": {
+    "scanpipe/pipes/__init__.py": [
+     281
+    ],
+    "scanpipe/pipes/fetch.py": [
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     190,
+     191,
+     192,
+     193,
+     194,
+     195
+    ]
+   },
+   "functions": {
+    "scanpipe/pipes/__init__.py": [
+     [
+      "run_command",
+      264,
+      291
+     ]
+    ],
+    "scanpipe/pipes/fetch.py": [
+     [
+      "fetch_docker_image",
+      185,
+      232
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-hpr6-f4vq-mxch",
+   "cve": "CVE-2021-32090",
+   "package": "localstack",
+   "repo": "localstack/localstack",
+   "fix": "01cd169ae5d077693d4c1a4679a95e30b8d44d54",
+   "parent": "1a8a6bbdc85fbc5832bdca81688a278a0d21f773",
+   "cwes": [
+    "CWE-77"
+   ],
+   "class": "command-injection",
+   "published": "2021-06-18",
+   "summary": "Command injection in LocalStack",
+   "files": {
+    "localstack/dashboard/infra.py": [
+     3,
+     5,
+     8,
+     10,
+     11,
+     12,
+     17,
+     18,
+     19,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64,
+     65,
+     66,
+     67,
+     68,
+     69,
+     70,
+     71,
+     72,
+     73,
+     74,
+     75,
+     76,
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84,
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99,
+     100,
+     101,
+     102,
+     103,
+     104,
+     105,
+     106,
+     107,
+     108,
+     109,
+     110,
+     116,
+     117,
+     120,
+     121,
+     134,
+     135,
+     136,
+     149,
+     152,
+     164,
+     165,
+     166,
+     167,
+     168,
+     169,
+     170,
+     171,
+     172,
+     173,
+     174,
+     175,
+     176,
+     177,
+     178,
+     179,
+     180,
+     181,
+     182,
+     183,
+     184,
+     185,
+     186,
+     187,
+     188,
+     189,
+     190,
+     191,
+     192,
+     193,
+     194,
+     195,
+     196,
+     197,
+     198,
+     199,
+     200,
+     201,
+     202,
+     203,
+     204,
+     205,
+     206,
+     207,
+     208,
+     209,
+     210,
+     211,
+     212,
+     213,
+     214,
+     240,
+     241,
+     252,
+     254,
+     255,
+     256,
+     267,
+     268,
+     312,
+     313,
+     318,
+     319,
+     335,
+     336,
+     340,
+     341,
+     367,
+     369,
+     380,
+     381,
+     391,
+     392,
+     395,
+     396,
+     397,
+     411,
+     412,
+     413,
+     414
+    ],
+    "localstack/utils/aws/aws_models.py": [
+     1
+    ]
+   },
+   "functions": {
+    "localstack/dashboard/infra.py": [
+     [
+      "run_cached",
+      34,
+      53
+     ],
+     [
+      "run_aws_cmd",
+      56,
+      60
+     ],
+     [
+      "cmd_s3api",
+      63,
+      64
+     ],
+     [
+      "cmd_es",
+      67,
+      68
+     ],
+     [
+      "cmd_kinesis",
+      71,
+      73
+     ],
+     [
+      "cmd_dynamodb",
+      76,
+      77
+     ],
+     [
+      "cmd_firehose",
+      80,
+      81
+     ],
+     [
+      "cmd_sqs",
+      84,
+      85
+     ],
+     [
+      "cmd_lambda",
+      88,
+      90
+     ],
+     [
+      "aws_cmd",
+      93,
+      108
+     ],
+     [
+      "get_kinesis_streams",
+      111,
+      129
+     ],
+     [
+      "get_kinesis_shards",
+      132,
+      143
+     ],
+     [
+      "get_sqs_queues",
+      146,
+      161
+     ],
+     [
+      "resolve_string_or_variable",
+      165,
+      169
+     ],
+     [
+      "extract_endpoints",
+      173,
+      212
+     ],
+     [
+      "get_lambda_functions",
+      215,
+      245
+     ],
+     [
+      "get_lambda_event_sources",
+      248,
+      258
+     ],
+     [
+      "get_lambda_code",
+      261,
+      306
+     ],
+     [
+      "get_elasticsearch_domains",
+      309,
+      329
+     ],
+     [
+      "get_dynamo_dbs",
+      332,
+      352
+     ],
+     [
+      "get_s3_buckets.handle",
+      358,
+      377
+     ],
+     [
+      "get_s3_buckets",
+      355,
+      385
+     ],
+     [
+      "get_firehose_streams",
+      388,
+      407
+     ],
+     [
+      "read_kinesis_iterator",
+      410,
+      415
+     ]
+    ],
+    "localstack/utils/aws/aws_models.py": []
+   }
+  },
+  {
+   "id": "GHSA-997v-r4v7-9f3g",
+   "cve": "CVE-2026-15529",
+   "package": "pyod",
+   "repo": "yzhao062/pyod",
+   "fix": "16e6e3ad8921a4e18ccc8c2afe474db7d002c001",
+   "parent": "680acf3e33b00855c903320b0f32db2e6d5a0d20",
+   "cwes": [
+    "CWE-20",
+    "CWE-502"
+   ],
+   "class": "deserialisation",
+   "published": "2026-07-13",
+   "summary": "PyOD persistence.load deserializes untrusted artifacts before validation",
+   "files": {
+    "examples/save_load_model_example.py": [
+     64,
+     65,
+     68
+    ],
+    "pyod/utils/persistence.py": [
+     22,
+     23,
+     24,
+     27,
+     28,
+     169,
+     211,
+     212
+    ]
+   },
+   "functions": {
+    "examples/save_load_model_example.py": [],
+    "pyod/utils/persistence.py": [
+     [
+      "load",
+      166,
+      223
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-33xw-247w-6hmc",
+   "cve": "CVE-2025-27520",
+   "package": "bentoml",
+   "repo": "bentoml/BentoML",
+   "fix": "b35f4f4fcc53a8c3fe8ed9c18a013fe0a728e194",
+   "parent": "93717e2668150df6e132dea71cf026148498914c",
+   "cwes": [
+    "CWE-502"
+   ],
+   "class": "deserialisation",
+   "published": "2025-04-04",
+   "summary": "BentoML Allows Remote Code Execution (RCE) via Insecure Deserialization",
+   "files": {
+    "src/_bentoml_impl/server/app.py": [
+     299
+    ]
+   },
+   "functions": {
+    "src/_bentoml_impl/server/app.py": [
+     [
+      "ServiceAppFactory.create_instance",
+      275,
+      306
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-538v-3wq9-4h3r",
+   "cve": "CVE-2025-61622",
+   "package": "pyfory",
+   "repo": "apache/fory",
+   "fix": "379b948ecae5c3b849e5bdb3997978c9a163e40b",
+   "parent": "3ee85f4c54a7f48330edf2d78b64daa5b3ce22b3",
+   "cwes": [
+    "CWE-502"
+   ],
+   "class": "deserialisation",
+   "published": "2025-10-01",
+   "summary": "Apache Pyfory python is vulnerable to deserialization of untrusted data",
+   "files": {
+    "python/pyfory/_fory.py": [
+     21,
+     40,
+     41,
+     42,
+     108,
+     109,
+     163,
+     164,
+     165,
+     166,
+     167,
+     168,
+     169,
+     170,
+     171,
+     172,
+     173,
+     240,
+     241,
+     242,
+     496,
+     497,
+     498,
+     499,
+     502,
+     503,
+     504,
+     505,
+     506,
+     507,
+     508,
+     509,
+     510,
+     528,
+     538,
+     565,
+     566,
+     567,
+     568,
+     569,
+     570,
+     571,
+     572,
+     573,
+     574,
+     575,
+     576,
+     577,
+     578,
+     579,
+     580,
+     581
+    ],
+    "python/pyfory/_registry.py": [
+     28,
+     38,
+     39,
+     40,
+     59,
+     60,
+     61,
+     204,
+     211,
+     212,
+     213,
+     214,
+     215,
+     216,
+     217,
+     218,
+     219,
+     220,
+     221,
+     222,
+     223,
+     224,
+     225,
+     261,
+     277,
+     450,
+     503,
+     504,
+     507,
+     561,
+     562,
+     563,
+     564,
+     565,
+     566,
+     569,
+     570,
+     571,
+     572,
+     573,
+     574,
+     575,
+     576,
+     577,
+     578,
+     579,
+     580,
+     583
+    ],
+    "python/pyfory/_serializer.py": [
+     22,
+     77,
+     79,
+     81,
+     83
+    ],
+    "python/pyfory/_struct.py": [
+     96,
+     97,
+     103,
+     205,
+     206,
+     212,
+     259,
+     260,
+     266
+    ],
+    "python/pyfory/serializer.py": [
+     25,
+     30,
+     32,
+     40,
+     142,
+     143,
+     145,
+     146,
+     147,
+     148,
+     149,
+     150,
+     151,
+     152,
+     153,
+     154,
+     155,
+     156,
+     157,
+     158,
+     159,
+     160,
+     161,
+     162,
+     163,
+     166,
+     167,
+     168,
+     169,
+     170,
+     171,
+     172,
+     175,
+     177,
+     178,
+     179,
+     180,
+     181,
+     182,
+     183,
+     184,
+     185,
+     186,
+     187,
+     188,
+     189,
+     190,
+     191,
+     192,
+     193,
+     194,
+     195,
+     196,
+     197,
+     198,
+     199,
+     200,
+     201,
+     202,
+     203,
+     204,
+     205,
+     206,
+     207,
+     209,
+     210,
+     211,
+     212,
+     213,
+     214,
+     215,
+     216,
+     217,
+     295,
+     296,
+     297,
+     710,
+     736,
+     737,
+     740,
+     796,
+     797,
+     800,
+     819,
+     820,
+     823,
+     930,
+     935,
+     939,
+     943,
+     947,
+     954,
+     960,
+     961,
+     962,
+     1021,
+     1022,
+     1024,
+     1027,
+     1036,
+     1037,
+     1038,
+     1043,
+     1115,
+     1118,
+     1119,
+     1172,
+     1200,
+     1201,
+     1204,
+     1205,
+     1216,
+     1217,
+     1219,
+     1220,
+     1222,
+     1223,
+     1226,
+     1229
+    ]
+   },
+   "functions": {
+    "python/pyfory/_fory.py": [
+     [
+      "Fory.__init__",
+      120,
+      180
+     ],
+     [
+      "Fory._serialize",
+      231,
+      297
+     ],
+     [
+      "Fory.handle_unsupported_write",
+      494,
+      499
+     ],
+     [
+      "Fory.handle_unsupported_read",
+      501,
+      510
+     ],
+     [
+      "Fory.reset_write",
+      523,
+      530
+     ],
+     [
+      "Fory.reset_read",
+      532,
+      540
+     ],
+     [
+      "_PicklerStub.dump",
+      568,
+      573
+     ],
+     [
+      "_PicklerStub.clear_memo",
+      575,
+      576
+     ],
+     [
+      "_UnpicklerStub.load",
+      580,
+      581
+     ]
+    ],
+    "python/pyfory/_registry.py": [
+     [
+      "TypeResolver.initialize",
+      203,
+      207
+     ],
+     [
+      "TypeResolver._initialize_py",
+      209,
+      228
+     ],
+     [
+      "TypeResolver._initialize_xlang",
+      230,
+      295
+     ],
+     [
+      "TypeResolver.__register_type",
+      413,
+      454
+     ],
+     [
+      "TypeResolver.get_typeinfo",
+      487,
+      520
+     ],
+     [
+      "TypeResolver._create_serializer",
+      540,
+      584
+     ]
+    ],
+    "python/pyfory/_serializer.py": [
+     [
+      "Serializer.xwrite",
+      77,
+      79
+     ],
+     [
+      "Serializer.xread",
+      81,
+      83
+     ]
+    ],
+    "python/pyfory/_struct.py": [
+     [
+      "StructFieldSerializerVisitor.visit_other",
+      95,
+      104
+     ],
+     [
+      "StructHashVisitor.visit_other",
+      204,
+      219
+     ],
+     [
+      "StructTypeIdVisitor.visit_other",
+      258,
+      267
+     ]
+    ],
+    "python/pyfory/serializer.py": [
+     [
+      "PickleStrongCacheSerializer.__init__",
+      160,
+      163
+     ],
+     [
+      "PickleStrongCacheSerializer.write",
+      165,
+      172
+     ],
+     [
+      "PickleStrongCacheSerializer.read",
+      174,
+      175
+     ],
+     [
+      "PickleStrongCacheSerializer.xwrite",
+      177,
+      178
+     ],
+     [
+      "PickleStrongCacheSerializer.xread",
+      180,
+      181
+     ],
+     [
+      "PickleCacheSerializer.__init__",
+      187,
+      190
+     ],
+     [
+      "PickleCacheSerializer.write",
+      192,
+      200
+     ],
+     [
+      "PickleCacheSerializer.read",
+      202,
+      211
+     ],
+     [
+      "PickleCacheSerializer.xwrite",
+      213,
+      214
+     ],
+     [
+      "PickleCacheSerializer.xread",
+      216,
+      217
+     ],
+     [
+      "PyArraySerializer.read",
+      707,
+      712
+     ],
+     [
+      "DynamicPyArraySerializer.write",
+      735,
+      737
+     ],
+     [
+      "DynamicPyArraySerializer.read",
+      739,
+      740
+     ],
+     [
+      "Numpy1DArraySerializer.write",
+      795,
+      797
+     ],
+     [
+      "Numpy1DArraySerializer.read",
+      799,
+      800
+     ],
+     [
+      "NDArraySerializer.write",
+      818,
+      820
+     ],
+     [
+      "NDArraySerializer.read",
+      822,
+      823
+     ],
+     [
+      "ReduceSerializer.write",
+      913,
+      951
+     ],
+     [
+      "ReduceSerializer.read",
+      953,
+      994
+     ],
+     [
+      "FunctionSerializer._serialize_function",
+      1018,
+      1111
+     ],
+     [
+      "FunctionSerializer._deserialize_function",
+      1113,
+      1197
+     ],
+     [
+      "FunctionSerializer.xwrite",
+      1199,
+      1201
+     ],
+     [
+      "FunctionSerializer.xread",
+      1203,
+      1205
+     ],
+     [
+      "PickleSerializer.xwrite",
+      1219,
+      1220
+     ],
+     [
+      "PickleSerializer.xread",
+      1222,
+      1223
+     ],
+     [
+      "PickleSerializer.write",
+      1225,
+      1226
+     ],
+     [
+      "PickleSerializer.read",
+      1228,
+      1229
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-r38r-qp28-2m63",
+   "cve": "CVE-2014-3539",
+   "package": "rope",
+   "repo": "python-rope/rope",
+   "fix": "b01da7aab5cd02129941d2a900e6e5e3b5f7d4fb",
+   "parent": "97b94211375c3e34d1ca7af27680a429964f474a",
+   "cwes": [
+    "CWE-502"
+   ],
+   "class": "deserialisation",
+   "published": "2018-07-26",
+   "summary": "Code injection in rope",
+   "files": {
+    "rope/base/oi/doa.py": [
+     2,
+     3,
+     119,
+     126,
+     134
+    ],
+    "rope/base/oi/runmod.py": [
+     6,
+     7,
+     22,
+     29,
+     30,
+     61,
+     62
+    ],
+    "rope/base/project.py": [
+     14,
+     15
+    ],
+    "ropetest/__init__.py": [
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30
+    ]
+   },
+   "functions": {
+    "rope/base/oi/doa.py": [
+     [
+      "_SocketReceiver.__init__",
+      114,
+      123
+     ],
+     [
+      "_SocketReceiver.get_send_info",
+      125,
+      126
+     ],
+     [
+      "_SocketReceiver.receive_data",
+      128,
+      138
+     ]
+    ],
+    "rope/base/oi/runmod.py": [
+     [
+      "__rope_start_everything",
+      1,
+      218
+     ],
+     [
+      "__rope_start_everything._SocketSender.__init__",
+      22,
+      25
+     ],
+     [
+      "__rope_start_everything._SocketSender.send_data",
+      27,
+      29
+     ],
+     [
+      "__rope_start_everything._FunctionCallDataSender.__init__",
+      59,
+      72
+     ]
+    ],
+    "rope/base/project.py": [],
+    "ropetest/__init__.py": [
+     [
+      "suite",
+      24,
+      42
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-cq46-m9x9-j8w2",
+   "cve": "CVE-2025-71463",
+   "package": "scapy",
+   "repo": "secdev/scapy",
+   "fix": "13621d1145b3435e9d03caf20997107a84435c0b",
+   "parent": "9c9251e6c16d5f3f3942e501316f6c85c36e463c",
+   "cwes": [
+    "CWE-502"
+   ],
+   "class": "deserialisation",
+   "published": "2025-10-22",
+   "summary": "Scapy Session Loading Vulnerable to Arbitrary Code Execution via Untrusted Pickle Deserialization",
+   "files": {
+    "scapy/main.py": [
+     15,
+     21,
+     24,
+     263,
+     497,
+     498,
+     499,
+     500,
+     501,
+     502,
+     503,
+     504,
+     505,
+     506,
+     507,
+     508,
+     509,
+     510,
+     511,
+     512,
+     513,
+     514,
+     515,
+     516,
+     517,
+     518,
+     519,
+     520,
+     521,
+     522,
+     523,
+     524,
+     525,
+     526,
+     527,
+     528,
+     529,
+     530,
+     531,
+     532,
+     533,
+     534,
+     535,
+     536,
+     537,
+     538,
+     539,
+     540,
+     541,
+     542,
+     543,
+     544,
+     545,
+     546,
+     547,
+     548,
+     549,
+     550,
+     551,
+     552,
+     553,
+     554,
+     555,
+     556,
+     557,
+     558,
+     559,
+     560,
+     561,
+     562,
+     563,
+     564,
+     565,
+     566,
+     567,
+     568,
+     569,
+     570,
+     571,
+     572,
+     573,
+     574,
+     575,
+     576,
+     577,
+     578,
+     579,
+     580,
+     581,
+     582,
+     583,
+     584,
+     585,
+     586,
+     587,
+     588,
+     589,
+     590,
+     591,
+     592,
+     593,
+     594,
+     595,
+     596,
+     597,
+     598,
+     599,
+     600,
+     601,
+     602,
+     603,
+     605,
+     606,
+     614,
+     615,
+     622,
+     623,
+     628,
+     636,
+     637,
+     638,
+     639,
+     640,
+     641,
+     642,
+     643,
+     644,
+     645,
+     646,
+     647,
+     648,
+     649,
+     650,
+     651,
+     652,
+     653,
+     654,
+     655,
+     656,
+     657,
+     658,
+     659,
+     660,
+     661,
+     662,
+     663,
+     664,
+     665,
+     666,
+     667,
+     668,
+     813,
+     814,
+     827,
+     828,
+     860,
+     1097,
+     1098,
+     1099
+    ]
+   },
+   "functions": {
+    "scapy/main.py": [
+     [
+      "_usage",
+      260,
+      270
+     ],
+     [
+      "save_session",
+      497,
+      555
+     ],
+     [
+      "load_session",
+      558,
+      583
+     ],
+     [
+      "update_session",
+      586,
+      601
+     ],
+     [
+      "init_session",
+      622,
+      679
+     ],
+     [
+      "interact",
+      791,
+      1098
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-ccmq-qvcp-5mrm",
+   "cve": "CVE-2017-16618",
+   "package": "owlmixin",
+   "repo": "tadashi-aikawa/owlmixin",
+   "fix": "5d0575303f6df869a515ced4285f24ba721e0d4e",
+   "parent": "409c30c0d2d357f3fbc3abd7a80d5c111a738aa2",
+   "cwes": [
+    "CWE-502"
+   ],
+   "class": "deserialisation",
+   "published": "2018-07-13",
+   "summary": "Unsafe deserialization in owlmixin",
+   "files": {
+    "owlmixin/util.py": [
+     12,
+     47,
+     96,
+     106
+    ]
+   },
+   "functions": {
+    "owlmixin/util.py": [
+     [
+      "load_yaml",
+      91,
+      96
+     ],
+     [
+      "load_yamlf",
+      99,
+      106
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-jg22-mg44-37j8",
+   "cve": "CVE-2026-34993",
+   "package": "aiohttp",
+   "repo": "aio-libs/aiohttp",
+   "fix": "dcf40f30637e8752c76781cf6703b5a236749a00",
+   "parent": "4f12a6641e3db60aa35c60c9db61b45c89176c00",
+   "cwes": [
+    "CWE-502"
+   ],
+   "class": "deserialisation",
+   "published": "2026-06-03",
+   "summary": "AIOHTTP is Vulnerable to Deserialization of Untrusted Data",
+   "files": {
+    "aiohttp/cookiejar.py": [
+     116,
+     117,
+     121,
+     122
+    ]
+   },
+   "functions": {
+    "aiohttp/cookiejar.py": [
+     [
+      "CookieJar.save",
+      114,
+      117
+     ],
+     [
+      "CookieJar.load",
+      119,
+      122
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-rf8c-3f5p-xv45",
+   "cve": "CVE-2026-25198",
+   "package": "web2py",
+   "repo": "web2py/web2py",
+   "fix": "b4e1ddbd6d40fb30863f6263a67bcdf411a0c6df",
+   "parent": "d4f83efaeac65850ff842cc7d69d2961ce577d4c",
+   "cwes": [
+    "CWE-601"
+   ],
+   "class": "open-redirect",
+   "published": "2026-02-05",
+   "summary": "web2py has an Open Redirect Vulnerability",
+   "files": {
+    "gluon/tools.py": [
+     133,
+     134,
+     149
+    ]
+   },
+   "functions": {
+    "gluon/tools.py": [
+     [
+      "prevent_open_redirect",
+      130,
+      165
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-w228-rfpx-fhm4",
+   "cve": "",
+   "package": "cg",
+   "repo": "Clinical-Genomics/cg",
+   "fix": "96e6a968a5a3639cc40ad251ad65952e4f38dd25",
+   "parent": "1dd17ab82270a631f94cc64789daee386861fc8a",
+   "cwes": [
+    "CWE-601"
+   ],
+   "class": "open-redirect",
+   "published": "2024-04-23",
+   "summary": "cg vulnerable to an Open Redirect Vulnerability on Referer Header",
+   "files": {
+    "cg/server/invoices/views.py": [
+     172,
+     173
+    ]
+   },
+   "functions": {
+    "cg/server/invoices/views.py": [
+     [
+      "invoice",
+      162,
+      187
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-564j-v29w-rqr6",
+   "cve": "",
+   "package": "khoj-assistant",
+   "repo": "khoj-ai/khoj",
+   "fix": "4daf16e5f916641304e11d56a6071ad365c21a18",
+   "parent": "86a3505d894553d1ef7f8af1fe52ec3ba3f646d7",
+   "cwes": [
+    "CWE-601"
+   ],
+   "class": "open-redirect",
+   "published": "2024-07-08",
+   "summary": "Khoj Open Redirect Vulnerability in Login Page",
+   "files": {
+    "src/khoj/routers/auth.py": [
+     21,
+     97,
+     107,
+     111,
+     133,
+     135
+    ],
+    "src/khoj/routers/helpers.py": [
+     24
+    ],
+    "src/khoj/routers/web_client.py": [
+     121
+    ]
+   },
+   "functions": {
+    "src/khoj/routers/auth.py": [
+     [
+      "auth",
+      94,
+      135
+     ]
+    ],
+    "src/khoj/routers/helpers.py": [],
+    "src/khoj/routers/web_client.py": [
+     [
+      "login_page",
+      119,
+      133
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-v2xr-wvrv-p969",
+   "cve": "CVE-2025-45691",
+   "package": "ragas",
+   "repo": "vibrantlabsai/ragas",
+   "fix": "b28433709cbedbb531db79dadcfbdbd3aa6adcb0",
+   "parent": "c35021085c47843b659537460468bfbe8b63612c",
+   "cwes": [
+    "CWE-22",
+    "CWE-770",
+    "CWE-918"
+   ],
+   "class": "path-traversal",
+   "published": "2026-03-05",
+   "summary": "RAGAS has an Arbitrary File Read vulnerability",
+   "files": {
+    "src/ragas/prompt/multi_modal_prompt.py": [
+     5,
+     7,
+     23,
+     146,
+     148,
+     149,
+     150,
+     151,
+     152,
+     153,
+     154,
+     155,
+     156,
+     157,
+     158,
+     159,
+     160,
+     161,
+     163,
+     167,
+     170,
+     171,
+     172,
+     173,
+     174,
+     175,
+     176,
+     177,
+     178,
+     179,
+     180,
+     182,
+     183,
+     184,
+     185,
+     187,
+     190,
+     192,
+     193,
+     194,
+     195,
+     197,
+     198,
+     199,
+     201,
+     202,
+     203,
+     205,
+     206,
+     207,
+     208,
+     209,
+     210,
+     211,
+     212,
+     213,
+     214
+    ]
+   },
+   "functions": {
+    "src/ragas/prompt/multi_modal_prompt.py": [
+     [
+      "ImageTextPromptValue.to_messages",
+      145,
+      152
+     ],
+     [
+      "ImageTextPromptValue.get_text",
+      154,
+      155
+     ],
+     [
+      "ImageTextPromptValue.get_image",
+      157,
+      168
+     ],
+     [
+      "ImageTextPromptValue.to_string",
+      170,
+      178
+     ],
+     [
+      "ImageTextPromptValue.is_base64",
+      180,
+      188
+     ],
+     [
+      "ImageTextPromptValue.is_valid_url",
+      190,
+      195
+     ],
+     [
+      "ImageTextPromptValue.encode_image_to_base64",
+      197,
+      199
+     ],
+     [
+      "ImageTextPromptValue.download_and_encode_image",
+      201,
+      203
+     ],
+     [
+      "ImageTextPromptValue.is_image",
+      205,
+      214
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-f63h-wc26-pmvc",
+   "cve": "CVE-2026-8754",
+   "package": "astrbot",
+   "repo": "AstrBotDevs/AstrBot",
+   "fix": "aaec41e5054569ceaa1113593a34da7568e2d211",
+   "parent": "9f8ce247266e1ab2a2075845cd50fc0b59e94cdb",
+   "cwes": [
+    "CWE-22"
+   ],
+   "class": "path-traversal",
+   "published": "2026-05-17",
+   "summary": "AstrBot: File upload vulnerability in the function post_file of the file astrbot/dashboard/routes/chat.py",
+   "files": {
+    "astrbot/dashboard/routes/chat.py": [
+     336,
+     349,
+     350,
+     354
+    ]
+   },
+   "functions": {
+    "astrbot/dashboard/routes/chat.py": [
+     [
+      "ChatRoute.post_file",
+      329,
+      374
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-8phj-f9w2-cjcc",
+   "cve": "CVE-2021-43775",
+   "package": "aim",
+   "repo": "aimhubio/aim",
+   "fix": "b9e53df5e32d14bbd3a2c738e2db7187fb531e93",
+   "parent": "0b99c6ca08e0ba7e7011453a2f68033e9b1d1bce",
+   "cwes": [
+    "CWE-22"
+   ],
+   "class": "path-traversal",
+   "published": "2021-11-23",
+   "summary": "Arbitrary file reading vulnerability in Aim",
+   "files": {
+    "aim/web/api/views.py": [
+     12
+    ]
+   },
+   "functions": {
+    "aim/web/api/views.py": [
+     [
+      "serve_static_files",
+      9,
+      16
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-x6ww-pf9m-m73m",
+   "cve": "CVE-2025-58755",
+   "package": "monai",
+   "repo": "Project-MONAI/MONAI",
+   "fix": "946cfdff096d8b1d289063f06a04cae3fa3559d9",
+   "parent": "948fbb703adcb87cd04ebd83d20dcd8d73bf6259",
+   "cwes": [
+    "CWE-22"
+   ],
+   "class": "path-traversal",
+   "published": "2025-09-09",
+   "summary": "MONAI does not prevent path traversal, potentially leading to arbitrary file writes",
+   "files": {
+    "monai/apps/utils.py": [
+     290,
+     291,
+     292,
+     295,
+     296,
+     297
+    ]
+   },
+   "functions": {
+    "monai/apps/utils.py": [
+     [
+      "extractall",
+      245,
+      301
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-vf2x-4v53-pm7v",
+   "cve": "CVE-2026-92164",
+   "package": "streamlink",
+   "repo": "streamlink/streamlink",
+   "fix": "4b99c64dde21ea70c24d9ffdbd15849b05f465c6",
+   "parent": "46c9b288b5f95176b15cc05daf55285b5c3f0e10",
+   "cwes": [
+    "CWE-73"
+   ],
+   "class": "path-traversal",
+   "published": "2026-09-24",
+   "summary": "Streamlink: HTTPSession follows HTTP redirects into file:// URLs, reading local files",
+   "files": {
+    "src/streamlink/session/http.py": [
+     14
+    ]
+   },
+   "functions": {
+    "src/streamlink/session/http.py": []
+   }
+  },
+  {
+   "id": "GHSA-9794-pc4r-438w",
+   "cve": "CVE-2024-39903",
+   "package": "solara",
+   "repo": "widgetti/solara",
+   "fix": "df2fd66a7f4e8ffd36e8678697a8a4f76760dc54",
+   "parent": "681f69b7779da2bd3586d6e9fd0b21d36e6fb124",
+   "cwes": [
+    "CWE-22"
+   ],
+   "class": "path-traversal",
+   "published": "2024-07-12",
+   "summary": "Local File Inclusion in Solara",
+   "files": {
+    "solara/server/cdn_helper.py": [
+     2,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "solara/server/flask.py": [
+     202,
+     220
+    ],
+    "solara/server/starlette.py": [
+     452
+    ],
+    "solara/server/utils.py": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ]
+   },
+   "functions": {
+    "solara/server/cdn_helper.py": [
+     [
+      "get_from_cache",
+      25,
+      46
+     ]
+    ],
+    "solara/server/flask.py": [
+     [
+      "nbext",
+      195,
+      203
+     ]
+    ],
+    "solara/server/starlette.py": [
+     [
+      "StaticCdn.lookup_path",
+      447,
+      453
+     ]
+    ],
+    "solara/server/utils.py": [
+     [
+      "start_error",
+      12,
+      16
+     ],
+     [
+      "pdb_guard",
+      19,
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-cmw6-hcpp-c6jp",
+   "cve": "CVE-2026-34446",
+   "package": "onnx",
+   "repo": "onnx/onnx",
+   "fix": "4755f8053928dce18a61db8fec71b69c74f786cb",
+   "parent": "c4b51c06863d1333c4d5af26d9a7ca6b46776346",
+   "cwes": [
+    "CWE-22",
+    "CWE-61"
+   ],
+   "class": "path-traversal",
+   "published": "2026-04-01",
+   "summary": "ONNX: Arbitrary File Read via ExternalData Hardlink Bypass in ONNX load",
+   "files": {
+    "onnx/external_data_helper.py": [
+     58,
+     222,
+     223,
+     224,
+     225,
+     226,
+     227,
+     228,
+     229,
+     230,
+     231,
+     232,
+     233,
+     234,
+     235,
+     236
+    ],
+    "onnx/model_container.py": [
+     299
+    ]
+   },
+   "functions": {
+    "onnx/external_data_helper.py": [
+     [
+      "load_external_data_for_tensor",
+      46,
+      65
+     ],
+     [
+      "save_external_data",
+      188,
+      261
+     ]
+    ],
+    "onnx/model_container.py": [
+     [
+      "ModelContainer._load_large_initializers",
+      278,
+      317
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-gpvv-69j7-gwj8",
+   "cve": "CVE-2019-20916",
+   "package": "pip",
+   "repo": "gzpan123/pip",
+   "fix": "a4c735b14a62f9cb864533808ac63936704f2ace",
+   "parent": "9c8b2ea759e5c7410eb46e91ec90b6bc9368bb93",
+   "cwes": [
+    "CWE-22"
+   ],
+   "class": "path-traversal",
+   "published": "2021-06-09",
+   "summary": "Path Traversal in pip",
+   "files": {
+    "src/pip/_internal/download.py": [
+     69,
+     1100,
+     1101,
+     1102,
+     1103
+    ]
+   },
+   "functions": {
+    "src/pip/_internal/download.py": [
+     [
+      "_download_http_url",
+      1053,
+      1116
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-8m3f-g62j-3vx8",
+   "cve": "CVE-2021-4287",
+   "package": "binwalk",
+   "repo": "ReFirmLabs/binwalk",
+   "fix": "fa0c0bd59b8588814756942fe4cb5452e76c1dcd",
+   "parent": "0499019337796d69d37939a2e0e8b8d5a055ed21",
+   "cwes": [
+    "CWE-59",
+    "CWE-61"
+   ],
+   "class": "path-traversal",
+   "published": "2022-12-27",
+   "summary": "binwalk vulnerable to UNIX Symbolic Link (Symlink) Following",
+   "files": {
+    "setup.py": [
+     15
+    ],
+    "src/binwalk/modules/extractor.py": [
+     151,
+     152,
+     263,
+     264,
+     265,
+     266,
+     267,
+     268,
+     269,
+     270,
+     271,
+     272,
+     273,
+     274,
+     275,
+     276,
+     277,
+     278,
+     279,
+     280,
+     281,
+     285,
+     286,
+     849,
+     868,
+     869,
+     870,
+     871,
+     872,
+     876,
+     877,
+     888,
+     889,
+     912,
+     913,
+     914
+    ]
+   },
+   "functions": {
+    "setup.py": [],
+    "src/binwalk/modules/extractor.py": [
+     [
+      "Extractor.add_pending",
+      150,
+      176
+     ],
+     [
+      "Extractor.callback",
+      190,
+      286
+     ],
+     [
+      "Extractor.execute",
+      839,
+      915
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-cj54-hpcc-gj6h",
+   "cve": "CVE-2026-53502",
+   "package": "thumbor",
+   "repo": "thumbor/thumbor",
+   "fix": "3b986d13677b30fe6651c8c72ebb25957ac0a40d",
+   "parent": "471ef279700e9f79941d451acf88abe1601df875",
+   "cwes": [
+    "CWE-22"
+   ],
+   "class": "path-traversal",
+   "published": "2026-07-31",
+   "summary": "Thumbor has path traversal via post-validation URL decoding bypass in file_loader",
+   "files": {
+    "thumbor/loaders/file_loader.py": [
+     12,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     34,
+     35,
+     37
+    ]
+   },
+   "functions": {
+    "thumbor/loaders/file_loader.py": [
+     [
+      "load",
+      18,
+      54
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-q3m2-crgq-5p3q",
+   "cve": "CVE-2025-44021",
+   "package": "ironic",
+   "repo": "openstack/ironic",
+   "fix": "10590b36f541130f6a5d7a49da0f095ff8390cce",
+   "parent": "a3e1cf6ebd8c8aa16992e8362382190dba9ed026",
+   "cwes": [
+    "CWE-22"
+   ],
+   "class": "path-traversal",
+   "published": "2025-05-08",
+   "summary": "OpenStack Ironic fails to restrict paths used for file:// image URLs",
+   "files": {
+    "ironic/common/image_service.py": [
+     816,
+     817
+    ],
+    "ironic/conf/conductor.py": [
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     531,
+     532,
+     533,
+     534,
+     535,
+     536
+    ]
+   },
+   "functions": {
+    "ironic/common/image_service.py": [
+     [
+      "FileImageService.validate_href",
+      811,
+      824
+     ]
+    ],
+    "ironic/conf/conductor.py": []
+   }
+  },
+  {
+   "id": "GHSA-379c-qx7v-6h59",
+   "cve": "CVE-2026-66007",
+   "package": "datasets",
+   "repo": "huggingface/datasets",
+   "fix": "f989ef9b4cc6c0039a7a82458eebca49e2b58b4b",
+   "parent": "959825da1fcb58ec0151e7fa51628e4bc1bb60ca",
+   "cwes": [
+    "CWE-22"
+   ],
+   "class": "path-traversal",
+   "published": "2026-07-24",
+   "summary": "Hugging Face Datasets folder-based builders allow path traversal through file_name metadata",
+   "files": {
+    "src/datasets/packaged_modules/folder_based_builder/folder_based_builder.py": [
+     401,
+     402,
+     403,
+     404,
+     405,
+     406,
+     407
+    ]
+   },
+   "functions": {
+    "src/datasets/packaged_modules/folder_based_builder/folder_based_builder.py": [
+     [
+      "FolderBasedBuilder._generate_examples",
+      374,
+      431
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-mq5j-pw29-jcv3",
+   "cve": "CVE-2026-46383",
+   "package": "apm-cli",
+   "repo": "microsoft/apm",
+   "fix": "77d1dda8303c8d7ccb6148788a6274fdece98499",
+   "parent": "f85b9f54ad303159f9c448268eb7005c319fe02a",
+   "cwes": [
+    "CWE-22",
+    "CWE-73"
+   ],
+   "class": "path-traversal",
+   "published": "2026-05-15",
+   "summary": "Microsoft APM: Windows absolute-path tar member overwrite during legacy-bundle probing in `apm install`",
+   "files": {
+    "src/apm_cli/bundle/local_bundle.py": [
+     158
+    ],
+    "src/apm_cli/bundle/unpacker.py": [
+     8,
+     67,
+     68,
+     70
+    ]
+   },
+   "functions": {
+    "src/apm_cli/bundle/local_bundle.py": [
+     [
+      "_looks_like_legacy_apm_bundle",
+      139,
+      168
+     ]
+    ],
+    "src/apm_cli/bundle/unpacker.py": [
+     [
+      "unpack_bundle",
+      28,
+      234
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-w828-4qhx-vxx3",
+   "cve": "CVE-2026-34452",
+   "package": "anthropic",
+   "repo": "anthropics/anthropic-sdk-python",
+   "fix": "6599043eee6e86dce16953fcd1fd828052052be6",
+   "parent": "715030ceb4d6dd8d3546e999c680e29532bf1255",
+   "cwes": [
+    "CWE-367",
+    "CWE-59"
+   ],
+   "class": "path-traversal",
+   "published": "2026-04-01",
+   "summary": "Claude SDK for Python: Memory Tool Path Validation Race Condition Allows Sandbox Escape",
+   "files": {
+    "src/anthropic/lib/tools/_beta_builtin_memory_tool.py": [
+     656
+    ]
+   },
+   "functions": {
+    "src/anthropic/lib/tools/_beta_builtin_memory_tool.py": [
+     [
+      "BetaAsyncLocalFilesystemMemoryTool._validate_path",
+      638,
+      656
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-h26w-r4m5-8rrf",
+   "cve": "CVE-2023-49793",
+   "package": "codechecker",
+   "repo": "Ericsson/codechecker",
+   "fix": "46bada41e32f3ba0f6011d5c556b579f6dddf07a",
+   "parent": "1a90030e1d0b4f158ea2dce803ca366445414b6e",
+   "cwes": [
+    "CWE-22"
+   ],
+   "class": "path-traversal",
+   "published": "2024-06-24",
+   "summary": "CodeChecker has a Path traversal in `CodeChecker server` in the endpoint of `CodeChecker store`",
+   "files": {
+    "codechecker_common/util.py": [
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     98,
+     99,
+     100
+    ],
+    "web/server/codechecker_server/api/mass_store_run.py": [
+     31,
+     394,
+     395,
+     396,
+     400,
+     410,
+     413,
+     414,
+     415,
+     419
+    ]
+   },
+   "functions": {
+    "codechecker_common/util.py": [
+     [
+      "get_linef",
+      90,
+      100
+     ]
+    ],
+    "web/server/codechecker_server/api/mass_store_run.py": [
+     [
+      "MassStoreRun.__store_source_files",
+      384,
+      424
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-wh3w-jcc7-mhmf",
+   "cve": "CVE-2023-28459",
+   "package": "pretalx",
+   "repo": "pretalx/pretalx",
+   "fix": "60722c43cf975f319e94102e6bff320723776890",
+   "parent": "4732e8f5592eeeb3c75233a783985158e3dd12bb",
+   "cwes": [
+    "CWE-22"
+   ],
+   "class": "path-traversal",
+   "published": "2023-04-20",
+   "summary": "pretalx vulnerable to path traversal in HTML export",
+   "files": {
+    "src/pretalx/agenda/management/commands/export_schedule_html.py": [
+     118
+    ]
+   },
+   "functions": {
+    "src/pretalx/agenda/management/commands/export_schedule_html.py": [
+     [
+      "dump_content",
+      112,
+      123
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-7mh2-4gg2-979f",
+   "cve": "CVE-2026-113795",
+   "package": "pypdf",
+   "repo": "py-pdf/pypdf",
+   "fix": "80a84d4be6022d910874ccb0d2365400f3f0e185",
+   "parent": "4c20fa800a561c2776bf000d3c5d05dada2fac96",
+   "cwes": [
+    "CWE-400",
+    "CWE-770"
+   ],
+   "class": "redos",
+   "published": "2026-10-21",
+   "summary": "pypdf: Possible large memory usage for streams with multiple filters",
+   "files": {
+    "pypdf/_configuration.py": [
+     77,
+     78,
+     79,
+     80,
+     81,
+     82
+    ],
+    "pypdf/filters.py": [
+     932,
+     933,
+     934,
+     935,
+     936,
+     937,
+     938,
+     939,
+     940,
+     941,
+     942,
+     943,
+     944,
+     945,
+     946,
+     947,
+     948,
+     949,
+     950,
+     951,
+     985,
+     986,
+     987,
+     988
+    ]
+   },
+   "functions": {
+    "pypdf/_configuration.py": [],
+    "pypdf/filters.py": [
+     [
+      "decode_stream_data",
+      918,
+      988
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-v25j-wqcw-fvhj",
+   "cve": "CVE-2026-86255",
+   "package": "wger",
+   "repo": "wger-project/wger",
+   "fix": "5f07a4473e2c32d298c8cdd31d78e5107840039c",
+   "parent": "393126ac8c4688aba8524207450e15149a1b815a",
+   "cwes": [
+    "CWE-400"
+   ],
+   "class": "redos",
+   "published": "2026-05-13",
+   "summary": "wger has an Uncontrolled Resource Consumption issue",
+   "files": {
+    "wger/manager/api/serializers.py": [
+     59,
+     60,
+     61,
+     62,
+     63,
+     64
+    ],
+    "wger/manager/models/routine.py": [
+     31,
+     36,
+     151,
+     152,
+     153,
+     154,
+     155,
+     156
+    ]
+   },
+   "functions": {
+    "wger/manager/api/serializers.py": [],
+    "wger/manager/models/routine.py": [
+     [
+      "Routine.clean",
+      151,
+      155
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-gm37-52c6-37mw",
+   "cve": "CVE-2026-67422",
+   "package": "pymdown-extensions",
+   "repo": "facelessuser/pymdown-extensions",
+   "fix": "c68498598d7b13011bb4571350b6e3612a4ce44b",
+   "parent": "6d0097b85a52468e7cd8eaceaa192ff3348c41e0",
+   "cwes": [
+    "CWE-1333"
+   ],
+   "class": "redos",
+   "published": "2026-08-07",
+   "summary": "pymdown-extensions: exponential-backtracking ReDoS in caret, tilde, betterem, and magiclink inline processors",
+   "files": {
+    "pymdownx/__meta__.py": [
+     196
+    ],
+    "pymdownx/betterem.py": [
+     67,
+     69,
+     93,
+     126
+    ],
+    "pymdownx/caret.py": [
+     56
+    ],
+    "pymdownx/magiclink.py": [
+     59,
+     60
+    ],
+    "pymdownx/tilde.py": [
+     55
+    ]
+   },
+   "functions": {
+    "pymdownx/__meta__.py": [],
+    "pymdownx/betterem.py": [],
+    "pymdownx/caret.py": [],
+    "pymdownx/magiclink.py": [],
+    "pymdownx/tilde.py": []
+   }
+  },
+  {
+   "id": "GHSA-grgv-6hw6-v9g4",
+   "cve": "CVE-2026-42304",
+   "package": "twisted",
+   "repo": "twisted/twisted",
+   "fix": "e11cd82bdd79b3ebbb0e8635cbb9c76df2b5af09",
+   "parent": "18e371e1c3d8df8c793c76f8548a2d8c5e09a9e6",
+   "cwes": [
+    "CWE-400",
+    "CWE-407"
+   ],
+   "class": "redos",
+   "published": "2026-05-05",
+   "summary": "Twisted has a Denial of Service (DoS) in twisted.names via Crafted DNS Compression Pointer Chains",
+   "files": {
+    "twisted/names/dns.py": [
+     332,
+     333,
+     334,
+     335,
+     336,
+     337,
+     338,
+     344,
+     345,
+     346,
+     347,
+     348,
+     349
+    ]
+   },
+   "functions": {
+    "twisted/names/dns.py": []
+   }
+  },
+  {
+   "id": "GHSA-j47q-rc62-w448",
+   "cve": "CVE-2025-53539",
+   "package": "fastapi-guard",
+   "repo": "rennf93/fastapi-guard",
+   "fix": "d9d50e8130b7b434cdc1b001b8cfd03a06729f7f",
+   "parent": "1e6c2873bfc7866adcbe5fc4da72f2d79ea552e7",
+   "cwes": [
+    "CWE-1333"
+   ],
+   "class": "redos",
+   "published": "2025-07-07",
+   "summary": "fastapi-guard is vulnerable to ReDoS through inefficient regex",
+   "files": {
+    "guard/handlers/cloud_handler.py": [
+     56
+    ],
+    "guard/handlers/ipinfo_handler.py": [
+     7,
+     79,
+     82,
+     83,
+     84,
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96
+    ],
+    "guard/handlers/suspatterns_handler.py": [
+     21,
+     22,
+     23,
+     26,
+     28,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     38,
+     40,
+     42,
+     43,
+     44,
+     45,
+     47,
+     48,
+     49,
+     50,
+     52,
+     54,
+     55,
+     59,
+     61,
+     62,
+     64,
+     65,
+     67,
+     69,
+     71,
+     73,
+     74,
+     77,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84,
+     85,
+     86,
+     87,
+     88,
+     89,
+     91,
+     92,
+     93,
+     94,
+     96,
+     98,
+     99,
+     100,
+     102,
+     106,
+     108,
+     110,
+     111,
+     112
+    ]
+   },
+   "functions": {
+    "guard/handlers/cloud_handler.py": [
+     [
+      "fetch_azure_ip_ranges",
+      42,
+      73
+     ]
+    ],
+    "guard/handlers/ipinfo_handler.py": [
+     [
+      "IPInfoManager._download_database",
+      72,
+      101
+     ]
+    ],
+    "guard/handlers/suspatterns_handler.py": []
+   }
+  },
+  {
+   "id": "GHSA-hmj8-5xmh-5573",
+   "cve": "CVE-2026-73568",
+   "package": "libp2p",
+   "repo": "libp2p/py-libp2p",
+   "fix": "146ea87d1a20cc7dacf684ecf7c204543be04b37",
+   "parent": "5c89d21a05631973c46bf8cfc73842d9cabe94ed",
+   "cwes": [
+    "CWE-400"
+   ],
+   "class": "redos",
+   "published": "2026-07-24",
+   "summary": "libp2p: yamux connection DoS via oversized data frame",
+   "files": {
+    "libp2p/stream_muxer/yamux/yamux.py": [
+     1096,
+     1210,
+     1315
+    ]
+   },
+   "functions": {
+    "libp2p/stream_muxer/yamux/yamux.py": [
+     [
+      "Yamux.handle_incoming",
+      1009,
+      1481
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-xcq7-p3pf-p88h",
+   "cve": "CVE-2026-114603",
+   "package": "opentelemetry-api",
+   "repo": "open-telemetry/opentelemetry-python",
+   "fix": "d5224bf4ffdf2aee1b592ad238dcc32ca957f26b",
+   "parent": "db61173a56475d4fa1276d16182e46b43db83b9e",
+   "cwes": [
+    "CWE-1333",
+    "CWE-400"
+   ],
+   "class": "redos",
+   "published": "2026-10-22",
+   "summary": "OpenTelemetry Python: Unbounded tracestate parsing in opentelemetry-api",
+   "files": {
+    "opentelemetry-api/src/opentelemetry/trace/propagation/tracecontext.py": [
+     10
+    ],
+    "opentelemetry-api/src/opentelemetry/trace/span.py": [
+     46,
+     47,
+     400,
+     401,
+     412,
+     413
+    ]
+   },
+   "functions": {
+    "opentelemetry-api/src/opentelemetry/trace/propagation/tracecontext.py": [],
+    "opentelemetry-api/src/opentelemetry/trace/span.py": [
+     [
+      "TraceState.from_header",
+      381,
+      418
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-gfv6-cj92-g3hx",
+   "cve": "CVE-2018-1000872",
+   "package": "pykmip",
+   "repo": "OpenKMIP/PyKMIP",
+   "fix": "3a7b880bdf70d295ed8af3a5880bab65fa6b3932",
+   "parent": "1f172ee08daaf8711555b9f651bf76642e57ca4b",
+   "cwes": [
+    "CWE-400"
+   ],
+   "class": "redos",
+   "published": "2018-12-21",
+   "summary": "PyKMIP Denial of service vulnerability",
+   "files": {
+    "kmip/services/server/server.py": [
+     267,
+     268,
+     269,
+     270,
+     271,
+     272,
+     407,
+     408,
+     409,
+     410,
+     411,
+     412
+    ]
+   },
+   "functions": {
+    "kmip/services/server/server.py": [
+     [
+      "KmipServer.start",
+      231,
+      324
+     ],
+     [
+      "KmipServer.serve",
+      382,
+      427
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-33wh-fxxf-88vv",
+   "cve": "CVE-2026-114138",
+   "package": "djangorestframework",
+   "repo": "encode/django-rest-framework",
+   "fix": "148ab6523922d5a0c110f76615935e5220b63029",
+   "parent": "3d18900ead34e9491f94597617a12fdd47161e97",
+   "cwes": [
+    "CWE-400",
+    "CWE-407"
+   ],
+   "class": "redos",
+   "published": "2026-10-22",
+   "summary": "Django REST framework: Accept header with many large quoted parameters burns ~19s of CPU per request in content negotiation",
+   "files": {
+    "rest_framework/negotiation.py": [
+     10,
+     31,
+     47,
+     53,
+     54,
+     55,
+     56,
+     58,
+     60,
+     97
+    ],
+    "rest_framework/request.py": [
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ],
+    "rest_framework/utils/mediatypes.py": [
+     27,
+     29,
+     30,
+     38,
+     39,
+     40,
+     41,
+     47
+    ]
+   },
+   "functions": {
+    "rest_framework/negotiation.py": [
+     [
+      "DefaultContentNegotiation.select_parser",
+      25,
+      33
+     ],
+     [
+      "DefaultContentNegotiation.select_renderer",
+      35,
+      78
+     ],
+     [
+      "DefaultContentNegotiation.get_accept_list",
+      91,
+      97
+     ]
+    ],
+    "rest_framework/request.py": [
+     [
+      "is_form_media_type",
+      25,
+      31
+     ]
+    ],
+    "rest_framework/utils/mediatypes.py": [
+     [
+      "order_by_precedence",
+      27,
+      41
+     ],
+     [
+      "_MediaType.__init__",
+      45,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-6497-prx7-gpmq",
+   "cve": "CVE-2025-69662",
+   "package": "geopandas",
+   "repo": "geopandas/geopandas",
+   "fix": "6aa8ef14ffdee4ba1044349ab948e1a1fbfaf419",
+   "parent": "c301579e0ac4034c19bece63c08bf628613700b4",
+   "cwes": [
+    "CWE-202",
+    "CWE-89"
+   ],
+   "class": "sql-injection",
+   "published": "2026-01-30",
+   "summary": "geopandas SQL Injection Vulnerability in to_postgis() Allows Information Disclosure",
+   "files": {
+    "geopandas/io/sql.py": [
+     434
+    ]
+   },
+   "functions": {
+    "geopandas/io/sql.py": [
+     [
+      "_write_postgis",
+      342,
+      455
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-7587-9684-52r6",
+   "cve": "CVE-2026-115324",
+   "package": "mem0ai",
+   "repo": "mem0ai/mem0",
+   "fix": "a2ffca32660537b7b304305f36774ae2a13452cb",
+   "parent": "3a9fcdbec25febac83cdad423cce619a10ca0e69",
+   "cwes": [
+    "CWE-89"
+   ],
+   "class": "sql-injection",
+   "published": "2026-10-22",
+   "summary": "mem0ai Databricks vector store vulnerable to SQL injection",
+   "files": {
+    "mem0/vector_stores/databricks.py": [
+     393,
+     403,
+     404,
+     405,
+     412,
+     497,
+     500,
+     522,
+     531,
+     538,
+     544,
+     549
+    ]
+   },
+   "functions": {
+    "mem0/vector_stores/databricks.py": [
+     [
+      "Databricks.insert",
+      379,
+      424
+     ],
+     [
+      "Databricks.delete",
+      487,
+      510
+     ],
+     [
+      "Databricks.update",
+      512,
+      558
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-hfg2-wf6j-x53p",
+   "cve": "CVE-2012-0805",
+   "package": "sqlalchemy",
+   "repo": "sqlalchemy/sqlalchemy",
+   "fix": "51fea2e159ca93daa0bc8066a5c35d8436d99418",
+   "parent": "708a25e76a3cb9528c65d45ad37fc562cf178e44",
+   "cwes": [
+    "CWE-89"
+   ],
+   "class": "sql-injection",
+   "published": "2022-05-14",
+   "summary": "SQLAlchemy vulnerable to SQL injection",
+   "files": {
+    "lib/sqlalchemy/dialects/oracle/base.py": [
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     546
+    ],
+    "lib/sqlalchemy/sql/expression.py": [
+     3994,
+     3995,
+     4064,
+     4071
+    ],
+    "lib/sqlalchemy/util/__init__.py": [
+     28
+    ],
+    "lib/sqlalchemy/util/langhelpers.py": [
+     551,
+     552,
+     553,
+     554,
+     555,
+     556
+    ]
+   },
+   "functions": {
+    "lib/sqlalchemy/dialects/oracle/base.py": [
+     [
+      "OracleCompiler.visit_select",
+      481,
+      552
+     ]
+    ],
+    "lib/sqlalchemy/sql/expression.py": [
+     [
+      "_SelectBase.__init__",
+      3976,
+      4001
+     ],
+     [
+      "_SelectBase.limit",
+      4059,
+      4064
+     ],
+     [
+      "_SelectBase.offset",
+      4066,
+      4071
+     ]
+    ],
+    "lib/sqlalchemy/util/__init__.py": [],
+    "lib/sqlalchemy/util/langhelpers.py": []
+   }
+  },
+  {
+   "id": "GHSA-2647-c639-qv2j",
+   "cve": "CVE-2022-0766",
+   "package": "calibreweb",
+   "repo": "janeczku/calibre-web",
+   "fix": "965352c8d96c9eae7a6867ff76b0db137d04b0b8",
+   "parent": "8007e450b3178f517b83b0989744c6df38867932",
+   "cwes": [
+    "CWE-918"
+   ],
+   "class": "ssrf",
+   "published": "2022-03-08",
+   "summary": "Server-Side Request Forgery in calibreweb",
+   "files": {
+    "cps/helper.py": [
+     737,
+     740
+    ]
+   },
+   "functions": {
+    "cps/helper.py": [
+     [
+      "save_cover_from_url",
+      732,
+      751
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-434r-7c99-hwf3",
+   "cve": "CVE-2026-49138",
+   "package": "nanobot-ai",
+   "repo": "HKUDS/nanobot",
+   "fix": "545294c62c0947da40eb5b65288aaf02b5fdf632",
+   "parent": "25d00b1ea4648b14c28fa00027de286da27c604d",
+   "cwes": [
+    "CWE-918"
+   ],
+   "class": "ssrf",
+   "published": "2026-06-01",
+   "summary": "Nanobot contains a server-side request forgery vulnerability in the web_fetch tool",
+   "files": {
+    "nanobot/agent/tools/web.py": [
+     525,
+     535,
+     536,
+     537,
+     538,
+     539,
+     588,
+     589
+    ]
+   },
+   "functions": {
+    "nanobot/agent/tools/web.py": [
+     [
+      "WebFetchTool.execute",
+      508,
+      548
+     ],
+     [
+      "WebFetchTool._fetch_readability",
+      586,
+      635
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-jgvc-94c8-3chc",
+   "cve": "CVE-2026-42352",
+   "package": "pygeoapi",
+   "repo": "geopython/pygeoapi",
+   "fix": "3a63f5b0cc6275e3ae0edb47726b13a43cdd90ef",
+   "parent": "bf25b8695edbdd5476eeffc102b633d1d3e45f52",
+   "cwes": [
+    "CWE-918"
+   ],
+   "class": "ssrf",
+   "published": "2026-04-29",
+   "summary": "pygeoapi 0.23.x: Unauthenticated SSRF via OGC API - Processes Subscriber  ",
+   "files": {
+    "pygeoapi/process/base.py": [
+     6
+    ],
+    "pygeoapi/process/manager/base.py": [
+     108,
+     398,
+     399,
+     404,
+     477,
+     487,
+     488,
+     489,
+     490,
+     495,
+     496,
+     497,
+     498,
+     499,
+     503,
+     504,
+     505,
+     506
+    ],
+    "pygeoapi/provider/filesystem.py": [
+     81
+    ],
+    "pygeoapi/util.py": [
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     755,
+     756,
+     757
+    ]
+   },
+   "functions": {
+    "pygeoapi/process/base.py": [],
+    "pygeoapi/process/manager/base.py": [
+     [
+      "BaseManager.get_processor",
+      94,
+      108
+     ],
+     [
+      "BaseManager.execute_process",
+      362,
+      483
+     ],
+     [
+      "BaseManager._send_in_progress_notification",
+      485,
+      490
+     ],
+     [
+      "BaseManager._send_success_notification",
+      492,
+      499
+     ],
+     [
+      "BaseManager._send_failed_notification",
+      501,
+      506
+     ]
+    ],
+    "pygeoapi/provider/filesystem.py": [
+     [
+      "FileSystemProvider.get_data_path",
+      63,
+      218
+     ]
+    ],
+    "pygeoapi/util.py": [
+     [
+      "remove_url_auth",
+      748,
+      757
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-vv7q-7jx5-f767",
+   "cve": "CVE-2026-32871",
+   "package": "fastmcp",
+   "repo": "PrefectHQ/fastmcp",
+   "fix": "40bdfb6b1de0ce30609ee9ba5bb95ecd04a9fb71",
+   "parent": "c861862aededc7294cea5634d77e6926444ca101",
+   "cwes": [
+    "CWE-918"
+   ],
+   "class": "ssrf",
+   "published": "2026-03-31",
+   "summary": "FastMCP OpenAPI Provider has an SSRF & Path Traversal Vulnerability",
+   "files": {
+    "src/fastmcp/utilities/openapi/director.py": [
+     4,
+     208,
+     213
+    ]
+   },
+   "functions": {
+    "src/fastmcp/utilities/openapi/director.py": [
+     [
+      "RequestDirector._build_url",
+      194,
+      216
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-55v6-g8pm-pw4c",
+   "cve": "",
+   "package": "rembg",
+   "repo": "danielgatis/rembg",
+   "fix": "07ad0d493057bddf821dcc3e2410eb7e065257c0",
+   "parent": "7c76d3cdc5757ffbda6a76664b24cfbecdb80273",
+   "cwes": [
+    "CWE-918"
+   ],
+   "class": "ssrf",
+   "published": "2026-04-10",
+   "summary": "rembg server is vulnerable to Server-Side Request Forgery (SSRF) and a weak default CORS configuration",
+   "files": {
+    "rembg/commands/s_command.py": [
+     11,
+     102
+    ]
+   },
+   "functions": {
+    "rembg/commands/s_command.py": [
+     [
+      "s_command",
+      22,
+      340
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-mxxr-jv3v-6pgc",
+   "cve": "CVE-2025-62800",
+   "package": "fastmcp",
+   "repo": "jlowin/fastmcp",
+   "fix": "2a20f54617a37213ed83894a8c2f0ac38a2e83a3",
+   "parent": "541822f07ff28b196bde09d3818fea0579becd86",
+   "cwes": [
+    "CWE-79"
+   ],
+   "class": "xss",
+   "published": "2025-10-29",
+   "summary": "FastMCP vulnerable to reflected XSS in client's callback page",
+   "files": {
+    "src/fastmcp/client/oauth_callback.py": [
+     49,
+     50,
+     51
+    ],
+    "src/fastmcp/utilities/ui.py": [
+     425,
+     426
+    ]
+   },
+   "functions": {
+    "src/fastmcp/client/oauth_callback.py": [
+     [
+      "create_callback_html",
+      34,
+      74
+     ]
+    ],
+    "src/fastmcp/utilities/ui.py": [
+     [
+      "create_detail_box",
+      412,
+      432
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-w8vc-cwv9-wx67",
+   "cve": "CVE-2024-39124",
+   "package": "roundup",
+   "repo": "roundup-tracker/roundup",
+   "fix": "860e3c8d07b05b77c6cdf5d0b6e7dbfe51b11631",
+   "parent": "77888a1a8a78582a249f3678646ef4fb1931a308",
+   "cwes": [
+    "CWE-79"
+   ],
+   "class": "xss",
+   "published": "2024-07-17",
+   "summary": "Roundup Cross-site Scripting Vulnerability",
+   "files": {
+    "roundup/cgi/client.py": [
+     838
+    ]
+   },
+   "functions": {
+    "roundup/cgi/client.py": [
+     [
+      "Client.inner_main",
+      777,
+      989
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-42fp-4hm3-j8r7",
+   "cve": "CVE-2017-5934",
+   "package": "moin",
+   "repo": "moinwiki/moin-1.9",
+   "fix": "70955a8eae091cc88fd9a6e510177e70289ec024",
+   "parent": "301b1a27aac8da38e626fe18cc6defaaaf260e09",
+   "cwes": [
+    "CWE-79"
+   ],
+   "class": "xss",
+   "published": "2019-01-04",
+   "summary": "Moderate severity vulnerability that affects moin",
+   "files": {
+    "MoinMoin/action/fckdialog.py": [
+     302
+    ]
+   },
+   "functions": {
+    "MoinMoin/action/fckdialog.py": [
+     [
+      "link_dialog",
+      203,
+      361
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-h896-6hcp-gj6c",
+   "cve": "CVE-2017-1002152",
+   "package": "bodhi",
+   "repo": "fedora-infra/bodhi",
+   "fix": "2a3b06b42242ecabb7fed6b147b033b36292d76f",
+   "parent": "fb679ea908bac7f05120375ceb7af0f99602951b",
+   "cwes": [
+    "CWE-79"
+   ],
+   "class": "xss",
+   "published": "2022-05-13",
+   "summary": "Bodhi Cross-site Scripting Vulnerability",
+   "files": {
+    "bodhi/server/util.py": [
+     566,
+     567
+    ],
+    "docs/conf.py": [
+     56
+    ],
+    "setup.py": [
+     49
+    ]
+   },
+   "functions": {
+    "bodhi/server/util.py": [],
+    "docs/conf.py": [],
+    "setup.py": []
+   }
+  },
+  {
+   "id": "GHSA-xmw7-848p-p95w",
+   "cve": "CVE-2018-12104",
+   "package": "knowledge-repo",
+   "repo": "airbnb/knowledge-repo",
+   "fix": "f026ad2afea14e0ffc91f1aa0eaedcdc72c63167",
+   "parent": "d1874d3e71994cd9bb769d60133c046b6d2b8bb5",
+   "cwes": [
+    "CWE-79"
+   ],
+   "class": "xss",
+   "published": "2022-05-14",
+   "summary": "Airbnb Knowledge Repo XSS In Comments",
+   "files": {
+    "knowledge_repo/app/routes/comment.py": [
+     9,
+     46,
+     47
+    ]
+   },
+   "functions": {
+    "knowledge_repo/app/routes/comment.py": [
+     [
+      "post_comment",
+      23,
+      55
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-894g-6j7q-2hx6",
+   "cve": "CVE-2018-16516",
+   "package": "flask-admin",
+   "repo": "flask-admin/flask-admin",
+   "fix": "8af10e0b022464fdcb2da3d0ea5bbd2f11c0acd1",
+   "parent": "19397625c157c8e1abfe051b048b47c276672d0f",
+   "cwes": [
+    "CWE-79"
+   ],
+   "class": "xss",
+   "published": "2018-12-19",
+   "summary": "Flask-Admin Cross-site Scripting vulnerability",
+   "files": {
+    "flask_admin/helpers.py": [
+     1,
+     135
+    ]
+   },
+   "functions": {
+    "flask_admin/helpers.py": [
+     [
+      "is_safe_url",
+      133,
+      143
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-mj3x-wprp-mvj9",
+   "cve": "CVE-2009-2967",
+   "package": "buildbot",
+   "repo": "buildbot/buildbot",
+   "fix": "78f7942b5056ab75c27f491b6fd6f266699c15e3",
+   "parent": "28e2b2112113b5aa8fe36239f0b4c6cf7e93c29e",
+   "cwes": [
+    "CWE-79"
+   ],
+   "class": "xss",
+   "published": "2022-05-02",
+   "summary": "Buildbot vulnerable to cross-site scripting",
+   "files": {
+    "buildbot/status/web/baseweb.py": [
+     127,
+     129,
+     183
+    ],
+    "buildbot/status/web/build.py": [
+     243,
+     248,
+     249,
+     265
+    ],
+    "buildbot/status/web/builder.py": [
+     132,
+     197
+    ],
+    "buildbot/status/web/buildstatus.py": [
+     1,
+     2,
+     3,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27
+    ],
+    "buildbot/status/web/grid.py": [
+     198,
+     200,
+     202,
+     293,
+     295,
+     297
+    ],
+    "buildbot/status/web/waterfall.py": [
+     359,
+     587
+    ]
+   },
+   "functions": {
+    "buildbot/status/web/baseweb.py": [
+     [
+      "OneLinePerBuild.body",
+      113,
+      157
+     ],
+     [
+      "OneLinePerBuildOneBuilder.body",
+      172,
+      193
+     ]
+    ],
+    "buildbot/status/web/build.py": [
+     [
+      "StatusResourceBuild.stop",
+      232,
+      252
+     ],
+     [
+      "StatusResourceBuild.rebuild",
+      254,
+      285
+     ]
+    ],
+    "buildbot/status/web/builder.py": [
+     [
+      "StatusResourceBuilder.body",
+      83,
+      179
+     ],
+     [
+      "StatusResourceBuilder.force",
+      181,
+      240
+     ]
+    ],
+    "buildbot/status/web/buildstatus.py": [
+     [
+      "BuildStatusStatusResource.body",
+      12,
+      55
+     ]
+    ],
+    "buildbot/status/web/grid.py": [
+     [
+      "GridStatusResource.body",
+      175,
+      255
+     ],
+     [
+      "TransposedGridStatusResource.body",
+      270,
+      356
+     ]
+    ],
+    "buildbot/status/web/waterfall.py": [
+     [
+      "WaterfallHelp.body",
+      324,
+      412
+     ],
+     [
+      "WaterfallStatusResource.body.with_args",
+      575,
+      599
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-hc5c-r8m5-2gfh",
+   "cve": "",
+   "package": "plone-restapi",
+   "repo": "plone/plone.restapi",
+   "fix": "5f44c23ac69db7d6d933d77f177e07603cf05f8b",
+   "parent": "ed192208499989b379de8534a3aa12d037316db4",
+   "cwes": [
+    "CWE-79",
+    "CWE-80"
+   ],
+   "class": "xss",
+   "published": "2023-09-21",
+   "summary": "plone.restapi vulnerable to Stored Cross Site Scripting with SVG image in user portrait",
+   "files": {
+    "src/plone/restapi/services/users/get.py": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     220,
+     221,
+     222,
+     223,
+     224,
+     225,
+     237,
+     238,
+     239,
+     240,
+     241,
+     242,
+     254,
+     255,
+     256,
+     257,
+     258,
+     259
+    ]
+   },
+   "functions": {
+    "src/plone/restapi/services/users/get.py": [
+     [
+      "PortraitGet.__init__",
+      223,
+      227
+     ],
+     [
+      "PortraitGet._get_user_id",
+      234,
+      238
+     ],
+     [
+      "PortraitGet.render",
+      240,
+      260
+     ]
+    ]
+   }
+  },
+  {
+   "id": "GHSA-x3vf-39hj-gxr4",
+   "cve": "CVE-2025-68463",
+   "package": "biopython",
+   "repo": "biopython/biopython",
+   "fix": "736c96f37b190732ecca9da80ad0cb9d4967214d",
+   "parent": "ead54d7b2cca66226681ee37e355f7aa783881f2",
+   "cwes": [
+    "CWE-611"
+   ],
+   "class": "xxe",
+   "published": "2025-12-18",
+   "summary": "Biopython is vulnerable to doctype XML external entity (XXE) injection through Bio.Entrez",
+   "files": {
+    "Bio/Entrez/Parser.py": [
+     357,
+     1084,
+     1085,
+     1086,
+     1090,
+     1091,
+     1092,
+     1093,
+     1094,
+     1095,
+     1096,
+     1097,
+     1098,
+     1129,
+     1130,
+     1131,
+     1132,
+     1133,
+     1134,
+     1135,
+     1136,
+     1137,
+     1138,
+     1139,
+     1140,
+     1142,
+     1143,
+     1144,
+     1145,
+     1146,
+     1147,
+     1148,
+     1149
+    ]
+   },
+   "functions": {
+    "Bio/Entrez/Parser.py": [
+     [
+      "DataHandler.__init__",
+      352,
+      376
+     ],
+     [
+      "DataHandler.verify_security",
+      1084,
+      1098
+     ],
+     [
+      "DataHandler.externalEntityRefHandler",
+      1100,
+      1151
+     ]
+    ]
+   }
+  }
+ ]
+}

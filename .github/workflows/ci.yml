@@ -1,0 +1,18 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install ".[analysers,dev]"
+      - run: pytest -q
+      - name: dogfood -- scan VulnFlow itself and upload SARIF
+        run: |
+          printf 'researcher: ci <ci@example.org>\npolicy_accepted: vulnflow-cvd-1.0\ntargets:\n  - {name: self, source: vulnflow}\n' > self-scope.yml
+          vulnflow --scope self-scope.yml scan self --offline
+          vulnflow --scope self-scope.yml export sarif -o vulnflow.sarif
+      - uses: actions/upload-artifact@v4
+        with: {name: sarif, path: vulnflow.sarif}

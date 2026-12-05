@@ -1,0 +1,236 @@
+{
+  "lab_v1.0": {
+    "per_tool": {
+      "semgrep": {
+        "raw": 3,
+        "seconds": 3.37
+      },
+      "bandit": {
+        "raw": 3,
+        "seconds": 0.29
+      }
+    },
+    "raw": 6,
+    "unique": 4,
+    "actionable": 3,
+    "seeded_found_by": {
+      "CWE-22": [
+        "semgrep"
+      ],
+      "CWE-78": [
+        "bandit",
+        "semgrep"
+      ],
+      "CWE-502": [
+        "bandit",
+        "semgrep"
+      ]
+    }
+  },
+  "lab_v1.1": {
+    "per_tool": {
+      "semgrep": {
+        "raw": 0,
+        "seconds": 2.32
+      },
+      "bandit": {
+        "raw": 0,
+        "seconds": 0.24
+      }
+    },
+    "raw": 0,
+    "unique": 0,
+    "actionable": 0,
+    "seeded_found_by": {
+      "CWE-22": [],
+      "CWE-78": [],
+      "CWE-502": []
+    }
+  },
+  "sandbox_selftest": [
+    [
+      "network_blocked",
+      "ok"
+    ],
+    [
+      "dns_blocked",
+      "ok"
+    ],
+    [
+      "root_fs_read_only",
+      "ok"
+    ],
+    [
+      "non_root_user",
+      "ok"
+    ],
+    [
+      "no_capabilities",
+      "ok"
+    ],
+    [
+      "no_new_privileges",
+      "ok"
+    ]
+  ],
+  "verification": {
+    "CWE-22": {
+      "finding": "6267191dddda3d10",
+      "vulnerable": "3/3",
+      "fixed": "0/3",
+      "seconds_per_run": 0.54,
+      "osv_valid": true,
+      "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N",
+      "cvss_score": 6.5
+    },
+    "CWE-78": {
+      "finding": "e3acd8a4ba415e8d",
+      "vulnerable": "3/3",
+      "fixed": "0/3",
+      "seconds_per_run": 0.52,
+      "osv_valid": true,
+      "cvss": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss_score": 8.1
+    },
+    "CWE-502": {
+      "finding": "7220c9249cdfce2b",
+      "vulnerable": "3/3",
+      "fixed": "0/3",
+      "seconds_per_run": 0.54,
+      "osv_valid": true,
+      "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cvss_score": 9.8
+    }
+  },
+  "pygoat": {
+    "per_tool": {
+      "semgrep": {
+        "raw": 60,
+        "seconds": 6.04
+      },
+      "bandit": {
+        "raw": 130,
+        "seconds": 1.05
+      },
+      "osv": {
+        "raw": 337,
+        "seconds": 16.47
+      }
+    },
+    "raw": 527,
+    "unique": 313,
+    "code_raw": 190,
+    "code_unique": 123,
+    "code_multi_tool": 49,
+    "dep_raw": 337,
+    "dep_unique_advisories": 190,
+    "dep_packages": 15,
+    "known": 190,
+    "candidates": 123,
+    "candidates_high_priority": 27,
+    "top10": [
+      {
+        "cwe": "CWE-502",
+        "tools": [
+          "bandit",
+          "semgrep"
+        ],
+        "where": "dockerized_labs/a9_uckv_lab/app.py:62",
+        "title": "Unsafe YAML deserialisation",
+        "priority": 11.5
+      },
+      {
+        "cwe": "CWE-327",
+        "tools": [
+          "bandit",
+          "semgrep"
+        ],
+        "where": "dockerized_labs/broken_auth_lab/app.py:103",
+        "title": "hashlib",
+        "priority": 9.5
+      },
+      {
+        "cwe": "CWE-327",
+        "tools": [
+          "bandit",
+          "semgrep"
+        ],
+        "where": "dockerized_labs/crypto_failure_lab/app.py:25",
+        "title": "hashlib",
+        "priority": 9.5
+      },
+      {
+        "cwe": "CWE-327",
+        "tools": [
+          "bandit",
+          "semgrep"
+        ],
+        "where": "dockerized_labs/crypto_failure_lab/app.py:38",
+        "title": "hashlib",
+        "priority": 9.5
+      },
+      {
+        "cwe": "CWE-95",
+        "tools": [
+          "bandit",
+          "semgrep"
+        ],
+        "where": "dockerized_labs/command_injection_lab/app.py:56",
+        "title": "Code injection via eval/exec",
+        "priority": 9.0
+      },
+      {
+        "cwe": "CWE-502",
+        "tools": [
+          "bandit",
+          "semgrep"
+        ],
+        "where": "dockerized_labs/insec_des_lab/main.py:40",
+        "title": "Unsafe pickle deserialisation",
+        "priority": 9.0
+      },
+      {
+        "cwe": "CWE-502",
+        "tools": [
+          "bandit",
+          "semgrep"
+        ],
+        "where": "dockerized_labs/software_integrity_lab/app.py:44",
+        "title": "Unsafe pickle deserialisation",
+        "priority": 9.0
+      },
+      {
+        "cwe": "CWE-489",
+        "tools": [
+          "bandit",
+          "semgrep"
+        ],
+        "where": "challenge/labs/bopla_lab/app.py:152",
+        "title": "flask debug true",
+        "priority": 8.0
+      },
+      {
+        "cwe": "CWE-489",
+        "tools": [
+          "bandit",
+          "semgrep"
+        ],
+        "where": "challenge/labs/business_logic_lab/app.py:200",
+        "title": "flask debug true",
+        "priority": 8.0
+      },
+      {
+        "cwe": "CWE-489",
+        "tools": [
+          "bandit",
+          "semgrep"
+        ],
+        "where": "challenge/labs/security_headers_lab/app.py:233",
+        "title": "flask debug true",
+        "priority": 8.0
+      }
+    ],
+    "loc": 8126
+  },
+  "tests": "37 passed in 17.70s"
+}

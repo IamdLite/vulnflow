@@ -1,0 +1,21 @@
+# VulnFlow scope file for the course demo -- read ETHICS.md before editing.
+researcher: "CBS-03-G04 VulnFlow team <vulnflow-team@example.org>"
+policy_accepted: vulnflow-cvd-1.0
+sandbox:
+  network: false
+targets:
+  - name: tinyarchive
+    source: labs/tinyarchive/v1.0
+    notes: our intentionally vulnerable library (3 seeded CWEs)
+  - name: tinyarchive-fixed
+    source: labs/tinyarchive/v1.1
+    notes: fixed release, used to show the PoCs stop reproducing
+  - name: pygoat
+    source: ../../lab5/pygoat
+    notes: OWASP PyGoat, deliberately vulnerable Django app (local checkout)
+  - name: py7zr-v0.20.0
+    source: targets/py7zr-v0.20.0
+    notes: "github.com/miurahr/py7zr, added by vulnflow discover"
+  - name: set-value-2.0.0
+    source: targets/set-value-2.0.0
+    notes: "github.com/jonschlinkert/set-value, added by vulnflow discover"

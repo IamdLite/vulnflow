@@ -1,0 +1,68 @@
+# docker compose run --rm vulnflow hunt tinyarchive --tools semgrep,bandit   (Docker-image analysers need the host CLI)
+# docker compose --profile defectdojo up -d   (optional vulnerability-management backend)
+services:
+  vulnflow:
+    profiles: [cli]        # `docker compose run` activates it
+    build: .
+    working_dir: /work
+    volumes:
+      - ./:/work
+      - /var/run/docker.sock:/var/run/docker.sock   # to start sandbox containers
+    environment:
+      DD_API_TOKEN: ${DD_API_TOKEN:-}
+
+  # Official DefectDojo images (https://github.com/DefectDojo/django-DefectDojo).
+  defectdojo-postgres:
+    profiles: [defectdojo]
+    image: postgres:16-alpine
+    environment: {POSTGRES_DB: defectdojo, POSTGRES_USER: defectdojo, POSTGRES_PASSWORD: defectdojo}
+    volumes: [dd-postgres:/var/lib/postgresql/data]
+  defectdojo-redis:
+    profiles: [defectdojo]
+    image: redis:7-alpine
+  defectdojo-uwsgi:
+    profiles: [defectdojo]
+    image: defectdojo/defectdojo-django:latest
+    depends_on: [defectdojo-postgres, defectdojo-redis]
+    entrypoint: ["/wait-for-it.sh", "defectdojo-postgres:5432", "-t", "60", "--", "/entrypoint-uwsgi.sh"]
+    environment: &dd-env
+      DD_DATABASE_URL: postgresql://defectdojo:defectdojo@defectdojo-postgres:5432/defectdojo
+      DD_CELERY_BROKER_URL: redis://defectdojo-redis:6379/0
+      DD_SECRET_KEY: change-me-please-0123456789abcdef
+      DD_CREDENTIAL_AES_256_KEY: "&91a*agLqesc*0DJ+2*bAbsUZfR*4nLw"
+      DD_ALLOWED_HOSTS: "*"
+  defectdojo-initializer:
+    profiles: [defectdojo]
+    image: defectdojo/defectdojo-django:latest
+    depends_on: [defectdojo-postgres]
+    entrypoint: ["/wait-for-it.sh", "defectdojo-postgres:5432", "--", "/entrypoint-initializer.sh"]
+    environment:
+      <<: *dd-env
+      DD_ADMIN_USER: admin
+      DD_ADMIN_PASSWORD: vulnflow-admin
+  defectdojo-celery:
+    profiles: [defectdojo]
+    image: defectdojo/defectdojo-django:latest
+    depends_on: [defectdojo-postgres, defectdojo-redis]
+    entrypoint: ["/wait-for-it.sh", "defectdojo-postgres:5432", "--", "/entrypoint-celery-worker.sh"]
+    environment: *dd-env
+  defectdojo-nginx:
+    profiles: [defectdojo]
+    image: defectdojo/defectdojo-nginx:latest
+    depends_on: [defectdojo-uwsgi]
+    environment: {DD_UWSGI_HOST: defectdojo-uwsgi, DD_UWSGI_PORT: "3031"}
+    ports: ["127.0.0.1:8080:8080"]
+  # SonarQube Community Build (https://www.sonarsource.com/open-source-editions/). VulnFlow runs the
+  # scanner (sonarsource/sonar-scanner-cli) and reads issues + security hotspots from the Web API.
+  sonarqube:
+    profiles: [sonarqube]
+    image: sonarqube:25.1.0.102122-community
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports: ["127.0.0.1:9000:9000"]
+    volumes: [sonar-data:/opt/sonarqube/data, sonar-extensions:/opt/sonarqube/extensions]
+
+volumes:
+  dd-postgres:
+  sonar-data:
+  sonar-extensions:

@@ -1,0 +1,380 @@
+.TH VULNFLOW 1 "November 2026" "VulnFlow 0.6" "User Commands"
+.SH NAME
+vulnflow \- responsible CVE discovery: find a target, hunt, investigate, prove, disclose
+.SH SYNOPSIS
+.B vulnflow
+.RB [ \-\-scope " FILE]"
+.RB [ \-\-plain ]
+.I command
+.RI [ options ]
+.SH DESCRIPTION
+VulnFlow orchestrates mature analysers on the \fIsource code\fR of open-source projects,
+merges their results into one de-duplicated list of findings described in taint-analysis
+terms (entry points, sources, sinks, flows), tells you what is \fIalready published\fR about
+the target, and guides one finding at a time through triage, a harmless canary proof of
+concept in a no-network sandbox, an OSV advisory and coordinated disclosure.
+.PP
+Every command that touches a target first checks that the target is listed in the scope file
+and writes an entry to the audit log (\fI.vulnflow/audit.log\fR). VulnFlow never attacks
+running services and never sends e-mail. Read \fIETHICS.md\fR before use.
+.SH QUICK START
+.nf
+vulnflow setup                  # scope file, then choose the analysers to download (sizes shown)
+vulnflow discover               # shortlist of projects worth auditing, with reasons
+vulnflow known onnx             # CVEs already published for a project
+vulnflow targets add onnx       # clone it and add it to scope.yml
+vulnflow hunt onnx \-\-explore    # all analysers, merge, rank, re-check against published CVEs
+.fi
+.SH GLOBAL OPTIONS
+.TP
+.BR \-s ", " \-\-scope " FILE"
+scope file (default \fIscope.yml\fR). The project store \fI.vulnflow/\fR and the project tool
+folder \fIvulnflow-tools/\fR live next to it.
+.TP
+.B \-\-plain
+no colour, no animation (also set by \fBNO_COLOR\fR, \fBCI\fR, or output to a pipe).
+.TP
+.B \-\-version
+print the version.
+.SH COMMANDS: SETUP
+.TP
+.B init \fR[\fB\-\-force\fR]
+write a scope file template.
+.TP
+.B setup \fR[\fB\-t\fR \fILIST\fR] [\fB\-\-all\fR] [\fB\-y\fR] [\fB\-\-no\-sonar\-start\fR]
+first-run wizard. Creates the scope file if missing, checks Docker and the GitHub token, then
+shows a numbered table of every analyser (built-in and plugin) with its \fBdownload size\fR,
+what the size covers, how it is installed, and whether it is already installed. Answer with
+numbers (\fB1,3\fR or \fB2\-4\fR), tool names, \fBall\fR, \fBmissing\fR or \fBnone\fR; the default
+is the missing default tools. A confirmation shows the total size before anything is
+downloaded.
+.RS
+.TP
+.BI \-t " LIST"
+install these without asking (numbers or names, e.g. \fBsemgrep,codeql\fR).
+.TP
+.B \-\-all
+every missing tool.
+.TP
+.B \-y
+the default selection without asking (also used when stdin is not a terminal).
+.RE
+.TP
+.B doctor
+which analysers, runtimes and data sources are ready; lists broken plugin files.
+.TP
+.B tools list
+every analyser: built-in and plugins, default or not, size, installed, origin (file).
+.TP
+.B tools status \fR[\fB\-\-watch\fR]
+downloads in progress (the CodeQL bundle is 657 MB) with bytes, percent, the installer's pid
+and the last write; \fB\-\-watch\fR shows a live progress bar with speed and time left until the
+download finishes (Ctrl-C leaves the download running). Also lists what is installed.
+.TP
+.B tools install \fITOOL\fR [\fB\-\-bundle\fR \fIFILE\fR]
+install one analyser. CodeQL downloads resume after a stall or an interruption (HTTP Range):
+simply run the command again. \fB\-\-bundle\fR uses a bundle downloaded by other means.
+.TP
+.B tools pull \fR[\fITOOL\fR...]
+pull the pinned Docker images.
+.TP
+.B tools setup sonarqube
+secure a fresh local SonarQube (new admin password) and store a token (mode 0600).
+.TP
+.B tools add \fINAME\fR [\fB\-\-user\fR]
+create a tool file for another analyser. See \fBvulnflow-tools\fR(5).
+.TP
+.B tools validate \fR[\fINAME\fR] [\fB\-\-target\fR \fITARGET\fR]
+check tool files; with \fB\-\-target\fR run the tool and show the parsed findings.
+.TP
+.B manual \fR[\fBvulnflow\fR|\fBtools\fR]
+show this page or \fBvulnflow-tools\fR(5).
+.SH COMMANDS: FIND A TARGET
+.TP
+.B discover \fR[\fB\-p\fR variant|surface] [\fB\-c\fR \fICLASS\fR]... [\fB\-e\fR PyPI|npm] [\fB\-n\fR \fIN\fR] [\fB\-\-json\fR]
+rank PyPI or npm projects from public data, with the reason for every point. PyPI: OSV.dev,
+download ranks, deps.dev Scorecard, GitHub. npm: GitHub-reviewed advisories filtered by CWE,
+npm download counts, registry search (surface profile), deps.dev, GitHub. Classes include
+\fBprototype-pollution\fR and \fBredos\fR for npm.
+.TP
+.B brief \fIPACKAGE\fR [\fB\-e\fR PyPI|npm]
+past advisories, their fix commits and the "hot files" they touched.
+.TP
+.B known \fR[\fITARGET\fR|\fIPACKAGE\fR] [\fB\-p\fR \fIPKG\fR] [\fB\-e\fR \fIECOSYSTEM\fR] [\fB\-V\fR \fIVERSION\fR] [\fB\-\-repo\fR \fIOWNER/NAME\fR] [\fB\-\-check\fR \fIID\fR] [\fB\-\-fresh\fR] [\fB\-\-json\fR]
+CVEs and advisories \fIalready published\fR for any target. For an in-scope target, VulnFlow
+identifies it from its source: package manifests (pyproject.toml, setup.cfg, setup.py,
+package.json, go.mod, Cargo.toml, composer.json, pom.xml, *.gemspec, *.csproj), the version,
+the git remote and the HEAD commit. It then queries OSV.dev by package, by package and
+version (which advisories affect this version), by commit, and the GitHub repository's
+security advisories, merges them by alias, and follows the fix commits to list the files
+they changed. Anything else is treated as a package name (\fB\-e\fR npm, Go, crates.io,
+Maven, ...). A PyPI name that belongs to a different GitHub project is detected and ignored.
+For an in-scope target the stored findings are matched against the advisories (see
+\fBKNOWN-CVE CHECK\fR). \fB\-\-check\fR re-checks one finding with a fresh lookup.
+.TP
+.B targets
+rank the in-scope targets by attack surface.
+.TP
+.B targets add \fIPACKAGE\fR [\fB\-e\fR PyPI|npm] [\fB\-\-repo\fR \fIOWNER/NAME\fR] [\fB\-\-ref\fR \fITAG\fR] [\fB\-y\fR]
+clone the public repository (optionally at a tag or branch; the target is then named
+\fIPACKAGE\-TAG\fR) and add it to the scope file.
+.SH COMMANDS: HUNT AND INVESTIGATE
+.TP
+.B hunt \fITARGET\fR [\fB\-t\fR \fITOOLS\fR] [\fB\-\-offline\fR] [\fB\-\-no\-known\fR] [\fB\-\-sarif\fR \fIFILE\fR] [\fB\-e\fR]
+run the analysers (default: the built-ins plus plugins with \fBdefault: true\fR) and the code
+map in parallel on a live board; normalise to CWE, merge across tools, categorise, rank. While
+the tools run, the published advisories of the target are fetched; at the end every finding is
+\fBre-checked\fR against a fresh lookup and the matches are listed with their reasons.
+\fB\-\-no\-known\fR skips the lookup and the re-check, \fB\-\-offline\fR also skips network
+analysers. \fB\-e\fR opens the explorer.
+.IP
+The code map covers Python (AST) and, with \fBpip install vulnflow[js]\fR, JavaScript and
+TypeScript (tree-sitter: express/koa/fastify routes, exports, \fBreq.*\fR sources, child_process,
+eval/vm, fs, redirects, SQL, outgoing requests, and prototype pollution in merge/set helpers,
+including the \fB__proto__\fR-only incomplete guard). The \fBvariants\fR analyser turns the
+target's published fix commits into Semgrep rules (needs semgrep and the network). Online,
+dependency advisories get a reachability verdict (see \fBreach\fR).
+.TP
+.B variants \fITARGET\fR [\fB\-\-on\fR \fITARGET\fR]... [\fB\-\-from\-fix\fR \fIURL\fR [\fB\-\-cwe\fR \fICWE\fR]] [\fB\-a\fR \fIADVISORY\fR] [\fB\-\-rules\fR \fIFILE\fR]
+mine the target's published security fixes: the call the fix guarded and the guard it added
+become a Semgrep rule matching the same call \fIwithout\fR the guard elsewhere in the code.
+\fB\-\-on\fR searches other in-scope targets too; \fB\-\-from\-fix\fR mines any public fix commit.
+.TP
+.B reach \fITARGET\fR [\fB\-n\fR \fIN\fR] [\fB\-\-all\fR] [\fB\-\-json\fR]
+dependency reachability: for each vulnerable-dependency finding, the functions the
+advisory's fix commits changed (followed through PYSEC/GHSA/CVE aliases; failing that, dotted
+names in the advisory text) are looked up in the target's own code. Verdicts: \fBcalled\fR
+(call sites listed, +2 priority), \fBimported\fR, \fBnot-imported\fR (\-2), \fBunknown\fR.
+Matching is by name: dynamic calls and re-exports are not followed.
+.TP
+.B prove \fITARGET\fR [\fB\-\-time\fR \fISECONDS\fR] [\fB\-\-top\fR \fIN\fR] [\fB\-\-only\fR \fIORACLE\fR]
+experiments in the sandbox on the functions behind the \fIN\fR best-ranked findings (default 150), plus
+security checks, regular expressions and parsers. Each function is loaded on its own (other project files
+lazily, missing libraries as stubs or mocks) and called with canary inputs. Results: \fBbypass\fR (a
+check refuses a plainly bad input and accepts a variant), \fBunguarded\fR (a bad input reaches the effect
+and nothing stops it), \fBreached\fR (with everything else mocked, the input arrives unchanged at a shell,
+SQL text, HTTP client, redirect, HTML, template, eval, deserialiser or file operation), \fBslow\fR
+(measured super-linear time, with the input), \fBweak\fR, \fBheld\fR. Evidence is attached to the
+findings of the same function and class, unmatched proofs become new findings (category \fIproof\fR),
+and the list is re-ranked. Oracles: path, archive, redirect, ssrf, html, quote, eval, load, slow,
+regex; sinks: command, sql, net, redirect, html, template, code, path, load. Needs Docker. Results in
+\fI.vulnflow/prove/TARGET.json\fR. \fBhunt \-\-prove\fR runs the same stage at the end of a hunt.
+.TP
+.B fuzz \fITARGET\fR [\fB\-\-time\fR \fISECONDS\fR] [\fB\-n\fR \fIN\fR] [\fB\-\-only\fR \fINAME\fR] [\fB\-\-list\fR] [\fB\-\-reproduce\fR \fIFILE\fR]
+coverage-guided fuzzing (Atheris/libFuzzer) of the public functions and classes that parse a
+file, bytes or text, in the no-network sandbox. Harnesses (editable, in
+\fI.vulnflow/fuzz/TARGET/harness\fR) watch for path escapes during extraction, hangs,
+memory exhaustion, recursion and bare builtin exceptions; library-defined errors count as
+deliberate rejections. Seeds come from the project's tests; a seed that already fails is set
+aside so the run reaches mutation. Old releases are built with an older toolchain on Python
+3.11, or from source as a last resort.
+.TP
+.B ai\-triage \fITARGET\fR [\fB\-\-id\fR \fIID\fR]... [\fB\-n\fR \fIN\fR] [\fB\-\-dry\-run\fR [\fB\-\-show\-payload\fR]] [\fB\-y\fR]
+\fBopt-in, off by default\fR: a second opinion from Claude (claude-opus-5-5) on findings.
+\fBSends code to Anthropic's API.\fR VulnFlow first prints exactly what would be sent (files,
+line ranges, size, redactions) and asks; \fB\-\-dry\-run\fR sends nothing. Only the finding's
+window and its flow callers are sent; secret findings and secret-bearing files never are;
+credentials in snippets are redacted. The verdict is advisory (a note), never a status change.
+Needs \fBpip install vulnflow[ai]\fR and Anthropic credentials.
+.TP
+.B explore \fR[\fITARGET\fR]
+full-screen explorer: Flows, Sinks, Sources, Entry points, Dependencies, Secrets, Config.
+Keys: c confirm, x false positive, p PoC, v verify, a advisory, n note, e editor, / filter,
+h show known/false positives, q quit.
+.TP
+.B findings \fR[\fITARGET\fR] [\fB\-\-flows\fR] ...
+the triage queue.
+.TP
+.B show \fIID\fR
+one finding: flow, code, rank explanation, published-CVE notes, next step. Id prefixes work.
+.TP
+.B triage \fIID\fR confirmed|false_positive|new
+.SH COMMANDS: MODULES AND CONSOLE
+.TP
+.B modules list \fR[\fIWORD\fR], \fBmodules info \fINAME\fR
+the detector modules. \fBsink\fR modules look for outside data reaching a dangerous operation,
+\fBguard\fR modules for security checks that can be bypassed. The names of modules that run only
+when asked for are in \fBmodules list\fR too.
+.TP
+.B modules test \fR[\fIPATTERN\fR]...
+run modules on their own good and bad examples.
+.TP
+.B modules run \fITARGET\fR [\fIPATTERN\fR]...
+scan an in-scope target with the selected modules only. A pattern is a name, a glob
+(\fBpython/guard/*\fR), a word of the name (\fBssrf\fR), a CWE, or \fBall\fR (also the noisy modules).
+In \fBhunt\fR, write \fB\-t modules:python/guard/*+ssrf\fR.
+.TP
+.B sweep \fR[\fITARGET\fR]... [\fB\-m\fR \fIPATTERN\fR]... [\fB\-\-precise\fR] [\fB\-\-per\-target\fR \fIN\fR] [\fB\-n\fR \fIN\fR] [\fB\-\-json\fR]
+run modules over several in-scope targets (default: all in the scope file) and show one queue: one
+kind of bug, everywhere. \fB\-\-precise\fR uses only modules that often pointed at the CVE in the
+tuning cases. Nothing runs when one of the named targets is out of scope.
+.TP
+.B console \fR[\fB\-r\fR \fIFILE\fR] [\fB\-x\fR \fI"COMMANDS"\fR]
+interactive prompt: \fBsearch\fR, \fBuse\fR, \fBinfo\fR, \fBset\fR TARGET|CLASS|LIMIT|CONFIDENCE,
+\fBoptions\fR, \fBrun\fR, \fBhunt\fR, \fBfindings\fR, \fBresource\fR, \fBback\fR, \fBexit\fR.
+Every other vulnflow command works as well, with the same scope check and audit log.
+\fB\-r\fR replays a resource script, \fB\-x\fR runs commands separated by semicolons.
+.IP
+Your own modules go to \fI~/.config/vulnflow/modules/\fR; see \fIdocs/MODULES.md\fR. Modules are
+never loaded from the analysed project.
+.SH COMMANDS: PROVE AND DISCLOSE
+.TP
+.B poc \fIID\fR
+canary PoC skeleton to review (it only proves reachability with a harmless marker).
+.TP
+.B verify \fIID\fR [\fB\-\-runs\fR \fIN\fR] [\fB\-\-against\fR \fITARGET\fR]
+run the PoC N times in the sandbox: no network, read-only, non-root, capabilities dropped.
+.TP
+.B selftest \fITARGET\fR
+prove the sandbox isolation.
+.TP
+.B advisory \fIID\fR... [\fB\-\-vector\fR \fICVSS\fR] [\fB\-\-fixed\fR \fIVERSION\fR] [\fB\-\-unverified\fR]
+OSV JSON + Markdown advisory with CVSS 3.1. Before writing, the findings are re-checked
+against a fresh published-CVE lookup: a "known" match refuses (and marks the finding KNOWN),
+a "variant" or "related" match is printed as a warning, and an impossible lookup (offline) is
+a warning that you must check by hand. The re-check is written to the audit log.
+.TP
+.B case open|move|status|draft \fR...
+coordinated-disclosure tracker (90-day embargo); \fBdraft\fR writes an .eml that VulnFlow never
+sends.
+.TP
+.B export sarif|defectdojo
+hand findings to other tools.
+.SH COMMANDS: MEASURE
+.TP
+.B bench build \fR[\fB\-n\fR \fIN\fR] [\fB\-c\fR \fICLASS\fR]...
+build a recall benchmark from OSV advisories with exactly one GitHub fix commit: the project is
+checked out at the fix's parent, and the lines and functions the fix changed are the ground truth.
+.TP
+.B bench run \fR[\fB\-\-tools\fR \fITOOLS\fR] [\fB\-\-set\fR \fINAME\fR] [\fB\-\-label\fR \fITEXT\fR] [\fB\-\-legacy\-codemap\fR] ...
+hunt every case and score the best same-class finding at line (\(+-3), function and file level,
+and its rank. Results go to \fIbench/results/\fR.
+\fB\-\-set\fR: \fBtuning\fR (used to write modules and fit the ranking: figures are optimistic),
+\fBheldout3\fR (sealed: report these), \fBheldout2\fR, \fBheldout\fR, \fBcases\fR, \fBdev\fR. A sealed set is
+refused when its checksum changed. Beside the recall, the report shows how often a random order of the
+same findings would have a hit in its top 10, and which tools failed.
+.TP
+.B bench list\fR, \fBbench report \fIFILE\fR...
+the dataset; one result or a side-by-side comparison.
+.SH KNOWN-CVE CHECK
+A finding is compared with each published advisory of its target:
+.TP
+.B known
+the same weakness class (CWE family, e.g. CWE-22 ~ CWE-23 ~ CWE-59) \fIand\fR the advisory's
+fix changed the finding's file, or the advisory names its file or enclosing function, \fIand\fR
+the analysed version is affected (or unknown). The finding becomes \fBKNOWN\fR: upgrade advice,
+not a new CVE, and \fBadvisory\fR refuses it.
+.TP
+.B variant
+same class and place, but the analysed version is \fIfixed\fR: an incomplete fix or a sibling
+call site. It stays in the queue and is ranked hot \- the best place to look for a new CVE.
+.TP
+.B related
+the analysed version is affected by an advisory of the same class, location not confirmed:
+read the advisory before reporting.
+.PP
+Dependency advisories (osv-scanner, Trivy) are always known; they are shown separately.
+Lookups are cached for 6 hours in \fI~/.cache/vulnflow/known\fR; the final re-check and
+\fBadvisory\fR always query fresh. The report of each target is saved in
+\fI.vulnflow/known/TARGET.json\fR.
+.SH ADDING YOUR OWN TOOLS
+Any analyser that writes SARIF, Semgrep JSON, JSON or JSON Lines can be added with a YAML
+file and no code; others with a Python entry point:
+.PP
+.nf
+vulnflow tools add mytool          # template in ./vulnflow-tools/mytool.yml
+$EDITOR vulnflow-tools/mytool.yml  # binary/image, command with {src} and {out}, output format
+vulnflow tools validate mytool \-\-target TARGET
+vulnflow hunt TARGET \-t mytool,semgrep
+.fi
+.PP
+The full format, field mapping, examples and security rules are in \fBvulnflow-tools\fR(5)
+(\fBvulnflow manual tools\fR).
+.SH FILES
+.TP
+.I scope.yml
+researcher, accepted policy, in-scope targets (local source trees only).
+.TP
+.I .vulnflow/
+project store: \fIvulnflow.db\fR (findings, verifications, cases), \fIaudit.log\fR,
+\fIruns/\fR (raw reports), \fIknown/\fR, \fIpocs/\fR, \fIadvisories/\fR, \fIoutbox/\fR.
+.TP
+.I vulnflow-tools/
+project tool files.
+.TP
+.I ~/.config/vulnflow/tools/
+user tool files.
+.TP
+.I ~/.config/vulnflow/modules/
+user detector modules (Python, run with your rights).
+.TP
+.I ~/.cache/vulnflow/
+analyser cache: \fItools/codeql\fR, \fIdownloads/\fR (resumable downloads and their progress),
+\fIknown/\fR, discovery datasets, \fIsonarqube.json\fR (token, mode 0600).
+.SH ENVIRONMENT
+.TP
+.BR GITHUB_TOKEN ", " GH_TOKEN
+GitHub API token (else \fBgh auth token\fR is used). Read in memory only, never stored.
+Needed for GitHub repository advisories and fix-commit files; raises the rate limits.
+.TP
+.B VULNFLOW_TOOLS_PATH
+extra tool-file folders, colon-separated, searched first.
+.TP
+.B VULNFLOW_CACHE
+cache directory (default \fI~/.cache/vulnflow\fR).
+.TP
+.B VULNFLOW_OFFLINE
+\fB1\fR: no published-CVE lookups (hunt skips them, advisory warns, known refuses).
+.TP
+.BR ANTHROPIC_API_KEY ", " ANTHROPIC_AUTH_TOKEN
+credentials for \fBai\-triage\fR only (or an \fBant auth login\fR profile). Nothing is sent
+to Anthropic by any other command.
+.TP
+.B VULNFLOW_CODEMAP_LEGACY
+\fB1\fR: the v0.3 code map (no branch merge, framework models or JS), for benchmark baselines.
+.TP
+.B VULNFLOW_CODEQL_LIBRARY_MODE
+\fB0\fR: skip the library-API query pack in CodeQL runs.
+.TP
+.B VULNFLOW_CODEQL_THREAT_MODELS
+extra CodeQL threat models, comma-separated (e.g. \fBlocal\fR: CLI arguments, environment, files).
+.TP
+.B DD_API_TOKEN
+DefectDojo API token for \fBexport defectdojo\fR.
+.TP
+.BR NO_COLOR ", " CI
+plain output.
+.SH EXIT STATUS
+0 success, 1 error, 2 refused by the scope guard, 130 aborted.
+.SH EXAMPLES
+Track a long CodeQL download started by \fBsetup\fR or \fBtools install codeql\fR, from another
+terminal:
+.PP
+.nf
+.RS 4
+vulnflow tools status \-\-watch
+.RE
+.fi
+.PP
+What is already public about a release you want to audit, then hunt it:
+.PP
+.nf
+.RS 4
+vulnflow known py7zr \-V 0.20.0
+vulnflow targets add py7zr \-\-ref v0.20.0 \-y
+vulnflow hunt py7zr\-v0.20.0
+.RE
+.fi
+.PP
+Install only Semgrep and CodeQL, without prompts:
+.PP
+.nf
+.RS 4
+vulnflow setup \-t semgrep,codeql
+.RE
+.fi
+.SH SEE ALSO
+.BR vulnflow-tools (5),
+.IR ETHICS.md ,
+.IR README.md ,
+.I https://osv.dev

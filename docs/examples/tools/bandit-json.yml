@@ -1,0 +1,29 @@
+# Example of the `json` output mapping: Bandit's own JSON report (not SARIF), mapped field by field.
+# (VulnFlow already has a built-in Bandit adapter; this file only shows how to wire a JSON-only tool.)
+name: bandit-json
+category: SAST
+what: Bandit, all confidence levels, read through the generic JSON mapping
+homepage: https://github.com/PyCQA/bandit
+languages: python
+binary: bandit
+install: pip
+pip: bandit>=1.7.9
+download_mb: 1
+network: false
+ok_codes: [0, 1]
+command: ["-r", "-q", "-f", "json", "-o", "{out}/bandit.json", "{src}"]
+output:
+  file: "{out}/bandit.json"
+  format: json
+  results: results                      # the list of findings in the report
+  fields:                               # VulnFlow field: dotted path inside one result
+    file: filename
+    line: line_number
+    rule: test_id
+    title: test_name
+    message: issue_text
+    severity: issue_severity
+    confidence: issue_confidence
+    cwe: issue_cwe.id                   # 78 -> CWE-78
+  severity_map: {UNDEFINED: info}
+category_default: ""                    # let VulnFlow decide (sink / weakness / ...)

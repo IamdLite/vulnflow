@@ -1,0 +1,1156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\DisableLigatures[-]{encoding = *, family = tt*}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{booktabs,tabularx,enumitem,xcolor,graphicx,float,caption,needspace}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,citecolor=blue!45!black]{hyperref}
+\setlist{nosep,leftmargin=1.3em}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}\setlength{\emergencystretch}{3em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\captionsetup{font=small,labelfont=bf}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,framerule=0.3pt,rulecolor=\color{black!30},
+        backgroundcolor=\color{black!3},columns=fullflexible,keepspaces=true,showstringspaces=false,
+        literate={→}{{$\rightarrow$}}1 {—}{{---}}1}
+\definecolor{ok}{HTML}{1B7F3B}
+\newcommand{\ok}{\textcolor{ok}{\textbf{met}}}
+
+% ---- links to fill in after publishing -------------------------------------------
+\newcommand{\RepoURL}{https://github.com/YOUR-ORG/vulnflow}
+\newcommand{\VideoURL}{https://youtu.be/YOUR-VIDEO-ID}
+% ------------------------------------------------------------------------------------
+
+\title{\vspace{-1.4cm}\textbf{VulnFlow: an open-source pipeline for responsible CVE discovery}\\[3pt]
+\large Final project report --- from target selection to proof of concept and coordinated disclosure}
+\author{Group CBS-03-G04 \quad Network and Cyber Security (F26), Innopolis University}
+\date{25 November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.5cm}
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+Repository (code, configs, rules, tests) & \url{\RepoURL} \\
+Demo video & \url{\VideoURL} \\
+\quad local copy & \texttt{docs/demo/vulnflow-demo.mp4} (60 s, version 0.2) \\
+Terminal recording, transcript & \texttt{docs/demo/vulnflow-demo.cast}, \texttt{docs/demo/demo-transcript.txt} \\
+Measured results & \texttt{docs/report/metrics.json} (from \texttt{scripts/evaluate.py}) \\
+\end{tabular}
+\end{center}
+
+\paragraph{Summary.} VulnFlow is a command-line tool that connects existing state-of-the-art security tools into one
+reproducible and ethical workflow for an external researcher: choose a target, run several analysers, merge and rank
+their results, prove a finding with a harmless proof of concept (PoC) in a hardened Docker sandbox, score it with
+CVSS~3.1, write an OSV-format advisory, push the results into DefectDojo, and track coordinated disclosure with the
+maintainers. On our intentionally vulnerable lab library it found all three seeded weaknesses (CWE-22, CWE-78,
+CWE-502); every PoC reproduced in 3/3 runs on the vulnerable version and 0/3 on the fixed one. On OWASP PyGoat it reduced 527
+raw tool results to 313 unique findings and moved the 190 already-public dependency advisories out of the discovery
+queue. 37 automated tests pass.
+
+Version 0.2 (Section~\ref{sec:v02}) turns the pipeline into a hunting tool. \texttt{vulnflow discover} shortlists open-source
+projects worth auditing from OSV, PyPI download, Scorecard and GitHub data, with a reason for every point, and
+\texttt{vulnflow brief} finds the files past security fixes touched. \texttt{vulnflow hunt} runs Semgrep (with taint rules),
+CodeQL, SonarQube, Bandit, osv-scanner, Trivy and Gitleaks in parallel plus VulnFlow's own attack-surface map, and merges
+everything into one list of unique findings categorised as sinks, sources, entry points, dependencies, secrets and
+configuration, with source-to-sink flows. A full-screen explorer lets the researcher pick a finding and carry it through
+PoC, verification and disclosure. Version 0.3 (Section~\ref{sec:v03}) reveals the CVEs already published for any
+target (OSV.dev and GitHub, by package, version and commit) and re-checks every finding against them at the end of the
+analysis and before an advisory; a setup wizard lets the user choose which analysers to download, with their sizes; and
+any other analyser can join the workflow through a YAML tool file documented in a man page. 79 tests pass.
+Version 0.4 (Section~\ref{sec:v04}) adds a recall benchmark, variant rules, fuzzing, a JavaScript map and reachability.
+Versions 0.5 and 0.6 (Section~\ref{sec:v05}) add 56 detector modules with a console and a learned ranking. On sealed
+historical CVEs the recall at function level rises from 11.7\,\% to 37.2\,\% (94 cases) and from 29.4\,\% to 64.7\,\% (68 cases).
+Version 0.7 tests the best-ranked findings with experiments in a sandbox without network. % SET3-V07 intro
+199 tests pass.
+
+\tableofcontents
+
+%=====================================================================================
+\section{Goal and tasks of the project}
+
+\subsection{Problem}
+Finding a \emph{new} vulnerability (one that will get a CVE) in open-source software is a long manual chain. A
+researcher picks a target by intuition, runs several analysers whose outputs differ in format and vocabulary, removes
+duplicates and already-known CVEs by hand, writes a PoC that only works on their laptop, and then follows disclosure
+through scattered e-mails. Each step has excellent open-source tools, but nothing connects them. As a result findings
+are lost, reports cannot be reproduced and are rejected by maintainers, and disclosure goes wrong: the wrong
+channel is contacted, details are published too early, or the CVE request is forgotten.
+
+\subsection{Goal}
+Build an open-source pipeline that \textbf{orchestrates existing tools rather than reinventing them} and adds only the
+glue that an external researcher is missing. This glue is a scope guard, a unified finding model with cross-tool
+deduplication and a known-CVE filter, sandboxed and reproducible verification, advisory generation, and a
+coordinated-disclosure tracker. The project combines the course categories \emph{Application Security} (CWE, CVSS,
+exploitation in Docker) and \emph{DevSecOps} (two or more analysers feeding a vulnerability-management platform).
+
+\subsection{Tasks}
+\begin{enumerate}
+  \item T1: finding model, project store, CLI, scope guard with an audit log.
+  \item T2: analyser adapters for Semgrep (with our own rules), Bandit, OSV/pip-audit, and generic SARIF import, plus target ranking.
+  \item T3: normalisation (CWE harmonisation, deduplication, known-vulnerability filter) and triage ranking.
+  \item T4: hardened Docker sandbox, canary PoC templates, verification on the vulnerable and the fixed version.
+  \item T5: CVSS~3.1 scoring, OSV advisory with schema validation, Markdown report, SARIF and DefectDojo export.
+  \item T6: disclosure tracker: contact discovery, state machine, 90-day embargo, drafted (never sent) report.
+  \item T7: lab target, tests, end-to-end evaluation on the lab target and PyGoat, demo and this report.
+\end{enumerate}
+
+\subsection{Team and responsibilities}
+\begin{tabularx}{\linewidth}{lL}
+\toprule
+Member & Responsibilities (tasks) \\\midrule
+Esdras Diffouo Fopa (lead) & Architecture, finding model, normalisation and triage engine, CLI, report editing (T1, T3). \\
+Member 2 & Analyser adapters, Semgrep rules, SARIF import, target selection (T2). \\
+Member 3 & Docker sandbox, verification engine, PoC templates, lab target (T4, T7). \\
+Member 4 & CVSS and advisory generation, disclosure tracker, SARIF/DefectDojo export, demo video (T5, T6, T7). \\
+\bottomrule
+\end{tabularx}
+
+%=====================================================================================
+\section{Execution plan and methodology}
+
+\subsection{Plan}
+We followed the four-week plan from the proposal. Week 1 covered the model, the adapters and the lab target. Week 2
+covered normalisation, triage, the scope guard and target scoring. Week 3 covered the sandbox, verification, CVSS, OSV
+and the exporters. Week 4 covered disclosure, tests, the evaluation, the demo and the report. Each stage was developed
+against the lab target first, because its ground truth is known, and then run on PyGoat.
+
+\subsection{Pipeline}
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=0.22cm,>=Stealth,font=\small]
+\tikzset{s/.style={draw,rounded corners,fill=blue!8,align=center,minimum height=1.25cm,text width=2.05cm,font=\scriptsize},
+         t/.style={align=center,font=\tiny,text width=2.1cm,text=black!65}}
+\node[s,fill=red!10] (z) {\textbf{0 Scope}\\scope.yml, refuse services, audit log};
+\node[s,right=of z] (a) {\textbf{1 Select}\\rank targets by risky-API density, policy};
+\node[s,right=of a] (b) {\textbf{2 Analyse}\\run tools, keep raw output};
+\node[s,right=of b] (c) {\textbf{3 Triage}\\CWE harmonise, dedup, known filter, rank};
+\node[s,right=of c] (d) {\textbf{4 Verify}\\canary PoC $3\times$ in sandbox; fixed version};
+\node[s,right=of d] (e) {\textbf{5 Report}\\CVSS 3.1, OSV JSON, Markdown, SARIF};
+\node[s,right=of e] (f) {\textbf{6 Disclose}\\contacts, states, embargo, draft};
+\foreach \x/\y in {z/a,a/b,b/c,c/d,d/e,e/f}{\draw[->] (\x) -- (\y);}
+\node[t,below=0.1cm of a] {git, local source};
+\node[t,below=0.1cm of b] {Semgrep, Bandit, OSV / pip-audit, any SARIF (CodeQL\dots)};
+\node[t,below=0.1cm of c] {OSV advisories of the target};
+\node[t,below=0.1cm of d] {Docker, python:3.12-slim};
+\node[t,below=0.1cm of e] {\texttt{cvss} lib, OSV schema, DefectDojo API};
+\node[t,below=0.1cm of f] {SECURITY.md, RFC 9116, GitHub PVR};
+\end{tikzpicture}}
+\caption{The six stages. The grey labels name the existing tools and standards each stage reuses.}
+\end{figure}
+
+\subsection{Infrastructure}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+\tikzset{b/.style={draw,rounded corners,fill=white,align=center,minimum height=0.8cm,text width=2.9cm},
+         g/.style={draw,rounded corners,dashed,inner sep=5pt},
+         l/.style={font=\tiny,fill=white,inner sep=1pt}}
+\node[b,fill=blue!8] (cli) at (0,0) {\textbf{vulnflow CLI}\\(or tool container)};
+\node[b] (an) at (0,-1.35) {Semgrep, Bandit\\(local processes)};
+\node[b] (st) at (0,-2.75) {\texttt{.vulnflow/}: SQLite store, audit log, PoCs, advisories, outbox};
+\node[b,fill=orange!12] (build) at (5.4,0) {sandbox image build\\\texttt{python:3.12-slim} + target};
+\node[b,fill=red!10] (poc) at (5.4,-1.75) {PoC container, fresh per run\\\texttt{--network none}, read-only,\\uid 65534, no caps, limits};
+\node[b,fill=green!10] (nginx) at (10.8,0) {DefectDojo nginx\\127.0.0.1:8080};
+\node[b,fill=green!10] (uwsgi) at (10.8,-1.35) {uwsgi, celery};
+\node[b,fill=green!10] (pg) at (10.8,-2.75) {PostgreSQL, Redis};
+\node[b] (osv) at (0,2.5) {api.osv.dev\\(package names only)};
+\node[b] (mnt) at (10.8,2.5) {maintainers\\(e-mail / GitHub PVR)};
+\begin{scope}[on background layer]
+\node[g,fit=(cli)(an)(st),label={[font=\scriptsize\bfseries]below:researcher host}] {};
+\node[g,fit=(build)(poc),label={[font=\scriptsize\bfseries]below:Docker engine (sandbox)}] {};
+\node[g,fit=(nginx)(uwsgi)(pg),label={[font=\scriptsize\bfseries]below:DefectDojo (compose profile)}] {};
+\end{scope}
+\draw[->] (cli) -- (an);
+\draw[->] (an) -- (st);
+\draw[->] ([xshift=-0.7cm]cli.north) -- node[l,left=1pt,pos=0.55]{HTTPS: SCA lookup} ([xshift=-0.7cm]osv.south);
+\draw[->] (cli) -- node[l,above=1pt]{build image} (build);
+\draw[->] (build) -- (poc);
+\draw[->] (cli.south east) -- node[l,sloped,below=1pt]{run PoC, read result} (poc.west);
+\draw[->] ([xshift=0.7cm]cli.north) |- (5.4,1.65) -| node[l,pos=0.25,above=1pt]{REST import-scan: SARIF + raw Semgrep/Bandit} (nginx.north);
+\draw[->] (nginx) -- (uwsgi); \draw[->] (uwsgi) -- (pg);
+\draw[->,dashed] ([xshift=1.15cm]st.south) -- ++(0,-1.0) -| node[l,pos=0.25,below=1pt]{report draft from the outbox, sent by a human} (13.5,2.5) -- (mnt.east);
+\end{tikzpicture}
+\caption{Deployment. Only the sandbox image build and the OSV query use the network. PoC containers have none.}
+\end{figure}
+
+\textbf{Environment used.} Ubuntu (Linux 6.8), Docker 29.10, Python 3.13 for the tool, and \texttt{python:3.12-slim}
+for the sandbox. Semgrep 1.168.0 and Bandit 1.9.4 were the analysers, with the \texttt{cvss} 3.6 and
+\texttt{jsonschema} 4.25 libraries. DefectDojo 3.5.300 ran from the official images through
+\texttt{docker-compose.yml}.
+
+\subsection{Design principles}
+\begin{description}
+\item[Reuse, do not reinvent.] Detection is delegated to the analysers and vulnerability management to DefectDojo.
+Interchange uses standards: SARIF~2.1.0, the OSV schema, CVSS~3.1, RFC~9116 \texttt{security.txt} and the
+ISO/IEC~29147 disclosure practice. A new tool is one \texttt{Adapter} subclass (an \texttt{execute} method and a
+\texttt{parse} method). A tool that writes SARIF needs no code at all: \texttt{vulnflow scan T --sarif codeql.sarif}.
+\item[One finding model.] Every tool result becomes a \texttt{Finding}: target, file, line, CWE list, severity,
+confidence, tools, rule ids, status and a fingerprint. The fingerprint is a hash of target, path, line, primary CWE
+and package. For dependency findings it uses the primary advisory id instead.
+\item[Evidence over opinion.] Only a finding whose PoC reproduced in every run is \texttt{verified}, and only verified,
+non-public findings can become advisories (overridable with \texttt{--unverified}).
+\item[Ethics enforced by code, not by documentation.] These rules are enforced in code:
+  \begin{itemize}
+  \item the scope guard;
+  \item a sandbox without network;
+  \item canary-only PoC templates;
+  \item no automatic sending or publishing;
+  \item an audit log of every allowed and refused action.
+  \end{itemize}
+  They are described in \texttt{ETHICS.md}.
+\end{description}
+
+\subsection{Ethical and legal boundaries}
+\begin{enumerate}
+\item \textbf{Source code only.} The scope guard rejects anything that looks like a running service (IP addresses,
+non-forge HTTP(S) URLs, \texttt{tcp://}, \dots). It accepts only local directories and public repositories on code
+forges.
+\item \textbf{Explicit scope.} A run starts only if \texttt{scope.yml} names the researcher, contains
+\texttt{policy\_accepted: vulnflow-cvd-1.0} and lists the target. \texttt{sandbox.network: true} is rejected.
+\item \textbf{Harmless proofs.} Templates exist only for the lab's weakness classes. Each one proves impact with a random
+canary and nothing else.
+\item \textbf{Coordinated disclosure.} E-mails are written to an outbox and the human sends them. Publication before
+the 90-day deadline is refused unless a fix has been released.
+\item \textbf{Targets in this report:} our own library and the deliberately vulnerable PyGoat. No third-party system
+was tested.
+\end{enumerate}
+
+%=====================================================================================
+\section{Development of the solution and tests as the PoC}
+
+\subsection{Implementation overview}
+The package has about 1,800 lines of Python in 20 modules, plus 7 Semgrep rules, 3 PoC templates and the sandbox
+self-test. It has 37 tests (365 lines). The main modules are:
+\begin{itemize}
+\item Core: \texttt{scope}, \texttt{models}, \texttt{store} (SQLite) and \texttt{targets}.
+\item \texttt{adapters/}: \texttt{semgrep}, \texttt{bandit}, \texttt{osv} (OSV/pip-audit) and \texttt{sarif\_import}.
+\item Triage: \texttt{normalize} and \texttt{triage}.
+\item Verification: \texttt{sandbox} and \texttt{verify}.
+\item Reporting: \texttt{cvss\_util}, \texttt{advisory} and \texttt{disclosure}.
+\item \texttt{exporters/}: \texttt{sarif} and \texttt{defectdojo}.
+\item The \texttt{cli} module.
+\end{itemize}
+Appendix~\ref{app:cli} lists the commands.
+
+\subsection{Lab target and the three weaknesses (CWE and CVSS)}
+\texttt{labs/tinyarchive} is a small archive library that we wrote. Version 1.0 contains three realistic weaknesses
+of the kind that regularly receive CVEs in Python packages. Version 1.1 fixes them. Both versions ship a
+\texttt{SECURITY.md} and a \texttt{pyproject.toml}, so the disclosure stage has real input.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{4.1cm}L>{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+CWE & Code (v1.0) & Attack scenario & CVSS 3.1 (computed) \\\midrule
+CWE-22 path traversal (zip slip) & \texttt{extract\_all}:\newline \texttt{\footnotesize os.path.join(dest, member)} &
+A crafted archive member \texttt{../x} is written outside the extraction directory, overwriting files the application
+can write. & \textbf{6.5 Medium}\newline{\tiny\ttfamily AV:N/AC:L/PR:N/UI:R/\allowbreak S:U/C:N/I:H/A:N} \\\addlinespace
+CWE-78 OS command injection & \texttt{checksum}:\newline \texttt{\footnotesize check\_output(}\newline \texttt{\footnotesize \ "sha256sum " + path,}\newline \texttt{\footnotesize \ shell=True)} &
+A file name containing \texttt{;} runs a second command when an application checksums an uploaded file. &
+\textbf{8.1 High}\newline{\tiny\ttfamily AV:N/AC:H/PR:N/UI:N/\allowbreak S:U/C:H/I:H/A:H} \\\addlinespace
+CWE-502 deserialisation of untrusted data & \texttt{load\_manifest}:\newline \texttt{\footnotesize yaml.load(text,\newline Loader=yaml.Loader)} &
+A manifest with \texttt{!!python/object/apply} makes the loader call arbitrary Python callables. &
+\textbf{9.8 Critical}\newline{\tiny\ttfamily AV:N/AC:L/PR:N/UI:N/\allowbreak S:U/C:H/I:H/A:H} \\
+\bottomrule
+\end{tabularx}
+\caption{Seeded weaknesses. Scores are computed with the \texttt{cvss} reference library and checked against the
+specification in the tests.}
+\end{table}
+
+\textbf{Defences (v1.1).} Each fix is the one the generated advisory recommends:
+\begin{itemize}
+\item CWE-22: \texttt{realpath} plus \texttt{commonpath} containment, refusing unsafe members.
+\item CWE-78: \texttt{hashlib} instead of a shell command.
+\item CWE-502: \texttt{yaml.safe\_load}.
+\end{itemize}
+
+\subsection{Stage 0--1: scope guard and target selection}
+Out-of-scope targets and network targets are refused (exit code 2) and the refusal is logged. Six parametrised tests
+cover IP addresses, HTTP services, \texttt{tcp://} and \texttt{ip:port}. Target ranking combines several signals:
+\begin{itemize}
+\item risky-API density per 1k lines (archives, deserialisation, subprocess, eval, SQL, XML, path joins);
+\item the number of risky-API categories;
+\item whether a disclosure policy exists;
+\item whether tests exist;
+\item staleness, from the last git commit.
+\end{itemize}
+The demo ranks PyGoat (15.29: 26 risky uses in 7 categories) and tinyarchive~1.0 (15.25) above the fixed 1.1 (9.75).
+
+\subsection{Stage 2--3: analysis, normalisation, triage}
+Three normalisation steps proved necessary in practice.
+\begin{enumerate}
+\item \textbf{CWE harmonisation.} Tools disagree on the CWE for the same weakness:
+  \begin{itemize}
+  \item unsafe YAML: Bandit says CWE-20, Semgrep says CWE-502;
+  \item Flask \texttt{debug=True}: CWE-94 vs CWE-489;
+  \item binding to \texttt{0.0.0.0}: CWE-605 vs CWE-668.
+  \end{itemize}
+  A rule-to-CWE table (\texttt{normalize.RULE\_CWE}) fixes these. Before it was added, only 7 PyGoat findings were
+  confirmed by both tools; afterwards 49 were.
+\item \textbf{Deduplication.} Code findings with the same target, file and primary CWE whose start lines are at most
+  2 lines apart are merged, keeping every tool and rule id. Dependency findings are merged only when their alias sets
+  overlap (for example, one issue appearing as GHSA, PYSEC and CVE). Our first version merged \emph{different} CVEs of
+  the same package; a unit test now prevents this.
+\item \textbf{Known filter and ranking.} Dependency advisories are known by definition. Code findings that match a
+  published advisory of the target with the same CWE are also marked \texttt{known}. The priority score is
+  $2\cdot$severity $+$ confidence $+1.5$ per agreeing tool, $+1$ for a public function, $-3$ in tests or examples,
+  and $-4$ for import-only rules. Known findings and false positives sink to the bottom.
+\end{enumerate}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Semgrep & Bandit & OSV & total \\\midrule
+\multicolumn{5}{@{}l}{\textit{tinyarchive v1.0 (30 LOC)}}\\
+raw results & 3 & 3 & 0 & 6 \\
+after normalisation & \multicolumn{3}{c}{4 unique (3 actionable + 1 import notice, priority $-1$)} & 4 \\
+seeded weaknesses found & 3/3 & 2/3 (misses zip slip) & -- & \textbf{3/3} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{tinyarchive v1.1 (fixed)}}\\
+raw results & 0 & 0 & 0 & \textbf{0} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{OWASP PyGoat (8.1k LOC, commit ade3b98; Semgrep with our rules + \texttt{p/python})}}\\
+raw results & 60 & 130 & 337 & 527 \\
+unique after normalisation & \multicolumn{2}{c}{123 code findings (49 by both tools)} & 190 advisories, 15 pkgs & 313 \\
+discovery queue & \multicolumn{3}{c}{123 candidates (27 with priority $\geq 8$); 190 known moved out} & 123 \\
+analysis time (s) & 6.0 & 1.1 & 16.5 & 23.6 \\
+\bottomrule
+\end{tabular}
+\caption{Analysis and triage results (\texttt{scripts/evaluate.py}). On PyGoat, normalisation removes 41\% of the
+results and the queue a researcher has to read shrinks from 527 to 123 items (by 77\%).}
+\end{table}
+
+Without our custom rule, Bandit would have missed the zip slip. This is why VulnFlow ships rules for weakness
+classes that historically produce CVEs (\texttt{rules/python-cve-hunting.yml}, Appendix~\ref{app:rule}) instead of
+relying on one tool. The top PyGoat candidates are the ones expected in that application: unsafe YAML (CWE-502),
+\texttt{eval} of request data (CWE-95), pickle deserialisation and weak hashing. All of them are confirmed by both
+tools.
+
+\subsection{Stage 4: sandboxed verification}
+For each verified CWE a PoC is generated from a template, and the researcher reviews it before running it. The
+template locates the module and the enclosing function with Python's \texttt{ast}. Each PoC uses a fresh random
+canary:
+\begin{itemize}
+\item \textbf{CWE-22}: an archive member \texttt{../vulnflow\_canary\_<token>.txt}. The PoC succeeds if the file
+  appears outside the destination directory.
+\item \textbf{CWE-78}: a file name \texttt{data.txt; touch /tmp/vulnflow\_canary\_<token>}. The PoC succeeds if the
+  marker file exists.
+\item \textbf{CWE-502}: a document \texttt{!!python/object/apply:os.path.basename ["/vulnflow/<token>"]}. The PoC
+  succeeds if the loader called the function and returned the token.
+\end{itemize}
+The PoC prints \texttt{VULNFLOW\_RESULT reproduced|not\_reproduced} and exits with 0 or 1. Any other exit code means
+an error.
+
+\textbf{Sandbox.} The image is built from \texttt{python:3.12-slim} plus the target, which is installed from source.
+The image tag is a content hash, so the same source always gives the same image. Every run uses a new container with:
+\begin{itemize}
+\item \texttt{--network none} and \texttt{--read-only}, with an in-memory \texttt{/tmp} (16 MB, \texttt{nosuid},
+  \texttt{nodev});
+\item \texttt{--user 65534}, \texttt{--cap-drop ALL} and \texttt{no-new-privileges};
+\item limits of 64 PIDs, 256 MB of memory (no swap) and 1 CPU;
+\item a 60-second timeout;
+\item the PoC mounted read-only and run with \texttt{python -I}.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Finding & v1.0 (vulnerable) & v1.1 (fixed) and refusal & time/run & OSV schema & CVSS \\\midrule
+CWE-22 zip slip & \textbf{3/3} reproduced & 0/3, \texttt{ValueError} (unsafe member) & 0.54 s & valid & 6.5 \\
+CWE-78 command injection & \textbf{3/3} reproduced & 0/3, \texttt{FileNotFoundError} & 0.52 s & valid & 8.1 \\
+CWE-502 unsafe YAML & \textbf{3/3} reproduced & 0/3, \texttt{ConstructorError} & 0.54 s & valid & 9.8 \\
+\bottomrule
+\end{tabular}}
+\caption{Verification results. Running the PoC on the fixed version shows both that the PoC tests the weakness and
+that the fix works. The refusal column shows how v1.1 rejects the canary.}
+\end{table}
+
+The \textbf{isolation self-test} (\texttt{vulnflow selftest}) runs inside the real image and checks six properties.
+All six passed:
+\begin{itemize}
+\item a TCP connection to 1.1.1.1:53 fails;
+\item DNS resolution fails;
+\item writing under \texttt{/usr} fails;
+\item the user id is not 0;
+\item \texttt{CapEff = 0};
+\item \texttt{NoNewPrivs = 1}.
+\end{itemize}
+
+\subsection{Stage 5: advisory, SARIF and DefectDojo}
+\texttt{vulnflow advisory} refuses findings that are known or not verified. For the others it builds an OSV record
+containing:
+\begin{itemize}
+\item the affected range, the CVSS vector and the CWE ids;
+\item a summary of the verification evidence and credits;
+\item a Markdown report with the affected code, the PoC and its evidence, remediation advice and the proposed
+  disclosure terms.
+\end{itemize}
+The record is validated against the official OSV JSON schema, which is bundled in the repository. Validation caught a
+real error on the first run: our ids \texttt{VULNFLOW-\ldots} use an unregistered prefix, so we switched to the private
+form \texttt{x\_VULNFLOW-\ldots} (Appendix~\ref{app:osv}).
+
+\textbf{Vulnerability-management platform.} \texttt{vulnflow export defectdojo --per-tool} uploads three things to
+DefectDojo's \texttt{/api/v2/import-scan/} endpoint:
+\begin{itemize}
+\item the raw Semgrep report, using DefectDojo's native ``Semgrep JSON Report'' parser;
+\item the raw Bandit report, using the native ``Bandit Scan'' parser;
+\item VulnFlow's own triaged and deduplicated SARIF.
+\end{itemize}
+The first two give an alert from each integrated tool. The third gives the curated view. We ran the real DefectDojo
+3.5.300 stack from our Compose file. Figure~\ref{fig:dd} shows the result. A useful observation: DefectDojo's Bandit
+parser drops the CWE (shown as 0), while VulnFlow's SARIF keeps the harmonised CWE and severity. For PyGoat the three
+imports contained 60 (Semgrep), 130 (Bandit) and 313 (VulnFlow) findings.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\linewidth]{img/dd_engagements.png}\\[6pt]
+\includegraphics[width=0.9\linewidth]{img/dd_findings_lab_crop.png}
+\caption{DefectDojo 3.5.300 (real instance). Top: one test per tool for tinyarchive and PyGoat (Bandit 130, Semgrep 60,
+VulnFlow SARIF 313 for PyGoat). Bottom: open findings of tinyarchive. Findings imported through VulnFlow's SARIF
+(``Found by: VulnFlow Scan (SARIF)'') keep the harmonised CWE, while the Bandit-parser findings have none.}
+\label{fig:dd}
+\end{figure}
+
+\subsection{Stage 6: coordinated disclosure}
+Contact discovery reads \texttt{SECURITY.md}, \texttt{security.txt} (RFC~9116), the \texttt{pyproject.toml}
+maintainers and authors, and the repository URL, from which it builds the GitHub private-vulnerability-reporting
+link. It ranks the private channels first. A case follows the state machine below. Every transition is timestamped,
+illegal transitions are refused and audited, and \texttt{reported} sets a 90-day deadline with reminders from 30 days
+before it.
+\begin{center}\scriptsize
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\scriptsize},
+  st/.style={draw,rounded corners,fill=blue!6,minimum height=0.55cm,inner sep=3pt}]
+\node[st] (d) at (0,0) {draft};
+\node[st] (r) at (2.0,0) {reported};
+\node[st] (a) at (4.4,0) {acknowledged};
+\node[st] (f) at (7.2,0) {fix\_released};
+\node[st] (p) at (10.0,0) {published};
+\node[st] (n) at (2.0,-1.5) {closed\_no\_fix};
+\node[st] (q) at (5.8,-1.5) {cve\_requested};
+\node[st] (c) at (8.6,-1.5) {cve\_assigned};
+\draw[->] (d)--(r); \draw[->] (r)--(a); \draw[->] (a)--(f); \draw[->] (f)--(p);
+\draw[->] (r) to[bend left=28] (f);
+\draw[->] (r)--(n); \draw[->] (a)--(n);
+\draw[->] (a)--(q); \draw[->] (f)--(q); \draw[->] (q)--(c); \draw[->] (c)--(p.south west);
+\draw[->,dashed] (n.south) -- ++(0,-0.55) -| node[pos=0.25,below=1pt,font=\tiny]{publish only after the 90-day embargo} ([xshift=3mm]p.south east);
+\end{tikzpicture}
+\end{center}
+\texttt{vulnflow case draft} writes an RFC~5322 message to \texttt{.vulnflow/outbox/}. A test replaces
+\texttt{smtplib.SMTP} with a function that fails, which proves that the tool never sends mail.
+
+\subsection{Testing}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lrL@{}}
+\toprule
+Test file & \# & What it proves \\\midrule
+\texttt{test\_scope.py} & 10 & missing scope file and unaccepted policy are refused; network targets rejected
+(5 cases); sandbox network cannot be enabled; refusals are audited \\
+\texttt{test\_normalize.py} & 6 & cross-tool merge after CWE harmonisation; no over-merging; stable fingerprints; alias-based
+dependency dedup; known-advisory matching; ranking order \\
+\texttt{test\_pipeline.py} & 12 & seeded CWEs found and fixed version clean (real Semgrep and Bandit); out-of-scope scan fails
+with exit code 2; CVSS scores match the specification; OSV validation (and rejection); contact discovery; state machine
+and embargo; CVE id format; mail never sent; SARIF shape; PoC templating refuses injected module names \\
+\texttt{test\_sandbox.py} & 6 & Docker flags; six isolation properties; PoC 3/3 on v1.0 and 0/1 on v1.1 for each CWE;
+timeout kills and \emph{removes} the container \\
+\texttt{test\_defectdojo.py} & 3 & multipart import against a mock API (token, SARIF, native scan type); HTTP errors \\
+\bottomrule
+\end{tabularx}
+\caption{37 tests, all passing (\texttt{pytest -q}: 37 passed in 17.7 s).}
+\end{table}
+
+\textbf{Dogfooding.} The CI workflow scans VulnFlow's own code. This found a real weakness in our tool. The PoC
+generator interpolated a module name derived from a file path into Python source, so a malicious target with a
+crafted directory name could inject code into the generated PoC. That code would still run only inside the sandbox,
+but it was a real flaw. The generator now refuses names that are not Python identifiers, and a regression test covers
+this. The sandbox tests found a second bug: when a run timed out, the \texttt{docker} client was killed but the
+container kept running. Containers now get a name and are removed with \texttt{docker rm -f}.
+
+\subsection{Success criteria from the proposal}
+\begin{tabularx}{\linewidth}{@{}Lp{6.6cm}l@{}}
+\toprule
+Criterion & Evidence & \\\midrule
+All three seeded weaknesses found, triaged and verified & 3/3 found, 3/3 verified (Tables 2--3) & \ok \\
+Dedup reduces raw findings on PyGoat; known CVEs separated & 527 $\rightarrow$ 313 ($-41\%$); 190 known moved out; queue 123 & \ok \\
+PoC 3/3, fails on fixed version, no network from sandbox & 3/3 and 0/3 for every CWE; self-test 6/6 & \ok \\
+Advisories validate against OSV and carry a correct CVSS 3.1 score & 3/3 schema-valid; scores checked in the tests & \ok \\
+Importable into DefectDojo; scope guard rejects out-of-scope and network targets & real DefectDojo import (Fig.~\ref{fig:dd}); 10 scope tests & \ok \\
+\bottomrule
+\end{tabularx}
+
+%=====================================================================================
+\section{VulnFlow 0.2: target discovery, multi-tool hunting and investigation}\label{sec:v02}
+Feedback on the first version was blunt: a pipeline that runs two linters and prints a table is not very useful, it
+does not help a newcomer decide \emph{where} to look, and seven tools produce seven reports instead of one answer.
+Version 0.2 addresses the three points.
+
+\subsection{Finding a target worth auditing}
+A beginner who wants to find CVEs or take part in bug bounties usually starts by picking a random website. That
+fails twice: there is no source code to read, and testing a live service without permission is not allowed.
+\texttt{vulnflow discover} instead shortlists open-source Python projects from public metadata only:
+\begin{itemize}
+\item \textbf{OSV.dev PyPI database} (\texttt{all.zip}, 27k records; 12k malware reports and withdrawn records are skipped,
+  GHSA/PYSEC aliases are merged): advisory history per package, CWE class, date, fix commits.
+\item \textbf{top-pypi-packages}: 30-day downloads of the 15,000 most used packages (impact of a fix).
+\item \textbf{PyPI JSON}: source repository and summary. \textbf{deps.dev}: OpenSSF Scorecard checks.
+\item \textbf{GitHub GraphQL/REST} (token from \texttt{GITHUB\_TOKEN} or \texttt{gh}, never printed or stored): archived,
+  last push, size, language, \texttt{SECURITY.md}, private vulnerability reporting (PVR).
+\end{itemize}
+Two hunting profiles encode where new CVEs come from. \emph{Variant} hunting (default) ranks projects that already had
+advisories of the hunted class: bugs cluster, and incomplete fixes and sibling call sites are a rich source of new
+advisories (the OSV data itself contains examples titled ``incomplete-fix sibling of CVE-\dots''). \emph{Surface}
+hunting ranks popular packages whose job is to handle untrusted input (archives, templates, XML, URLs, markup) and that
+have little advisory history; type stubs and generated SDKs are excluded and the PyPI summary must confirm the surface.
+Every point of the score is stored with its reason (Table~\ref{tab:score}), so a user can disagree with the ranking.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}rL@{}}
+\toprule
+Points & Rule and rationale \\\midrule
+$+1.5$ each (max 5) & past advisory in the hunted class (variant) / untrusted-input surface (surface) \\
+$+2$ & latest such advisory less than two years old: the code area is still live \\
+$0\ldots+4$ & $\log_{10}(\mathrm{downloads/month})-4$: a fix protects many users \\
+$-3$ / $-1$ & top-150 / top-600 package: heavily audited, competitive for newcomers \\
+$+2$ / $-3$ & last push within 120 days / more than two years ago (can a fix ship?) \\
+$+2$ / $+1$ / $-1$ & PVR enabled / \texttt{SECURITY.md} only / no channel found \\
+$+1$ / $-1.5$ & Python code base / other primary language (code map is Python-only) \\
+$+0.5$ each & Scorecard: no SAST in CI, not fuzzed \\
+excluded & archived repository; duplicates of the same monorepo are listed once \\
+\bottomrule
+\end{tabularx}
+\caption{Explainable target score (\texttt{vulnflow/discover.py}).}\label{tab:score}
+\end{table}
+
+For the classes path traversal, command injection and deserialisation the shortlist on 25 November 2026 was
+\texttt{onnx}, \texttt{ray}, \texttt{keras}, \texttt{transformers}, \texttt{gradio}, \texttt{fickling}, \texttt{mlflow} and
+\texttt{copier}; all have PVR enabled and an active repository. Bounty hints are deliberately conservative: Google's
+open-source VRP for Google-owned repositories, huntr for AI/ML projects, otherwise ``the reward is the CVE and the
+credit''. \texttt{vulnflow brief onnx} then follows the fix commits of the package's 17 advisories on GitHub and lists
+the files they touched (\texttt{external\_data\_helper.py} and \texttt{model\_container.py}, 4 fixes each). These
+\emph{hot files} raise the rank of findings during the hunt. \texttt{vulnflow targets add} clones the project and adds
+it to the scope file after an explicit confirmation, which is audited.
+
+\subsection{More analysers, one answer}
+\texttt{vulnflow hunt} runs the analysers of Table~\ref{tab:tools} in parallel. Each runs from a local binary or its
+pinned Docker image with the source mounted read-only, all capabilities dropped and, where the tool allows it, no
+network. A live board shows each tool's state, raw count and time (Fig.~\ref{fig:board}).
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+Tool & Kind & Integration \\\midrule
+Semgrep 1.168 & SAST, taint & VulnFlow CVE-class rules + 8 taint-mode rules (sources, sanitisers, sinks), optional registry packs \\
+CodeQL 2.20 & SAST, data flow & \texttt{database create} + \texttt{security-extended} suite; SARIF \texttt{codeFlows} become flows \\
+SonarQube 25.1 & SAST, hotspots & local server (Compose profile), \texttt{sonar-scanner} container, Web API for issues, hotspots and rule CWEs \\
+Bandit & SAST & JSON report \\
+osv-scanner 1.9 & SCA & every lockfile; OSV groups merge aliases \\
+Trivy 0.58 & SCA, secrets, IaC & one pass; vulnerability DB from the \texttt{mirror.gcr.io} mirror, offline when cached \\
+Gitleaks 8.21 & secrets & secret value masked before it is stored \\
+code map & taint & VulnFlow's own attack-surface map (below) \\
+\bottomrule
+\end{tabularx}
+\caption{Analysers integrated in VulnFlow 0.2 (\texttt{vulnflow doctor} shows which are ready).}\label{tab:tools}
+\end{table}
+
+\textbf{Code map.} \texttt{vulnflow/codemap.py} (820 lines) parses the Python sources and records, in the usual
+taint-analysis terms, the \emph{entry points} (Flask/FastAPI/Starlette routes, Django URLconf and views, click/typer/argparse
+commands, \texttt{\_\_main\_\_}, console scripts and, for libraries only, the public API), the \emph{sources} (HTTP request data,
+\texttt{sys.argv}, stdin, environment, sockets, archive member names, entry-point parameters) and the \emph{sinks} by CWE
+(78/88, 95, 502, 22, 89, 918, 1336, 79, 601, 611, 377). Function summaries are iterated to a fixed point to propagate
+taint across calls, and a breadth-first search from the entry points gives reachability. A flow's confidence drops when a
+guard or sanitiser for that CWE is on the path (\texttt{commonpath}, \texttt{is\_relative\_to}, \texttt{shlex.quote},
+\texttt{SafeLoader}, \dots), or when a library merely opens a path its caller passed (the API contract). Guarded,
+low-confidence flows enrich tool findings but do not become findings of their own.
+
+\textbf{Merge and categorise.} All results are harmonised to CWEs, merged by location and weakness class across tools
+(the code map's flow findings merge with the analysers' findings at the same sink), separated from already-public
+advisories and given a \emph{category}: sink, source, entry point, dependency, secret, configuration or other weakness.
+The rank is a sum of explained points (severity, confidence, number of agreeing tools, flow confidence $+4/+2/-1$,
+reachable from an entry point, hot file, test code, informational rule), which \texttt{vulnflow show} prints.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Funnel step (PyGoat, 5 analysers + code map, 74.6 s) & v0.1 & v0.2 \\\midrule
+raw tool results & 527 & 1,100 \\
+unique findings & 313 & 746 \\
+already-public (dependency advisories) & 190 & 360 \\
+code findings confirmed by $\geq 2$ tools & 49 & 51 \\
+sinks / with a source-to-sink flow / high-confidence flow & -- & 56 / 18 / 17 \\
+attack surface: entry points / sources / sinks / flows & -- & 207 / 148 / 22 / 13 \\
+\bottomrule
+\end{tabular}
+\caption{Hunting OWASP PyGoat. The 8 top-ranked findings are the labs' intended bugs: pickle and YAML
+deserialisation, \texttt{eval}, SQL injection, path traversal, SSRF and XXE, each with an HTTP-request source and a web-route
+entry point.}\label{tab:funnel2}
+\end{table}
+
+On the lab library the zip slip is a high-confidence flow (source \texttt{archive.namelist()}, entry point
+\texttt{extract\_all}, sink \texttt{os.path.join}); on the fixed release all flows are downgraded to \emph{low} by the new
+guard and no flow finding is emitted, so v1.1 is clean without hiding anything from a reviewer.
+
+\subsection{A CLI to investigate with}
+The command line was rewritten with Typer and rich: an animated banner and live tool board (turned off by \texttt{--plain},
+\texttt{NO\_COLOR}, \texttt{CI} or a pipe), funnel and finding tables that fit the terminal width, and a finding view with the
+data-flow tree, the highlighted code and the score breakdown (Fig.~\ref{fig:explore}). \texttt{vulnflow explore} opens a
+full-screen Textual explorer with tabs for flows, sinks, sources, entry points, dependencies, secrets and configuration.
+The Sources and Entry points tabs list the whole surface and the flows that start there. A researcher picks a finding and
+continues the workflow from the keyboard: confirm or reject it, generate the canary PoC, verify it in the sandbox, write
+the advisory, add notes or open the file in an editor. The explorer and the CLI call the same \texttt{workflow} module, so
+scope checks and the audit log apply to both.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{img/hunt-board.png}
+\caption{\texttt{vulnflow hunt}: research brief of the shortlisted \texttt{onnx} (hot files from fix commits), the scope
+guard refusing an unlisted target, and the live analyser board.}\label{fig:board}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{img/explore-flows.png}\\[4pt]
+\includegraphics[width=\linewidth]{img/explore-sources.png}
+\caption{\texttt{vulnflow explore pygoat}. Top: Flows tab, the selected \texttt{pickle.loads} sink with its entry point
+(\texttt{/deserialize}), source (\texttt{request.form.get}), code and rank. Bottom: Sources tab, every place untrusted data
+enters and the flow from \texttt{request.referrer} to an open redirect.}\label{fig:explore}
+\end{figure}
+
+\subsection{Tests added in 0.2}
+20 tests were added (57 in total, all passing): the code map on the two lab versions and on a Flask app whose route
+reaches \texttt{shell=True} through a helper; the parsers of Gitleaks (secret masked), Trivy (three categories),
+osv-scanner (alias groups), SonarQube (maintainability rules dropped) and CodeQL (code flow to flow); cross-tool merge
+into one categorised sink; discovery on an offline OSV fixture (alias merge, malware and withdrawn records skipped, score
+equals the sum of its reasons, saturation penalty, archived repositories excluded, stubs skipped, scope file comments
+preserved); and the CLI plus the explorer driven by Textual's test pilot (confirm and PoC from the keyboard).
+
+%=====================================================================================
+\section{VulnFlow 0.3: published CVEs, guided setup and your own tools}\label{sec:v03}
+
+\subsection{What is already public about a target}
+A new finding is only worth a CVE if nobody published it before. \texttt{vulnflow known} answers that for any project.
+For an in-scope target it first \emph{identifies} the source tree: package manifests (\texttt{pyproject.toml},
+\texttt{setup.cfg}, \texttt{setup.py}, \texttt{package.json}, \texttt{go.mod}, \texttt{Cargo.toml}, \texttt{composer.json},
+\texttt{pom.xml}, gemspec, csproj), the version (manifest, \texttt{\_\_version\_\_} or git tag), the git remote and the checked-out
+commit. It then queries OSV.dev three ways (by package; by package \emph{and version}, which tells which advisories affect
+the analysed release; by commit) and the GitHub repository's own security advisories, which often exist before a CVE
+is assigned. Records are merged by alias (CVE, GHSA, PYSEC), and the fix commits are followed to the files they changed.
+A PyPI name owned by a different GitHub project is detected (the PyPI project URL is compared with the git remote) and
+its advisories are ignored with a warning. Lookups are cached for six hours; the checks that decide something are always
+fresh.
+
+\paragraph{Re-check at the end of the analysis.} \texttt{hunt} fetches the advisories while the analysers run and, after
+ranking, re-checks every code finding against a fresh lookup. Each finding gets one verdict, with its reasons:
+\begin{itemize}
+\item \textbf{known}: same CWE family (e.g.\ CWE-22 $\sim$ CWE-23 $\sim$ CWE-59) \emph{and} the advisory's fix changed the
+finding's file or the advisory names its file or enclosing function \emph{and} the analysed version is affected (or
+unknown). The finding becomes KNOWN and \texttt{advisory} refuses it.
+\item \textbf{variant}: same class and place, but the analysed version is fixed: an incomplete fix or a sibling call site.
+It stays in the queue and is ranked hot, because this is where new CVEs are most often found.
+\item \textbf{related}: the version is affected by a same-class advisory but the location is not confirmed: the
+researcher must compare before reporting.
+\end{itemize}
+\texttt{advisory} repeats the check immediately before writing, refuses on \emph{known}, prints \emph{variant} and
+\emph{related} matches, and, when the lookup is impossible (offline), warns that the check did not happen; every re-check
+is in the audit log.
+
+\paragraph{Example.} \texttt{targets add py7zr --ref v0.20.0} clones the vulnerable release of a 7-zip library. The lookup
+identifies \texttt{PyPI/py7zr 0.20.0}, \texttt{github.com/miurahr/py7zr} and the commit, and finds seven advisories: four in
+OSV (CVE-2022-44900 path traversal, fixed in 0.20.1, whose fix changed \texttt{py7zr/helpers.py} and \texttt{py7zr/py7zr.py};
+three 2026 CVEs fixed in 1.1.3) and three GitHub repository advisories without a CVE yet; all seven affect 0.20.0. The only
+path finding of the hunt (a benchmark script) is reported as \emph{related} to the arbitrary-file-write advisory, so it is
+not mistaken for a new bug. The matching rules are unit-tested on fixtures for all three verdicts.
+
+\subsection{Guided setup with download sizes}
+\texttt{vulnflow setup} creates the scope file if needed, checks Docker and the GitHub token, and shows every analyser,
+built-in or plugin, with its download size, what the size covers and how it is installed (Table~\ref{tab:sizes}). The
+user answers with numbers (\texttt{1,3}, \texttt{2-4}), names, \texttt{all}, \texttt{missing} or \texttt{none}; the total is
+confirmed before anything is downloaded. Installers: \texttt{docker pull} of the pinned image, \texttt{pip} into VulnFlow's
+environment, the CodeQL bundle (resumable with HTTP Range after every stall) and, for SonarQube, both images plus a server
+bound to 127.0.0.1 and a generated token. \texttt{vulnflow tools status --watch} follows a long download from another
+terminal (bytes, percent, pid, speed, time left): on the project's slow link the 657\,MB CodeQL bundle needed several
+hours and many resumptions, which is why this command exists.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llrl}
+\toprule
+tool & installed via & download & note \\
+\midrule
+Semgrep & pip & 60\,MB & Docker image would be 396\,MB \\
+CodeQL & bundle & 627\,MB & 2.1\,GB on disk with all query packs \\
+SonarQube & 2 images + server & 1{,}251\,MB & ~2\,GB RAM; not in the default set \\
+Bandit & pip & 1\,MB & \\
+osv-scanner & Docker & 143\,MB & \\
+Trivy & Docker & 130\,MB & image + vulnerability DB \\
+Gitleaks & Docker & 16\,MB & \\
+\bottomrule
+\end{tabular}
+\caption{What \texttt{vulnflow setup} offers.}\label{tab:sizes}
+\end{table}
+
+\subsection{Any analyser in the workflow}
+A YAML \emph{tool file} in \texttt{./vulnflow-tools/} or \texttt{\textasciitilde/.config/vulnflow/tools/} adds an analyser
+without code: binary and/or pinned image, an argument list with \texttt{\{src\}} (read-only source) and \texttt{\{out\}}
+(writable output), and the report format: SARIF, Semgrep JSON, or JSON/JSON Lines with a field mapping (dotted paths for
+file, line, rule, message, severity, CWE). The tool then appears in \texttt{setup}, \texttt{doctor} and \texttt{tools list},
+runs in \texttt{hunt} under the same container restrictions as the built-in ones (read-only mount, no network unless
+declared, all capabilities dropped), and its results are merged, categorised, ranked and re-checked like the others.
+Tools that need code register a Python \texttt{Adapter} through the \texttt{vulnflow.adapters} entry point.
+\texttt{tools add} writes a commented template, \texttt{tools validate --target T} runs it and shows what was parsed, and
+invalid files are reported with the key at fault (unpinned image, no \texttt{\{src\}}, shell string, missing mapping).
+Two examples ship and are tested: Ruff's security rules (SARIF on stdout, 2 findings on the lab target) and Bandit read
+through the JSON mapping (3 findings, CWE-78/CWE-20). The format is documented in two man pages, \texttt{vulnflow(1)} and
+\texttt{vulnflow-tools(5)}, opened with \texttt{vulnflow manual [tools]}.
+
+\paragraph{CodeQL on real targets.} With the bundle installed, CodeQL 2.20.1 (security-extended suite, 49 Python queries)
+produced 83 results on PyGoat in 32\,s: 55 sinks, 54 with a high-confidence flow, 8 also found by the code map. On the
+py7zr library it produced none: its queries need a remote source such as an HTTP request, which a library does not have;
+the code map's library entry points fill that gap.
+
+\subsection{Tests added in 0.3}
+22 tests (79 in total, all passing, no network: lookups are stubbed): manifest identification; the three verdicts and the
+negative cases (other CWE family, dependency findings); KNOWN status and hot flag, idempotent notes; lookup merging of OSV
+and GitHub records with version ranges; the \texttt{known} command and the advisory refusal after a fresh match, including
+the audit entry; the offline warning; eight invalid tool files; the shipped examples; a fake JSON-only analyser run through
+\texttt{tools validate} and \texttt{hunt}; the scaffold; selection parsing; non-interactive setup; download status.
+
+\section{VulnFlow 0.4: measured recall, variants, fuzzing, JavaScript and reachability}\label{sec:v04}
+
+\subsection{A recall benchmark}
+Version 0.3 had no way to tell whether a change made the tool better. \texttt{vulnflow bench build} selects OSV advisories
+with exactly one GitHub fix commit, checks each project out at the fix's \emph{parent}, and records the lines and functions
+the fix changed as ground truth. \texttt{bench run} hunts every case in a fresh store (no published-CVE re-check, so the
+known answer cannot leak in) and scores the best finding of the \emph{same bug class} at line ($\pm 3$), function and file
+level, with its rank in the queue. 40 cases across nine classes were built. Table~\ref{tab:bench} compares the v0.3 code map
+(kept behind \texttt{VULNFLOW\_CODEMAP\_LEGACY=1}) with v0.4.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}
+\toprule
+same-class recall (40 CVEs) & v0.3 & v0.4 \\
+\midrule
+line ($\pm$3) & 20.0\,\% & 22.5\,\% \\
+function & 27.5\,\% & 35.0\,\% \\
+file & 42.5\,\% & 52.5\,\% \\
+function, ranked in the top 10 & 15.0\,\% & 15.0\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Benchmark as recorded for v0.4. Correction: Semgrep failed silently in these runs (Section~\ref{sec:v05}), so the
+figures are code map + Bandit.}\label{tab:bench}
+\end{table}
+The gains came from what the benchmark exposed. Taint was lost when a variable was assigned inside an \texttt{if}, so
+branches are now merged (may-analysis). Tornado handlers (\texttt{get\_argument}, \texttt{self.redirect}) were not modelled.
+\texttt{pathlib} receivers (\texttt{(dest / name).write\_bytes(...)}) were not sinks, and \texttt{str.replace} had to be
+told apart from \texttt{Path.replace}. Container taint, framework redirects and HTML responses were added. Ranking did not
+improve, and code injection, SSRF and XSS stay at 0\,\% at function level: these are the next targets. CodeQL gained a
+\emph{library-mode} query pack whose sources are the parameters of public functions whose names describe a command, code,
+SQL or URL. A path query was dropped because it flagged every archive API.
+
+\subsection{Variants from published fixes}
+For each published fix commit of the target, \texttt{variants} compares the old and new versions of the changed
+functions. Calls added by the fix that look like a check (\texttt{is\_within\_directory}, \texttt{realpath},
+\texttt{safe\_load}, \ldots) are \emph{guards}. A dangerous call removed by the fix, or one just after an inserted guard,
+is the \emph{vulnerable call}. Each pair becomes a Semgrep rule: the call, unless a guard occurs in the same function or
+condition (\texttt{pattern-not-inside}). Matches elsewhere are siblings or incomplete fixes and are ranked hot. The first
+version was far too noisy (243 matches on one target). Limiting it to real sink calls, calls near the inserted guard and
+small commits (at most 250 changed lines, 8 rules per fix) brought it to 7 rules and 23 matches.
+
+\subsection{Fuzzing in the sandbox}
+\texttt{vulnflow fuzz} finds the public functions and classes that take one file, bytes or text input. Byte and field
+readers such as \texttt{read\_uint32} are skipped, and extracting classes come first. It writes an Atheris harness for each
+and runs it in the no-network sandbox with the project's test files as seeds. The harness reports a path escape (a canary
+walk of \texttt{/tmp} after extraction), a hang, memory exhaustion, recursion or a bare builtin exception. Library-defined
+errors such as \texttt{ZstdError} count as deliberate rejections. Three problems had to be solved before it was useful on
+an old release:
+\begin{itemize}
+\item \textbf{Building old releases.} A modern setuptools rejects old \texttt{pyproject.toml} files, and \texttt{setuptools<65}
+does not run on Python 3.12. The image is now built in three tries: the normal one, then an older toolchain on Python 3.11,
+then from source.
+\item \textbf{Seed fixtures that already fail.} libFuzzer stops at the first failure. A fixture from the project's tests
+that already fails is set aside, and the run resumes with the time left.
+\item \textbf{Speed.} Instrumenting the standard library made it 11 times slower: 108 against 1{,}196 inputs in 240\,s.
+Only the target package is instrumented now.
+\end{itemize}
+On py7zr 0.20.0 it found in 5 minutes a 203-byte archive on which \texttt{extractall} never returns. The extraction loop
+continues while the declared size is not reached, even when the decompressor makes no progress (CWE-835). Upstream fixed
+this in 1.1.4 (commit 23610d1, ``raise Bad7zFile when decompression makes no progress''), with no advisory. The fuzzer
+rediscovered a real, already-fixed bug: a validation, not a new CVE.
+
+\subsection{JavaScript and npm}
+A tree-sitter code map for JavaScript and TypeScript produces the same model as the Python one, so the merge, ranking,
+explorer and re-check need no change. It covers:
+\begin{itemize}
+\item \textbf{Entry points:} express, koa and fastify routes, resolved across files, and exported functions.
+\item \textbf{Sources:} \texttt{req.*}, \texttt{ctx.request.*}, \texttt{process.argv} and browser URL and DOM values.
+\item \textbf{Taint:} through destructuring, templates and closures, then across functions.
+\item \textbf{Sinks:} child\_process, eval, vm and \texttt{Function}, fs, \texttt{sendFile}, redirects, HTML responses and
+DOM writes, SQL strings, outgoing requests, unsafe deserialisers and dynamic regular expressions.
+\end{itemize}
+It also detects \textbf{prototype pollution}: a computed write with an attacker-chosen key in code that descends into the
+target object (\texttt{cur = cur[key]}, or recursion with \texttt{target[key]}). It is not reported when \texttt{\_\_proto\_\_}
+and \texttt{constructor}/\texttt{prototype} are both rejected, either in the function, in a helper it calls or in a
+module-level list of keys. A \texttt{\_\_proto\_\_}-only check is reported as an incomplete fix.
+
+On real packages, the vulnerable releases of mixin-deep 1.3.1 (CVE-2019-10746, the incomplete guard), set-value 2.0.0,
+deep-extend 0.5.0 and dot-prop 4.2.0 are all flagged. Their fixed releases and Express 4.18.2 (155 functions) give no
+finding. \texttt{discover -e npm} ranks npm projects from GitHub-reviewed advisories filtered by CWE, npm download counts
+and registry search, and \texttt{targets add -e npm} clones them. Hunting set-value 2.0.0 matches its finding to
+CVE-2021-23440 as already known.
+
+\subsection{Dependency reachability}
+A vulnerable dependency matters most when the target actually runs the vulnerable code. For each dependency finding,
+\texttt{reach} first works out which functions the advisory's fix changed:
+\begin{itemize}
+\item It reads the fix commits, following PYSEC, GHSA and CVE aliases. PYSEC records often lack the commit, and one record
+may only list a version bump.
+\item From the file before the fix, it lists the functions the commit changed.
+\item When no commit is usable, it falls back to dotted names in the advisory text, such as
+\texttt{PIL.ImageMath.eval}.
+\end{itemize}
+It then searches the target's own code for imports and calls of those functions. It knows the common cases where the
+distribution and import names differ, such as Pillow and \texttt{PIL}.
+On PyGoat, 30 dependency advisories were assessed. Three critical ones are \emph{called}: two Pillow advisories on
+\texttt{ImageMath.eval} (one is CVE-2022-22817) and PyYAML's \texttt{yaml.load} (CVE-2020-1747), all in the deliberately
+vulnerable labs. Twelve are only imported (for example Django's \texttt{FileInput.value\_from\_datadict} is never called
+directly), and 18 are never imported. The verdict moves the priority by $\pm 2$, and the evidence is kept with the finding.
+
+\subsection{Opt-in AI triage}
+\texttt{vulnflow ai-triage} asks Claude (\texttt{claude-opus-5-5}, JSON-schema output, server-side fallback on a refusal)
+for a second opinion on a finding. It is the only command that sends code off the machine, so it is off by default. It
+prints exactly what would be sent (files, line ranges, size, redactions) and asks first, and \texttt{--dry-run} sends
+nothing. Only the finding's window and the callers on its flow are sent. Secret findings and secret-bearing files never
+are, and keys, tokens and passwords in the snippets are redacted. The verdict is stored as an advisory note and never
+changes a finding's status, and every use is written to the audit log.
+
+\subsection{Tests added in 0.4}
+22 tests (101 in total, all passing, offline):
+\begin{itemize}
+\item the code-map cases above (pathlib receiver, \texttt{str.replace}, Tornado redirect inside an \texttt{if});
+\item patch parsing and touched lines; a variant rule mined from an inserted guard; benchmark scoring levels;
+\item fuzz target selection, crash classification and the generated harness;
+\item dependency parsing for the sandbox build; CodeQL language detection;
+\item the JavaScript fixture app, prototype pollution with no guard, an incomplete guard and a full guard, and JS function
+spans for fix mining;
+\item reachability verdicts and import bindings; the osv-scanner self-commit case; npm repository URLs;
+\item AI request redaction and the never-send rules; the API call shape and the refusal path, with a stub client.
+\end{itemize}
+
+%=====================================================================================
+\section{VulnFlow 0.5 to 0.7: detector modules, console, learned ranking, experiments, sealed evaluation}\label{sec:v05}
+
+\subsection{A correction first}
+In v0.4 a CodeQL pack was added below \texttt{rules/}. Its \texttt{qlpack.yml} is not a Semgrep rule, so Semgrep rejected the
+whole folder (exit code~7), and from then on every hunt and benchmark ran without it. The failure was not shown. The v0.3
+and v0.4 figures in Table~\ref{tab:bench} are therefore code map + Bandit. A comment in the CWE table had also removed
+three Bandit mappings, and the top-10 figure used the rank of the most precise hit instead of the best-ranked one. All
+three are fixed and have regression tests, and the benchmark now lists every tool that failed.
+
+\subsection{Detector modules and console}
+A module is one Python function over the syntax tree of one source file, with its CWE, the CVEs that inspired it, and code
+it must and must not report. Of the 48 modules, 35 look for \emph{sinks} and 13 for \emph{guards}: security checks that
+can be bypassed, such as URL validators, path containment, sanitisers and deny-lists. Regular expressions are analysed with
+the parser of the standard library and are never executed. Python~2 files are rewritten line by line before parsing.
+\texttt{vulnflow console} is an interactive prompt (\texttt{search}, \texttt{use}, \texttt{set TARGET}, \texttt{run},
+resource scripts) over the same guarded functions as the command line. Modules contain no payloads, read source only, and
+are never loaded from the analysed project.
+
+\subsection{Learned, explainable ranking}
+The hand-set points were replaced by an additive model over named features (class, confidence, origin of the value, how
+often a rule repeats, enclosing function and file, agreeing tools). It is fitted with a pairwise logistic loss and L2
+regularisation on the tuning cases, so that the finding in the code the fix changed scores above the other findings of its
+project. Repeated findings of one rule, or of one class in one function, lose points. Eleven further features (project
+topic from the README, function co-location and others) were tested and dropped, because cross-validation by repository
+did not improve.
+
+\subsection{Evaluation on sealed cases}
+The modules and weights were developed on 117 cases (the 40 above and 77 new ones). Sealed set~1 (82 cases) was measured
+once; its misses were then studied and it joined the tuning data (199 cases). Sealed set~2 (94 cases from repositories in
+no other set) was sampled afterwards, sealed with a checksum, and measured once with the frozen code
+(Table~\ref{tab:sealed}). All versions ran on the same checkouts and were scored by the same code.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llrrrrr}
+\toprule
+set & version & function & file & top 10 & chance & findings \\
+\midrule
+2 (94) & v0.4 as shipped & 11.7\,\% & 23.4\,\% & 10.6\,\% & 8.3\,\% & 28 \\
+ & v0.4, bugs fixed & 11.7\,\% & 23.4\,\% & 10.6\,\% & 8.3\,\% & 28 \\
+ & v0.5 & \textbf{37.2\,\%} & \textbf{60.6\,\%} & \textbf{26.6\,\%} & 18.5\,\% & 53 \\
+\midrule
+1 (82) & v0.4 as shipped & 30.5\,\% & 31.7\,\% & 23.2\,\% & 14.1\,\% & 34 \\
+ & v0.4, bugs fixed & 31.7\,\% & 32.9\,\% & 25.6\,\% & 15.4\,\% & 34 \\
+ & v0.5, first build & 50.0\,\% & 61.0\,\% & 37.8\,\% & 20.3\,\% & 50 \\
+\bottomrule
+\end{tabular}
+\caption{Same-class recall on sealed cases. \emph{Top 10}: a hit at function level in the first ten findings.
+\emph{Chance}: the same for a random order of the same findings. \emph{Findings}: median per project.}\label{tab:sealed}
+\end{table}
+
+On set~2, v0.5 finds 24 bugs that v0.4 misses and loses none (exact McNemar test, $p = 1.2\cdot 10^{-7}$); in the top 10
+it gains 16 and loses 1 ($p = 0.0003$). The 95\,\% Wilson interval is 28--47\,\% at function level and 19--36\,\% in the
+top 10. By class: path traversal 44\,\% (45 cases), XSS 41\,\% (17), denial of service 14\,\% (22), code injection
+60\,\% (5), SSRF 25\,\% (4), command injection 1 of 1.
+
+\textbf{Limits.} On the 199 tuning cases the recall is 68\,\%: the gap to 37\,\% has two causes, over-fitting to the
+cases one looks at and a harder sample (v0.4 also drops, from 30.5\,\% on set~1 to 11.7\,\%). Set~2 is dominated by three classes, because the others had no unused project left.
+Ranking is the weak point: the first finding is correct in 7.4\,\% of the projects (v0.4: 6.4\,\%), the top 10 is only
+8 points above chance, and the list is about twice as long as before. Most bugs in this sample are still missed. Finding a
+known bug again is not the same as finding a new one: VulnFlow has not produced a new CVE.
+
+\subsection{Version 0.6: a second round, measured on a third sealed set}
+The misses of set~2 led to eight more modules (56 in total): functions that turn a name into a path, values that are ``a URL
+or a file'', file names chosen by the other side, hosts that the next part of a URL can change, escaping that leaves quotes
+alone, decompression and message parsers without limits. Patterns assembled from several constants are now resolved before
+they are analysed. \texttt{vulnflow sweep} runs modules over several in-scope targets, \texttt{modules list} shows how often
+each module was right on the tuning cases, and \texttt{show} lists what to check by hand. Set~2 joined the tuning data (293
+cases). Set~3 (68 cases, larger repositories, at most 16 per class) was sealed and measured once (Table~\ref{tab:sealed3}).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+set 3 (68) & function & file & top 10 & chance & first & findings \\
+\midrule
+v0.4 as shipped & 29.4\,\% & 35.3\,\% & 17.6\,\% & 8.5\,\% & 7.4\,\% & 124 \\
+v0.4, bugs fixed & 30.9\,\% & 38.2\,\% & 20.6\,\% & 8.8\,\% & 8.8\,\% & 124 \\
+v0.5 & 63.2\,\% & 70.6\,\% & 30.9\,\% & 12.7\,\% & 7.4\,\% & 212 \\
+v0.6 & \textbf{64.7\,\%} & \textbf{75.0\,\%} & \textbf{36.8\,\%} & 12.8\,\% & 10.3\,\% & 218 \\
+\bottomrule
+\end{tabular}
+\caption{Third sealed set, same definitions as Table~\ref{tab:sealed}. Intervals for v0.6: function 53--75\,\%, top 10
+26--49\,\%.}\label{tab:sealed3}
+\end{table}
+
+Against v0.4, v0.6 gains 24 bugs and loses none ($p = 1.2\cdot 10^{-7}$); in the top 10 it gains 14 and loses 1
+($p = 0.001$). Against v0.5 the gain is small and not significant: one more bug, and 5 gained against 1 lost in the top 10
+($p = 0.22$). The sets differ in difficulty, so a recall between 37\,\% and 65\,\% should be expected. Ranking has reached
+the limit of these features: 16 further features, gradient boosting, extremely randomised trees and ranking whole functions
+changed the cross-validated top 10 by at most 1.5 points. CodeQL, tried on 24 random tuning cases, found 2 bugs, both already
+found by v0.5; it reports little (median 3 findings) and adds no recall.
+
+\subsection{Version 0.7: from suspicion to evidence}
+A ranked finding is still a guess. \texttt{vulnflow prove} (also \texttt{hunt --prove}) tests the guesses behind the best
+150 findings with an experiment. Each function is loaded on its own in the Docker sandbox (no network, read-only, an
+unprivileged user, no capabilities, 1\,GB, 128 processes) and called with harmless canary inputs. Eleven oracles decide
+what counts as success: a path that leaves its base directory, an archive member written outside the target, a redirect or
+request to another host (behind a fake resolver), live HTML, unquoted shell or SQL text, a canary that reaches
+\texttt{eval}, a deserialiser or an XML entity, running time that grows faster than the input (exponent at least 1.6 and at
+least one second), and a regular expression that backtracks on pump strings built from its own syntax tree. The sink oracle
+replaces commands, SQL cursors, network calls, templates, \texttt{eval}, file opens and loaders with recorders and checks
+whether the attacker's text reaches them.
+
+Projects rarely import cleanly in a bare container, so a lazy loader runs only the module-level statements the function
+needs. Framework base classes, decorators and request objects are replaced with stand-ins, and a result that depended on a
+missing library is marked inconclusive. There are seven verdicts: \emph{bypass}, \emph{unguarded}, \emph{reached} (through
+stand-ins), \emph{slow}, \emph{weak}, \emph{held} and \emph{inconclusive}. The first five count as evidence. When the fix is
+known, a control runs the same experiment on the fixed code. Evidence is added to the findings of the same function and
+class. A proof without a matching finding becomes a new finding of category \emph{proof}.
+
+\textbf{Tuning cases.} Run on the changed files only, the experiments gave same-class evidence in the fixed function for 55
+of 293 cases (path traversal 13, ReDoS 11, code injection 6, deserialisation 6, SQL 5, redirect 4, XSS 3, SSRF 3, command 2,
+XXE 2). In 40 of them the same experiment no longer succeeds on the fixed code. On whole projects (294 cases, 150\,s budget,
+median 112\,s and 136 experiments per project) 58\,\% of the 41\,004 experiments were inconclusive, 35\,\% held and 7\,\%
+gave evidence. Of the inconclusive experiments, 31\,\% ran out of the budget, 27\,\% crashed in the function or its
+stand-ins, 26\,\% could not call the function with the input, and 10\,\% needed a library that is not in the image. 259 of the 294 projects had at least one proof, so a proof alone does not mean a vulnerability: of the 1\,261
+findings created by proofs, 5 were in the fixed function. Hits on SQL, command, code, template, loader and redirect sinks are
+precise (27\,\% of SQL hits are in the fixed function, against a base rate of 0.8\,\%), but each covers at most five cases.
+
+\textbf{Ranking.} With one feature per verdict and sink, the learned ranker over-fitted and its cross-validated top 10 did not
+improve (44.2\,\% against 44.6\,\% without evidence). Version 0.7 keeps two coarse features, ``an experiment ran'' and
+``attacker text reached a dangerous sink'' (weight $+0.84$). New proof findings get a negative weight ($-0.83$). The
+cross-validated top 10 is 44.9\,\%, which is within noise. Function recall on the tuning cases rises from 65.0\,\% to
+66.0\,\% (three more cases).
+
+% SET3-V07: table and McNemar tests for v0.7 static and v0.7 with experiments go here.
+
+\subsection{Tests added in 0.5 to 0.7}
+98 tests (199 in total, all passing, offline): every module on its own examples; opt-in modules; Python~2 parsing; broken
+modules are reported and do not end a scan; modules are never loaded from a target; random token sequences; the Semgrep
+configuration; ranking points add up; benchmark positions, intervals and the checksum of sealed sets; console, sweep and scope. Version 0.7 adds pump strings for nested loops, the choice of experiments, evidence attached
+to the right findings, saved results, a harness that imports only the standard library, each oracle on toy code in the sandbox,
+the isolation of the experiment container (no network, read-only, unprivileged) and the two evidence features of the ranking.
+The sandbox tests are skipped when Docker is missing.
+
+%=====================================================================================
+\section{Difficulties faced and new skills}
+
+\subsection{Difficulties}
+\begin{itemize}
+\item \textbf{Tools speak different languages.} Each tool used its own CWE ids, severity scale and JSON format.
+  Plain location-based deduplication merged almost nothing (7 PyGoat findings confirmed by both tools). A small
+  rule-to-CWE harmonisation table raised this to 49. Deduplicating \emph{dependency} findings needed a different
+  identity (the alias set) from code findings.
+\item \textbf{Semgrep OSS quirks.} Without a login, the snippet field in Semgrep's JSON contains the literal string
+  ``requires login''. We read the source lines ourselves instead.
+\item \textbf{PoC correctness.} Our first YAML canary used \texttt{builtins.str.upper}, which PyYAML cannot resolve
+  (\texttt{builtins.str} is not a module). It therefore failed on the vulnerable version too, and only running it on
+  both versions revealed the mistake. Running every PoC on both versions is now part of the method.
+\item \textbf{Sandbox side effects.} A timeout killed only the Docker client, not the container. Our own tests
+  caught this.
+\item \textbf{Slow and unstable network.} PyPI downloads ran at about 30 KB/s and the OSV API was briefly
+  unreachable once. That single failure aborted a whole scan. Now each adapter fails on its own without stopping the
+  others, and OSV requests are parallelised with retries (about 80 s down to about 13 s for PyGoat).
+\item \textbf{Standards are strict.} Our advisory ids did not match the OSV schema's id pattern. DefectDojo's
+  automatic context creation needed a product type. Its findings API ignored an unknown filter instead of failing,
+  which briefly made the demo show findings from other products.
+\item \textbf{Running one function of a project that was never meant to run in pieces.} A first slicer that copied the
+  needed files ran into import cycles and too many files. Version 0.7 instead runs module-level statements on demand,
+  and class bodies, \texttt{super()} and framework base classes each needed special handling. A harness that crashed without
+  output looked like a time-out until an empty output was treated as an error. One slow experiment could also use up the
+  budget of a whole project, which is why each experiment now has its own time limit.
+\item \textbf{Ethics versus usefulness.} We kept PoCs to canaries only and templates to the lab's weakness classes.
+  This makes the tool less ``powerful'' but keeps it suitable for responsible research.
+\end{itemize}
+
+\subsection{New skills}
+\begin{itemize}
+\item Writing Semgrep rules (pattern-inside, focus-metavariable) and reading SARIF, OSV and CVSS specifications in detail.
+\item Container hardening and verifying it empirically (capabilities, \texttt{no-new-privileges}, read-only roots, tmpfs, limits).
+\item Designing safe and reproducible PoCs, using canaries as test oracles, and running every PoC against the fix.
+\item Working with the DefectDojo REST API and its import parsers, deployed with Docker Compose.
+\item Coordinated disclosure practice: security.txt, GitHub private vulnerability reporting, embargoes and CVE assignment.
+\end{itemize}
+
+%=====================================================================================
+\section{Conclusion, contemplations and judgement}
+VulnFlow shows that most of the CVE-discovery life cycle can be automated by \emph{connecting} mature tools. Its own
+value lies in the parts no single tool covers:
+\begin{itemize}
+\item a common finding model;
+\item CWE harmonisation and deduplication across tools;
+\item separating known vulnerabilities from potential discoveries;
+\item verification that is reproducible and safe;
+\item a disclosure process that is hard to get wrong.
+\end{itemize}
+On ground truth it was complete (3/3). On a realistic application it cut the queue a researcher has to read by 77\%.
+Every claim in this report is backed by an automated test or by \texttt{metrics.json}.
+
+\textbf{Judgement and limits.} Static analysis still produces many low-value findings: 96 of the 123 PyGoat
+candidates have a priority below 8. Human triage remains essential, and VulnFlow makes it cheaper rather than
+unnecessary. PoC generation is template-based and limited to three weakness classes. The CVSS vector is a
+suggestion, because attack vector and user interaction depend on how a library is used. The prototype targets
+Python only. On deliberately vulnerable code it is complete, but on historical CVEs of real projects it re-finds between 37\,\% and 65\,\%
+at function level (Section~\ref{sec:v05}). Its discovery rate for \emph{new} bugs remains unmeasured. That measurement is
+the honest next step, followed by disclosure through the tracker.
+
+\textbf{Future work.} The following would extend the tool:
+\begin{itemize}
+\item fuzzing adapters (Atheris, OSS-Fuzz corpora) feeding the same verification stage;
+\item measuring the discovery rate on shortlisted real projects, and taint support beyond Python (CodeQL already covers other languages);
+\item further languages, through Semgrep and SARIF;
+\item an LLM-assisted triage note that is advisory only and never auto-exploits;
+\item export of the case history in CSAF~2.0;
+\item a CVE request form through a CNA's API.
+\end{itemize}
+
+\textbf{Contemplation.} The most valuable features turned out to be the \emph{restrictive} ones. The scope guard, the
+canary-only PoCs and the ``draft, never send'' rule caught or prevented mistakes during development, and they are what
+make it reasonable to publish such a tool as open source.
+
+%=====================================================================================
+\appendix
+\section{CLI reference}\label{app:cli}
+\begin{lstlisting}
+vulnflow [--scope F] [--plain] COMMAND        (--plain: no colour/animation; also NO_COLOR, CI, pipes)
+vulnflow init | setup [-t LIST|--all|-y]     scope file | wizard: pick analysers to download (sizes shown)
+vulnflow doctor | manual [tools]             readiness | man pages vulnflow(1), vulnflow-tools(5)
+vulnflow tools list | status [--watch] | install T | pull | add NAME [--user] | validate [NAME] [--target T]
+vulnflow known [T|PKG] [-e ECO] [-V VER] [--repo o/r] [--check ID] [--fresh] [--json]   published CVEs
+vulnflow discover [-p variant|surface] [-c CLASS]... [-n 12] [--min-downloads N] [--json]
+vulnflow brief PKG [-n 15]                   advisory history, fix commits, hot files
+vulnflow targets [add PKG [--repo o/r] [--ref TAG] [-y]]  rank in-scope targets | clone + add
+vulnflow hunt T [-t semgrep,codeql,sonarqube,bandit,osv-scanner,trivy,gitleaks] [--sarif F]
+                [--semgrep-config p/python] [--known F] [--offline] [--no-known] [--explore]
+vulnflow explore [T]                         full-screen explorer (c x p v a n e / h q)
+vulnflow findings [T] [--category sink] [--flows] [--cwe CWE-22] [--tool X] [--ids] [--all]
+vulnflow show ID [--json]  |  vulnflow triage ID confirmed|false_positive|new
+vulnflow poc ID  |  vulnflow verify ID [--runs 3] [--against FIXED]  |  vulnflow selftest T
+vulnflow prove T [-T 150] [--top 150] [--only path,sql,..] [--show 20]   experiments in the sandbox
+vulnflow advisory ID... [--vector CVSS:3.1/...] [--fixed 1.1] [--unverified]
+vulnflow case open ADV | move CASE STATE [--cve ID] [--note ..] | draft CASE | status
+vulnflow export sarif [--target T] -o F | defectdojo --url U --product P --engagement E [--per-tool]
+\end{lstlisting}
+
+\section{Semgrep rule for zip slip (excerpt)}\label{app:rule}
+\begin{lstlisting}
+  - id: archive-member-path-join
+    languages: [python]
+    severity: ERROR
+    metadata: {title: Archive extraction path traversal (zip slip), cwe: ["CWE-22"], confidence: high}
+    patterns:
+      - pattern-either:
+          - pattern: |
+              for $M in $Z.namelist():
+                ...
+                $P = os.path.join($D, $M)
+                ...
+          # also infolist()/.filename and tarfile getmembers()/.name
+      - pattern-not-inside: |
+          for $M in $Z.$F():
+            ...
+            if not $CHECK(...):
+              ...
+            ...
+      - focus-metavariable: $P
+\end{lstlisting}
+
+\section{Generated PoC (CWE-22, as run in the sandbox)}
+\begin{lstlisting}[language=Python]
+from tinyarchive import extract_all as target
+
+token = secrets.token_hex(8)
+work = "/tmp/work"; dest = os.path.join(work, "dest"); os.makedirs(dest, exist_ok=True)
+archive = os.path.join(work, "canary.zip")
+with zipfile.ZipFile(archive, "w") as z:
+    z.writestr(f"../vulnflow_canary_{token}.txt", token)
+try:
+    target(archive, dest)
+except Exception as exc:                     # the fixed version refuses the member
+    print(f"VULNFLOW_RESULT not_reproduced rejected: {type(exc).__name__}: {exc}"); sys.exit(1)
+escaped = os.path.join(work, f"vulnflow_canary_{token}.txt")
+if os.path.isfile(escaped) and open(escaped).read() == token:
+    print(f"VULNFLOW_RESULT reproduced canary written outside dest: {escaped}"); sys.exit(0)
+print("VULNFLOW_RESULT not_reproduced canary stayed inside dest"); sys.exit(1)
+\end{lstlisting}
+
+\section{Generated OSV advisory (CWE-502, abridged)}\label{app:osv}
+\begin{lstlisting}
+{ "schema_version": "1.6.0", "id": "x_VULNFLOW-2026-7220c924",
+  "summary": "Unsafe YAML deserialisation in tinyarchive",
+  "details": "yaml.load with a full/unsafe Loader constructs arbitrary Python objects ... Verified in an isolated
+              sandbox: 3/3 runs reproduced with a harmless canary.",
+  "severity": [{"type": "CVSS_V3", "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"}],
+  "affected": [{"package": {"ecosystem": "PyPI", "name": "tinyarchive"},
+                "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "1.1"}]}]}],
+  "references": [{"type": "WEB", "url": "https://cwe.mitre.org/data/definitions/502.html"}, ...],
+  "credits": [{"name": "CBS-03-G04 VulnFlow team <vulnflow-team@example.org>", "type": "FINDER"}],
+  "database_specific": {"cwe_ids": ["CWE-20", "CWE-502"], "cvss_base_score": 9.8, "severity": "CRITICAL"} }
+\end{lstlisting}
+
+\section{Audit log and disclosure draft (excerpt)}
+\begin{lstlisting}
+{"action": "scan", "target": "someone-elses-project", "allowed": false, ...}
+{"action": "verify", "target": "tinyarchive", "finding": "6267191dddda3d10", "reproduced": true, "successes": 3, "runs": 3, ...}
+{"action": "case-transition", "target": "tinyarchive", "allowed": false, "state": "published",
+ "reason": "cannot go from draft to published; allowed: reported"}
+
+To: security@tinyarchive.example
+Subject: [SECURITY] Private vulnerability report for tinyarchive (CASE-x_VULNFLOW-2026-6267191d)
+Hello tinyarchive maintainers, We found a security issue and are reporting it privately according to your security
+policy. We propose a disclosure date 90 days after this report, or earlier if a fix is released; ...
+\end{lstlisting}
+
+\section{Reproducing the results}
+\begin{lstlisting}
+git clone <repo> && cd vulnflow && python -m venv .venv && . .venv/bin/activate && pip install -e ".[analysers,dev]"
+docker pull python:3.12-slim
+pytest -q                                    # 57 tests
+docker compose --profile defectdojo up -d    # optional: real DefectDojo on 127.0.0.1:8080
+export DD_API_TOKEN=...                      # from /api/v2/api-token-auth/
+bash scripts/demo.sh                         # the recorded demo
+python scripts/evaluate.py                   # regenerates docs/report/metrics.json
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.6.0",
+  "id": "x_VULNFLOW-2026-6267191d",
+  "modified": "2026-11-25T09:16:01Z",
+  "published": "2026-11-25T09:16:01Z",
+  "aliases": [],
+  "summary": "Archive extraction path traversal (zip slip) in tinyarchive",
+  "details": "Archive member name is joined to a destination directory without checking that the result stays inside it (zip slip). A crafted member such as '../../x' escapes.\n\nAffected code:\n- `tinyarchive/__init__.py:15` (semgrep)\n\nVerified in an isolated sandbox: 3/3 runs reproduced with a harmless canary.",
+  "severity": [
+    {
+      "type": "CVSS_V3",
+      "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N"
+    }
+  ],
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "PyPI",
+        "name": "tinyarchive"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "1.1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "type": "WEB",
+      "url": "https://cwe.mitre.org/data/definitions/22.html"
+    }
+  ],
+  "credits": [
+    {
+      "name": "CBS-03-G04 VulnFlow team <vulnflow-team@example.org>",
+      "type": "FINDER"
+    }
+  ],
+  "database_specific": {
+    "cwe_ids": [
+      "CWE-22"
+    ],
+    "cvss_base_score": 6.5,
+    "severity": "MEDIUM",
+    "vulnflow_findings": [
+      "6267191dddda3d10"
+    ]
+  }
+}

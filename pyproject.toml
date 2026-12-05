@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vulnflow"
+version = "0.7.0"
+description = "Open-source pipeline for responsible CVE discovery: target selection, multi-tool analysis, sandboxed canary PoCs, advisories and coordinated disclosure."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6", "requests>=2.31", "Jinja2>=3.1", "jsonschema>=4.20", "cvss>=3.1",
+                "typer>=0.12", "rich>=13.7", "textual>=0.80"]
+
+[project.optional-dependencies]
+analysers = ["semgrep>=1.90", "bandit>=1.7.9", "pip-audit>=2.7"]
+ai = ["anthropic>=2.14"]
+js = ["tree-sitter>=0.23", "tree-sitter-javascript>=0.23", "tree-sitter-typescript>=0.23"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+vulnflow = "vulnflow.cli:run"
+
+[tool.setuptools]
+packages = ["vulnflow", "vulnflow.adapters", "vulnflow.exporters", "vulnflow.modules"]
+
+[tool.setuptools.data-files]
+"share/man/man1" = ["docs/man/vulnflow.1"]
+"share/man/man5" = ["docs/man/vulnflow-tools.5"]
+"share/vulnflow/examples/tools" = ["docs/examples/tools/ruff-security.yml", "docs/examples/tools/bandit-json.yml"]
+
+[tool.setuptools.package-data]
+vulnflow = ["templates/*.j2", "schemas/*.json", "data/*.json"]

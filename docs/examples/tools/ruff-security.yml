@@ -1,0 +1,22 @@
+# Ruff's flake8-bandit rules (S...) as a VulnFlow analyser -- SARIF on stdout, no code needed.
+# Install:  copy this file to ./vulnflow-tools/ (next to scope.yml) or ~/.config/vulnflow/tools/
+#           then `vulnflow setup` (or `pip install ruff==0.8.4`), `vulnflow tools validate ruff-security`
+name: ruff-security
+category: SAST
+what: Ruff's flake8-bandit security rules (fast Python linter)
+homepage: https://docs.astral.sh/ruff/rules/#flake8-bandit-s
+languages: python
+binary: ruff
+image: ghcr.io/astral-sh/ruff:0.8.4
+install: pip
+pip: ruff==0.8.4
+download_mb: 11
+size_note: pip wheel
+network: false
+timeout: 600
+ok_codes: [0]
+default: false
+command: ["check", "--select", "S", "--output-format", "sarif", "--exit-zero", "--no-cache", "{src}"]
+output:
+  file: stdout
+  format: sarif

@@ -1,0 +1,7 @@
+[project]
+name = "tinyarchive"
+version = "1.0"
+description = "Intentionally vulnerable lab target for VulnFlow (do not use)"
+requires-python = ">=3.9"
+dependencies = ["PyYAML>=5.1"]
+authors = [{name = "VulnFlow lab", email = "security@tinyarchive.example"}]

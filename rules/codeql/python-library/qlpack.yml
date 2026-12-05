@@ -1,0 +1,7 @@
+name: vulnflow/python-library-queries
+version: 0.3.0
+library: false
+dependencies:
+  codeql/python-all: "*"
+suites: .
+extractor: python
