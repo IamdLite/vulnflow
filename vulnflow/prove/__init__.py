@@ -14,6 +14,7 @@ A result is evidence about one function. Whether an attacker can call it with su
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -30,11 +31,12 @@ from . import oracles
 from .oracles import Job
 
 INSIDE = ("harness.py", "loader.py")                 # the two files that run inside the sandbox
-IMAGE = "vulnflow-prove:1"
 # pure-Python (or wheel) libraries that sliced functions often need; pinned, installed once, never updated silently
 LIBS = ("six==1.16.0", "lxml==4.9.4", "beautifulsoup4==4.12.3", "markupsafe==2.1.5", "PyYAML==6.0.1", "werkzeug==2.3.8", "jinja2==3.1.2", "packaging==23.2", "requests==2.31.0",
         "idna==3.6", "html5lib==1.1", "attrs==23.2.0", "python-dateutil==2.8.2")
 DOCKERFILE = f"FROM {sandbox.BASE_IMAGE}\nENV PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1\nRUN pip install --no-cache-dir --only-binary=:all: {' '.join(LIBS)}\nUSER 65534:65534\nWORKDIR /tmp\n"
+# content-addressed tag: changing LIBS or the base image builds a new image instead of reusing a stale one
+IMAGE = "vulnflow-prove:" + hashlib.sha256(DOCKERFILE.encode()).hexdigest()[:12]
 POLICY = dict(memory="1g", pids_limit=128, tmpfs="/tmp:rw,nosuid,nodev,size=32m")
 SEVERITY = {"bypass": Severity.HIGH, "unguarded": Severity.MEDIUM, "slow": Severity.MEDIUM, "reached": Severity.MEDIUM, "weak": Severity.LOW}
 LIMITS = {"slow": 160, "regex": 250, "path": 90, "archive": 25, "redirect": 40, "ssrf": 25, "html": 60, "quote": 25, "eval": 20, "load": 30, "sink": 260}
