@@ -216,6 +216,16 @@ def run(target: str, root: Path, home: Path, store, tools: list[str] | None = No
     ranked = triage.rank(merged, root)
     if "prove" in (tools or []):
         ranked = _prove(target, root, ranked, out, res, ev)
+        if "certain" in (tools or []):       # replay the solver's witnesses in the same sandbox
+            from .certain import replay
+            ev.stage("replay", "replaying certain-mode witnesses in the sandbox")
+            try:
+                c = replay.confirm(root, ranked)
+                res.tools.setdefault("certain", {})["detail"] = (res.tools.get("certain", {}).get("detail", "") +
+                                                                 f"; witnesses confirmed {c['confirmed']}, held {c['held']}").lstrip("; ")
+                ranked = triage.rank(ranked, root)
+            except Exception as exc:        # the static proofs stay valid
+                ev.stage("replay-failed", str(exc)[:120])
     counts = {"known": 0, "variant": 0, "related": 0}
     if known_check:
         # final check: re-query (no cache) so an advisory published during the analysis is caught too

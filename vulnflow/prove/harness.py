@@ -1542,6 +1542,84 @@ def o_sink(s, job):
     return {"verdict": "held" if seen else "inconclusive", "tried": len(payloads), "why": errors}
 
 
+# ----------------------------------------------------------------------------------- witnesses
+CANARY_HOST = "vf-canary.example"
+
+
+def _witness_run(job, vals, marker):
+    ATTACK.update(text=marker, method="GET", request=job.get("request", False))
+    TRUTH.update(v=True, n=1)
+    reset_fs()
+    del RECORD[:]
+    del OPENED[:]
+    PROJECT.spaces.clear()
+    for k in [k for k in sys.modules if k.startswith("vf_")]:
+        del sys.modules[k]
+    subj = Subject(job, load(job))
+    sp = PROJECT.space(job["rel"])
+    sp.update({k: v for k, v in EVALS.items() if not (sp.info and k in sp.info[1])})
+    WATCH["on"] = True
+    try:
+        return subj.call(vals, 3)
+    finally:
+        WATCH["on"] = False
+
+
+def _host(v):
+    v = v.strip() if isinstance(v, str) else ""
+    if v.startswith("/\\"):
+        v = "//" + v[2:]
+    try:
+        return (urllib.parse.urlsplit(v).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def o_witness(s, job):
+    """Replay the input certain mode solved for: does it reach the sink in the dangerous form it was solved for?"""
+    PHASE["mock"] = True
+    patch_sinks()
+    sink, inputs, marker = job["sink"], job["inputs"], job.get("marker", "")
+    vals = {k: v for k, v in inputs.items()}
+    if sink == "path":
+        benign = _witness_run(job, {k: "vfok.txt" for k in vals}, MARK)
+        bases = {os.path.dirname(os.path.realpath(p)) for _, p in OPENED}
+        if benign[0] not in ("ok", "exc") or not bases:
+            raise Inconclusive("the benign input opens nothing: %s" % (benign,))
+        r = _witness_run(job, vals, MARK)
+        for event, p in OPENED:
+            full = os.path.realpath(p)
+            if not any(full == b or full.startswith(b.rstrip("/") + "/") for b in bases):
+                return {"verdict": "reached", "how": "%s on %s, outside %s" % (event, full, sorted(bases)[0]), "input": inputs}
+        return {"verdict": "held", "why": "stayed inside %s (%s)" % (sorted(bases)[0], r[0])}
+    r = _witness_run(job, vals, marker)
+    for kind, v, name in RECORD:
+        text = " ".join(v) if isinstance(v, list) else str(v)
+        ok = ""
+        if sink == "command" and kind == "command" and marker in text:
+            try:
+                lex = shlex.shlex(text, posix=True, punctuation_chars=";|&")
+                lex.whitespace_split = True
+                toks = list(lex)
+            except ValueError:
+                toks = []
+            if ";" in toks and marker in toks:
+                ok = "ran as a separate shell command: %s" % text[:160]
+        elif sink == "argv" and kind == "argv" and isinstance(v, list) and marker in v[1:] and "--" not in v[:v.index(marker)]:
+            ok = "became an option of %s: %s" % (v[0], " ".join(v)[:140])
+        elif sink == "sql" and kind == "sql" and marker in text:
+            ok = "reached the query text: %s" % text[:160]
+        elif sink in ("net", "redirect") and kind == sink and _host(text) == CANARY_HOST:
+            ok = "went to %s (%s)" % (CANARY_HOST, name)
+        elif sink in ("html", "template", "code", "load") and kind == sink and marker in text:
+            ok = "reached %s: %s" % (name, text[:120])
+        if ok:
+            return {"verdict": "reached", "how": ok, "input": inputs}
+    if r[0] in ("error",):
+        raise Inconclusive("the run failed: %s" % r[1])
+    return {"verdict": "held", "why": "the input did not reach the sink in that form (%s)" % r[0]}
+
+
 # ----------------------------------------------------------------------------------- time
 def slow(fn, make, cap, limit):
     """Grow n until fn(make(n)) takes more than one second; returns (n, seconds, exponent) or None. limit: largest n."""
@@ -1662,7 +1740,7 @@ def o_regex(s, job):
     return best or {"verdict": "held", "tried": len(job["pumps"])}
 
 
-ORACLES = {"path": o_path, "archive": o_archive, "redirect": o_redirect, "ssrf": o_ssrf, "html": o_html, "quote": o_quote, "eval": o_eval, "load": o_load, "sink": o_sink, "slow": o_slow, "regex": o_regex}
+ORACLES = {"path": o_path, "archive": o_archive, "redirect": o_redirect, "ssrf": o_ssrf, "html": o_html, "quote": o_quote, "eval": o_eval, "load": o_load, "sink": o_sink, "slow": o_slow, "regex": o_regex, "witness": o_witness}
 
 
 def child(job, w):
@@ -1685,9 +1763,9 @@ def child(job, w):
         reset_fs()
         patch_processes()
         patch_network()
-        PHASE["mock"] = job["oracle"] == "sink"
+        PHASE["mock"] = job["oracle"] in ("sink", "witness")
         subj = None
-        if job["oracle"] not in ("regex", "sink"):
+        if job["oracle"] not in ("regex", "sink", "witness"):
             subj = Subject(job, with_alarm(5, lambda: load(job)))
         res = with_alarm(job.get("wall", 60), lambda: ORACLES[job["oracle"]](subj, job))
     except Timeout:

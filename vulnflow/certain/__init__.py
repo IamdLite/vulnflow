@@ -57,11 +57,13 @@ def scan(target: str, root: Path, budget_s: float = 4.0, stats: dict | None = No
             location=Location(r.rel, r.line, r.line, snippet), message=msg, category="sink",
             signals=["certain", f"certain-source:{(r.sources[0].split(':')[0] if r.sources else 'param')}"]
             + (["certain-guarded"] if r.checks else []),
-            flow={"confidence": "high", "kind": "certain", "entry": r.entry, "function": r.func, "sources": r.sources,
+            flow={"confidence": "high", "kind": "certain", "entry": r.entry, "entry_rel": r.entry_rel,
+                  "entry_lines": list(r.entry_lines), "function": r.func, "sources": r.sources,
                   "witness": r.witness, "environment": r.env, "assumptions": r.assume, "checks": r.checks,
                   "trace": r.trace}))
     if stats is not None:
         stats.update(eng.stats)
+        stats["stops"] = eng.stops
         stats["seconds"] = round(time.perf_counter() - t0, 1)
     return out
 

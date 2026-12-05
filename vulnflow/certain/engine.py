@@ -229,6 +229,13 @@ def contextual(v: Val) -> bool:
 SURJECTIVE = {"base64.b64decode", "base64.urlsafe_b64decode", "base64.standard_b64decode", "base64.b32decode",
               "base64.b16decode", "base64.decodebytes", "binascii.unhexlify", "binascii.a2b_base64", "bytes.fromhex",
               "zlib.decompress", "gzip.decompress", "bz2.decompress", "lzma.decompress", "codecs.decode"}
+# predicates about what a file *is* (type, existence): facts of the environment, not checks
+ENVISH = __import__("re").compile(r"^(is_?|has_?)?(zip|tar|gz|bz2|7z|rar|archive|zipfile|tarfile|image|pdf|json|xml|yaml|binary|text|"
+                                  r"file|dir|directory|link|symlink|mount|exists?|readable|writable|executable|empty|open|"
+                                  r"cached|installed|available|enabled|remote|local|url|dataset|package|module)$", __import__("re").I)
+GUARDISH = __import__("re").compile(r"safe|valid|allow|check|verif|sanit|clean|trust|permit|auth|secur|within|inside|contain|"
+                                    r"relative|forbid|deny|block|match|escape|normal|reject|accept|whitelist|blacklist|bad|evil|"
+                                    r"malicious|traversal|abs", __import__("re").I)
 # environment predicates: their answer depends on the deployment, not on a check (both outcomes are possible)
 ENV_PRED = {"os.path.exists", "os.path.isfile", "os.path.isdir", "os.path.islink", "os.path.lexists", "os.access",
             "os.path.getsize", "os.path.ismount"}
@@ -275,6 +282,8 @@ class Report:
     checks: int
     trace: list
     detail: str
+    entry_rel: str = ""
+    entry_lines: tuple = (0, 0)
 
 
 WEB_DECOS = {"route", "get", "post", "put", "patch", "delete", "api_view", "websocket", "view_config", "expose",
@@ -289,6 +298,9 @@ class Engine:
         self.deadline = 0.0
         self.stats = {"functions": 0, "stopped": 0, "budget": 0, "sinks_checked": 0, "solver_calls": 0}
         self._entry = ""
+        self._entry_rel = ""
+        self._entry_lines = (0, 0)
+        self.stops: list[tuple[str, int, str]] = []
 
     # ----------------------------------------------------------------------- entry points
     def candidates(self) -> list[tuple[Module, ast.AST, str | None]]:
@@ -365,12 +377,15 @@ class Engine:
     def analyse(self, mod: Module, fn, cls: str | None) -> None:
         self.stats["functions"] += 1
         self.deadline = time.monotonic() + self.budget_s
-        web = self.is_web(fn)
         a = fn.args
+        first = [p.arg for p in (a.posonlyargs + a.args)[:2] if p.arg not in ("self", "cls")][:1]
+        web = self.is_web(fn) or first == ["request"]      # decorated route, or a Django-style view
         env: dict = {}
         params = a.posonlyargs + a.args + a.kwonlyargs
         qual = f"{cls}.{fn.name}" if cls else fn.name
         self._entry = qual
+        self._entry_rel = mod.rel
+        self._entry_lines = (fn.lineno, getattr(fn, "end_lineno", fn.lineno) or fn.lineno)
         for i, p in enumerate(params):
             if i == 0 and cls and p.arg in ("self", "cls"):
                 env[p.arg] = Val("obj", name=f"self:{cls}", attrs={})
@@ -419,8 +434,10 @@ class Engine:
                 self.tick()
                 try:
                     res = self.stmt(stmt, s, fr)
-                except Stop:
+                except Stop as e:
                     self.stats["stopped"] += 1
+                    why = e.args[0] if e.args else type(stmt).__name__
+                    self.stops.append((fr.mod.rel, getattr(stmt, "lineno", 0), str(why)[:100]))
                     continue
                 for r in res:
                     (finished if (r.done or r.brk or r.cont) else nxt).append(r)
@@ -480,7 +497,10 @@ class Engine:
             if c is False:
                 return []
             if c is None:
-                raise Stop()
+                raise Stop("assert not modelled: " + ast.unparse(n.test)[:80])
+            if isinstance(c, str):
+                s.assume.append(f"line {n.lineno}: {c} holds")
+                return [s]
             s.cons.append(c)
             return [s]
         if isinstance(n, ast.Break):
@@ -533,7 +553,7 @@ class Engine:
         if c is False:
             return self.block(orelse, [s], fr) if orelse else [s]
         if c is None:
-            raise Stop()
+            raise Stop("check not modelled: " + ast.unparse(test)[:80])
         line = getattr(test, "lineno", 0)
         if isinstance(c, str):        # environment condition: both outcomes are possible
             a, b = s, s.fork()
@@ -1131,8 +1151,9 @@ class Engine:
         taint = frozenset().union(*[v.taint for v in pos + list(kw.values())]) if (pos or kw) else frozenset()
         if recv is not None:
             taint |= recv.taint
-        if meth in ENV_METHODS or canon in ENV_PRED:
-            return Val("bool", z=z3.Bool(f"env:{meth or canon}:{n.lineno}:{n.col_offset}"))
+        last = meth or canon.rsplit(".", 1)[-1]
+        if meth in ENV_METHODS or canon in ENV_PRED or (ENVISH.match(last) and not GUARDISH.search(last)):
+            return Val("bool", z=z3.Bool(f"env:{last}:{n.lineno}:{n.col_offset}"))
         return unknown(taint)
 
     def _method(self, mod: Module, cls: str, meth: str):
@@ -1485,9 +1506,16 @@ class Engine:
                 return Val("list", elem=Val("obj", name="tarmember"), taint=frozenset({"archive"}))
             if m in ("getnames",):
                 return Val("list", elem=source("archive:tarmember.name"), taint=frozenset({"archive"}))
+            if m == "extractall":
+                dest = pos[0] if pos else kw.get("path")
+                if dest is not None and dest.kind == "str":
+                    self.check_path(dest, s, fr, n, "TarFile.extractall(path=...)")
+                return unknown()
             if m == "extract":
                 mem = pos[0] if pos else kw.get("member")
                 dest = pos[1] if len(pos) > 1 else kw.get("path", conc(""))
+                if dest.kind == "str":
+                    self.check_path(dest, s, fr, n, "TarFile.extract(path=...)")
                 if "filter" in kw:
                     return unknown()
                 name = mem if mem is not None and mem.kind == "str" else (
@@ -1502,7 +1530,12 @@ class Engine:
                 return Val("list", elem=source("archive:zipinfo.filename"), taint=frozenset({"archive"}))
             if m == "infolist":
                 return Val("list", elem=Val("obj", name="zipinfo"), taint=frozenset({"archive"}))
-            return unknown()          # ZipFile.extract() sanitises member names itself
+            if m in ("extract", "extractall"):
+                # ZipFile.extract() cleans the member name, but not the directory it is given
+                dest = (pos[1] if len(pos) > 1 else kw.get("path")) if m == "extract" else (pos[0] if pos else kw.get("path"))
+                if dest is not None and dest.kind == "str":
+                    self.check_path(dest, s, fr, n, f"ZipFile.{m}(path=...)")
+            return unknown()
         if o.name in ("tarmember", "zipinfo"):
             if m in ("isfile", "isdir", "issym", "islnk", "is_dir", "isreg"):
                 return Val("bool", z=z3.Bool(f"env:{m}:{n.lineno}"))
@@ -1801,7 +1834,7 @@ class Engine:
         checks = sum(1 for c in s.cons if any(str(d).startswith("in:") for d in _decls(c)))
         func = getattr(fr.func, "name", "?")
         self.reports[key] = Report(sink, fr.mod.rel, line, func, self._entry, srcs, witness, model.env,
-                                   list(s.assume), checks, list(s.trace), how)
+                                   list(s.assume), checks, list(s.trace), how, self._entry_rel, self._entry_lines)
 
 
 def _decls(e):

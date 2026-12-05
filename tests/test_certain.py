@@ -185,3 +185,24 @@ def test_hunt_runs_certain_as_a_tool(tmp_path):
     r = a.run("toy", tmp_path, tmp_path)
     assert {f.rule_id for f in r.findings} >= {"certain/path", "certain/sql", "certain/redirect"}
     assert "solver calls" in r.note
+
+
+@pytest.mark.skipif(not __import__("vulnflow.sandbox", fromlist=["x"]).docker_available(), reason="Docker is not available")
+def test_witnesses_are_confirmed_by_running_them_and_blocked_ones_hold(found, tmp_path_factory):
+    import copy
+    from vulnflow.certain import replay
+    import shutil
+    fs, _ = found
+    root = tmp_path_factory.mktemp("replay")
+    shutil.copytree(next(p for p in tmp_path_factory.getbasetemp().iterdir() if (p / "app" / "files.py").is_file()) / "app",
+                    root / "app")
+    for p in [root, root / "app"]:                     # the sandbox user (nobody) must be able to read the tree
+        p.chmod(0o755)
+    (root / "app" / "files.py").chmod(0o644)
+    real = [copy.deepcopy(fs[n]) for n in ("read_replace", "ping_prefix", "find_user", "go")]
+    assert replay.confirm(root, real, seconds=200) == {"confirmed": 4, "held": 0, "inconclusive": 0}
+    blocked = copy.deepcopy(fs["read_bad"])            # the same witness against the function whose check holds
+    blocked.flow.update(entry="read_guard", function="read_guard",
+                        entry_lines=[SRC[:SRC.index("def read_guard")].count("\n") + 1, SRC[:SRC.index("def read_regex")].count("\n")],
+                        witness={"param:name": "../../../etc/passwd"})
+    assert replay.confirm(root, [blocked], seconds=120)["held"] == 1 and "witness held" in blocked.signals

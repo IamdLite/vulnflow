@@ -180,7 +180,7 @@ PRINTABLE = z3.Range(" ", "~")
 
 def inputs(constraints: list) -> list:
     """The attacker-input string constants that occur in the constraints."""
-    out, stack, seen = {}, list(constraints), set()
+    out, stack, seen = {}, [c for c in constraints if z3.is_expr(c)], set()
     while stack:
         x = stack.pop()
         if x.get_id() in seen:

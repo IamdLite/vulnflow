@@ -38,9 +38,12 @@ def main(argv=None) -> int:
     ap.add_argument("--budget", type=float, default=3.0)
     ap.add_argument("--total", type=float, default=150.0)
     ap.add_argument("--case", action="append", default=[])
+    ap.add_argument("--cls", action="append", default=[], help="only these bug classes")
     ap.add_argument("--out", default="")
     a = ap.parse_args(argv)
     cases = bench.load_set(a.set)
+    if a.cls:
+        cases = [c for c in cases if c["class"] in a.cls]
     if a.case:
         cases = [c for c in cases if c["id"] in a.case or c["cve"] in a.case]
     rows = []
@@ -54,6 +57,8 @@ def main(argv=None) -> int:
         t0 = time.perf_counter()
         try:
             fs = certain.scan(c["id"], root, budget_s=a.budget, stats=st, total_s=a.total)
+            fixed = [(rel, ln, why) for rel, ln, why in st.pop("stops", [])
+                     if (p := bench._match_path(rel, c["files"])) and any(s0 <= ln <= e for _, s0, e in c["functions"].get(p, []))]
         except Exception as exc:          # noqa: BLE001 -- one broken case must not stop the measurement
             print(f"{c['id']}: {type(exc).__name__}: {exc}", flush=True)
             continue
@@ -61,7 +66,7 @@ def main(argv=None) -> int:
         found = any(fn and same for fn, same in flags)
         row = {"id": c["id"], "class": c["class"], "findings": len(fs), "found": found,
                "in_fix": sum(fn for fn, _ in flags), "in_fix_same": sum(fn and same for fn, same in flags),
-               "seconds": round(time.perf_counter() - t0, 1), "stats": st,
+               "seconds": round(time.perf_counter() - t0, 1), "stats": st, "stops_in_fix": sorted(set(fixed))[:20],
                "hits": [f"{f.location.path}:{f.location.start_line} {f.cwe[0]} {f.message[f.message.find('Witness'):][:90]}"
                         for f, (fn, same) in zip(fs, flags) if fn]}
         rows.append(row)
