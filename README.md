@@ -15,8 +15,10 @@ finding list instead of seven reports, and a guarded workflow from finding to ad
 | Find a target | `discover`, `brief`, `targets add` (`-e npm`) | ranks PyPI or npm projects by past advisories in a bug class, downloads, activity, disclosure channel; brief lists the files past security fixes touched | OSV.dev, top-pypi-packages, deps.dev (OpenSSF Scorecard), PyPI, GitHub GraphQL |
 | Already public? | `known`, (inside `hunt` and `advisory`) | every CVE/advisory already published for the target, by package, version, commit and GitHub repository; at the end of a hunt and before an advisory every finding is re-checked: *known*, *variant of a fixed CVE*, or *related* | OSV.dev, GitHub security advisories, fix commits |
 | Scope | (every command) | refuses targets not in `scope.yml`, rejects running services, audits everything | — |
-| Hunt | `hunt`, `modules`, `console` | 56 detector modules + 7 analysers + **any tool you add** in parallel, plus the VulnFlow code map; live board | Semgrep (CVE-class + taint rules), CodeQL, SonarQube, Bandit, osv-scanner, Trivy, Gitleaks, your tool files |
+| Hunt | `hunt`, `modules`, `console` | 60 detector modules (Python, JS/TS) + 8 analysers + **any tool you add** in parallel, plus the VulnFlow code map; live board | Semgrep (CVE-class + taint rules), CodeQL, SonarQube, Pysa, Bandit, osv-scanner, Trivy, Gitleaks, your tool files |
 | Variants | `variants`, (inside `hunt`) | the target's published fix commits become Semgrep rules: the same dangerous call *without* the guard the fix added | GitHub commits, Semgrep |
+| Prove statically | `certain`, `hunt -t certain` | symbolic execution with Z3: a finding only when an input passes every check on the path and reaches the sink; the witness is replayed in the sandbox | Z3, Docker |
+| Verify a fix | `fixcheck`, `watch` | certain mode before and after a security fix: *bypass* (a witness still gets through), *holds*, *unmodelled*; `watch` checks the fixes of new advisories every day | GitHub, Z3 |
 | Experiment | `prove`, `hunt --prove` | the functions behind the best-ranked findings are loaded alone in the sandbox and called with canary inputs: a check that refuses `../x` but accepts a variant, input that reaches a shell, SQL text, HTTP client, redirect, HTML, template, `eval`, deserialiser or file call unchanged, a parser or regex with measured super-linear time; the evidence re-ranks the list | Docker, the standard library |
 | Fuzz | `fuzz` | coverage-guided fuzzing of the parsers and extractors, in the sandbox: path escapes, hangs, memory exhaustion, crashes | Atheris (libFuzzer), Docker |
 | Reachability | `reach`, (inside `hunt`) | does the target call the functions a dependency advisory's fix changed? *called* / *imported* / *never imported* | OSV.dev, fix commits |
@@ -124,7 +126,7 @@ security check under review (guard) or other weakness. The rank is a sum of expl
 
 ## Detector modules and the console
 
-56 detector modules in two kinds: **sinks** (outside data reaches a dangerous operation) and
+60 detector modules (56 Python, 4 JavaScript / TypeScript) in two kinds: **sinks** (outside data reaches a dangerous operation) and
 **guards** (a security check exists: can it be bypassed?). Each carries the CVEs that inspired it and
 code it must and must not report.
 
@@ -185,6 +187,71 @@ the input, and a tenth need a library that is not in the image (`vulnflow prove 
 
 A result is evidence about one function, not a vulnerability: whether an attacker can call it with that
 input is for you to decide. See [ETHICS.md](ETHICS.md).
+
+## Proofs: certain mode, patch verification, watch
+
+`vulnflow certain TARGET` (or `hunt -t certain`; needs `pip install 'vulnflow[certain]'`) reports only what it can
+prove. It executes the target's Python code symbolically, without importing or running it. Attacker inputs are Z3
+strings, and every check on the path (regular expressions, `replace()` sanitisers, `startswith` and `commonpath`
+containment, `realpath`) becomes a constraint. A finding is reported only when the solver finds a **witness**: values
+that pass every check and reach the sink in a dangerous form. Examples are `....//etc/passwd` past
+`replace("../", "")`, or `' or 1=1-- ` closing a quoted SQL literal. Code it cannot model ends the path, so it stays
+silent instead of guessing. Every assumption it makes ("line 418: the config flag is true") is printed with the
+witness. By default each witness is then replayed against the real function in the no-network sandbox. A witness that
+works there gets `witness confirmed`; one that does not gets `witness held`.
+
+On the 293 tuning cases certain mode reports 561 findings (1.9 per project, against a median of 65 for the full
+hunt). It proves the CVE in the fixed function for 21 of them: SQL 5/13, deserialisation 5/19, path traversal 7/66,
+code injection 2/27, open redirect 2/23, and none yet for command injection, SSRF, XSS or XXE. It is a precision tool,
+not a recall tool: adding its findings to the full hunt leaves the cross-validated top 10 at 44.6 %.
+
+**Patch verification.** `vulnflow fixcheck COMMIT_URL` rebuilds the code just before and just after a security fix:
+the changed files and the project modules they import, read from GitHub. It then runs certain mode on the functions
+the fix changed:
+
+| verdict | meaning |
+|---|---|
+| **bypass** | a witness from request, archive or network data still reaches the sink in the fixed code |
+| **bypass-param** | the same, but the witness enters as a function parameter: real only if some caller passes attacker data unchanged |
+| **holds** | the bug is proven before the fix and no witness exists after it (within the model) |
+| **unmodelled** | no witness on either side |
+
+On the 66 path-traversal fixes of the tuning set, 8 hold with the original bug proven, 56 are unmodelled, none is a
+bypass, and 2 are *bypass-param*. In both of those, the callers validate the value (a URL split on `/`, a sanitised
+name), which is why parameter witnesses get their own verdict.
+
+**`vulnflow watch`** runs patch verification on the fixes of every new advisory: of the in-scope targets, or with
+`--feed` of every GitHub-reviewed PyPI advisory. Bypasses are listed first, and one JSON report is written per day
+(meant for cron). It reads public data only and never runs the code. A bypass is a lead for private disclosure
+through the project's security policy, never for a public issue.
+
+**Guards learned from fixes.** `scripts/mine_guards.py` compares the fixed functions of the tuning cases before and
+after the patch, and keeps the checks that the fixes of at least two projects added (`data/fix_guards.json`: 43
+checks, 28 of them for path traversal). Findings whose function already contains one get the note *learned guard
+present*. Measured leave-one-repository-out, the signal does not improve the ranking (cross-validated top 10: 44.6 %
+with and without it), so it explains findings but does not reorder them.
+
+## More analysers: Pysa and JavaScript modules
+
+**Pysa** (`vulnflow tools install pysa`, then `-t pysa`) is Meta's interprocedural taint analyser. It runs in its own
+virtual environment, pinned to pyre-check 0.9.25, the last release built on Pyre's own type checker. The framework
+models it ships describe Flask and werkzeug versions that no longer exist, so VulnFlow passes its own instead: small
+Flask and Django stubs whose request attributes are sources, and model queries for route handlers and views. Only the
+target's code is type-checked, about 650 MB of memory for a small project. It is opt-in.
+
+**JavaScript / TypeScript modules** (tree-sitter) cover the npm bug classes that have no dangerous call to find:
+- recursive merges and path setters that never compare the key with `__proto__`;
+- `resolved.startsWith(root)` without a separator;
+- ReDoS regex literals;
+- `child_process.exec` with a command built from values.
+
+They are measured on 160 GitHub-reviewed npm fixes (`bench/npm-modules.json`, `scripts/js_modules_eval.py`). Only the
+changed files at both commits are read, so nothing is cloned.
+
+| | recall in the fixed function | pair-correct (silent after the fix) | findings |
+|---|---|---|---|
+| written before the set was drawn | 30/160 | 20 | 92 |
+| after tuning on the even-numbered half | dev 22/80, **test 16/80** (13 before) | 25 | 111 |
 
 ## The explorer
 

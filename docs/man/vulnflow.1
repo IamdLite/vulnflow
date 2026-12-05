@@ -140,6 +140,22 @@ mine the target's published security fixes: the call the fix guarded and the gua
 become a Semgrep rule matching the same call \fIwithout\fR the guard elsewhere in the code.
 \fB\-\-on\fR searches other in-scope targets too; \fB\-\-from\-fix\fR mines any public fix commit.
 .TP
+.B certain \fITARGET\fR [\fB\-\-no\-replay\fR] [\fB\-\-budget\fR \fISECONDS\fR] [\fB\-\-total\fR \fISECONDS\fR] [\fB\-\-json\fR]
+proven findings only: under-approximate symbolic execution of the Python code with Z3 (extra
+\fBcertain\fR). Each finding carries a witness, inputs that pass every check on the path and reach
+the sink in a dangerous form, and the assumptions made. Unmodelled code ends a path silently.
+Witnesses are replayed in the no-network sandbox (\fBwitness confirmed\fR / \fBwitness held\fR).
+.TP
+.B fixcheck \fIURL\fR... [\fB\-\-cwe\fR \fICWE\fR] [\fB\-\-total\fR \fISECONDS\fR] [\fB\-\-json\fR]
+patch verification: certain mode on the code before and after a fix commit (changed files and the
+project modules they import). Verdicts: \fBbypass\fR (a request/archive/network witness still reaches
+the sink), \fBbypass-param\fR (the witness enters as a parameter), \fBholds\fR, \fBunmodelled\fR.
+.TP
+.B watch \fR[\fB\-\-feed\fR] [\fB\-\-days\fR \fIN\fR] [\fB\-c\fR \fICLASS\fR]... [\fB\-n\fR \fIN\fR] [\fB\-\-all\fR] [\fB\-\-json\fR]
+patch verification of the fixes of advisories published in the last \fIN\fR days: of the in-scope
+targets, or with \fB\-\-feed\fR every GitHub-reviewed PyPI advisory. Fixes already checked are skipped
+(\fB\-\-all\fR re-checks). Report: \fI.vulnflow/watch/DATE.json\fR. Public data only; nothing is sent.
+.TP
 .B reach \fITARGET\fR [\fB\-n\fR \fIN\fR] [\fB\-\-all\fR] [\fB\-\-json\fR]
 dependency reachability: for each vulnerable-dependency finding, the functions the
 advisory's fix commits changed (followed through PYSEC/GHSA/CVE aliases; failing that, dotted
