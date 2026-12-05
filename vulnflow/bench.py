@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "bench" / "cases.json"
 # heldout (set 1) and heldout2 were each measured once and then joined the tuning data; heldout3 is the sealed set
 SETS = {"tuning": ("cases.json", "dev.json", "heldout.json", "heldout2.json"), "cases": ("cases.json",), "dev": ("dev.json",),
-        "heldout": ("heldout.json",), "heldout2": ("heldout2.json",), "heldout3": ("heldout3.json",)}
+        "heldout": ("heldout.json",), "heldout2": ("heldout2.json",), "heldout3": ("heldout3.json",), "heldout4": ("heldout4.json",)}
 RESULTS = ROOT / "bench" / "results"
 WORK = tools.CACHE / "bench"
 LEVELS = ("line", "function", "file")
