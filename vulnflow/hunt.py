@@ -82,6 +82,9 @@ def make_adapters(names: list[str], semgrep_configs: list[str] | None = None,
             out.append(TrivyAdapter())
         elif n == "gitleaks":
             out.append(GitleaksAdapter())
+        elif n == "certain":
+            from .certain import CertainAdapter
+            out.append(CertainAdapter())
         elif n == "variants":
             from .variants import VariantsAdapter
             out.append(VariantsAdapter())

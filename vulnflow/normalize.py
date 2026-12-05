@@ -86,9 +86,13 @@ def _merge(cluster: list[Finding]) -> Finding:
     best.known_ids = sorted({k for f in cluster for k in f.known_ids})
     best.cwe = list(dict.fromkeys(c for f in [best, *cluster] for c in f.cwe))
     rank = {"high": 0, "medium": 1, "low": 2}
-    flows = sorted((f.flow for f in cluster if f.flow), key=lambda fl: rank.get(fl.get("confidence") or "", 3))
+    flows = sorted((f.flow for f in cluster if f.flow),
+                   key=lambda fl: (fl.get("kind") != "certain", rank.get(fl.get("confidence") or "", 3)))
     if flows:
         best.flow = flows[0]
+    for f in cluster:                       # a proof with its witness is worth keeping next to any other wording
+        if f.tool == "certain" and f is not best and f.message not in best.notes:
+            best.notes = [*best.notes, f.message]
     cats = [f.category for f in cluster if f.category]
     for pref in ("sink", "guard", "secret", "dependency", "source", "entrypoint", "config", "weakness"):
         if pref in cats:

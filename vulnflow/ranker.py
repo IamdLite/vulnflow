@@ -118,7 +118,7 @@ def features(f: Finding, ctx: Context) -> dict[str, float]:
     for r in rules:
         if r.startswith(("python/", "template/", "user/")):
             x[f"module {r}"] = 1
-    if not tools & {"modules", "codemap", "semgrep", "codeql", "prove"}:
+    if not tools & {"modules", "codemap", "semgrep", "codeql", "prove", "certain"}:
         x["linter only"] = 1
     if len(tools) > 1:
         x["agreeing tools"] = len(tools) - 1

@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen --extra dev
+      - run: uv sync --frozen --extra dev --extra certain
       - run: uv run ruff check vulnflow tests scripts
       - run: uv run mypy
 
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with: {python-version: "${{ matrix.python }}"}
-      - run: uv sync --frozen --extra dev --extra analysers --extra js
+      - run: uv sync --frozen --extra dev --extra analysers --extra js --extra certain
       # Docker is available on ubuntu runners: the sandbox and prove isolation tests build their images and run
       - run: uv run pytest -q --cov --cov-report=term-missing:skip-covered --cov-report=xml
       - uses: actions/upload-artifact@v4
@@ -41,8 +41,10 @@ jobs:
       - run: uv build
       - name: the wheel installs and runs on its own
         run: |
-          uv venv /tmp/wheel && uv pip install -p /tmp/wheel dist/*.whl
+          uv venv /tmp/wheel && uv pip install -p /tmp/wheel "$(ls dist/*.whl)[certain]"
           /tmp/wheel/bin/vulnflow --version
+          # every subpackage and data file made it into the wheel
+          /tmp/wheel/bin/python -c "import vulnflow.prove, vulnflow.certain.engine, vulnflow.modules.python_sinks, vulnflow.ranker; vulnflow.ranker.weights() or exit(1)"
       - uses: actions/upload-artifact@v4
         with: {name: dist, path: dist/}
 
