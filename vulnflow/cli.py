@@ -661,7 +661,11 @@ def _hunt(w: Workspace, target: str, tool_names: list[str], semgrep_config, sari
                                  style="warn"))
     open_ = [f for f in res.findings if f.status not in (TriageStatus.KNOWN, TriageStatus.FALSE_POSITIVE)
              and f.category != "dependency" and not f.suppressed]
-    ui.console.print(ui.findings_table(open_, show, title=f"top {min(show, len(open_))} of {len(open_)} open code findings"))
+    queue = [f for f in open_ if triage.in_queue(f)]
+    ui.console.print(ui.findings_table(queue, show, title=f"top {min(show, len(queue))} of {len(queue)} open code findings"))
+    if len(queue) < len(open_):
+        ui.console.print(ui.Text(f"{len(open_) - len(queue)} low-priority findings folded (priority < {triage.REVIEW_FLOOR}); "
+                                 "`vulnflow findings --all` lists them", style="dim"))
     if res.matches:
         ui.console.print(ui.matches_table(res.matches, {f.id: f for f in res.findings}))
     elif res.known is not None:
@@ -1065,7 +1069,8 @@ def _class(name: str) -> set:
 
 @app.command()
 def findings(ctx: typer.Context, target: Optional[str] = typer.Argument(None),
-             all_: bool = typer.Option(False, "--all", help="include known, false positives and suppressed (baseline, inline, unchanged)"),
+             all_: bool = typer.Option(False, "--all", help="include known, false positives, suppressed (baseline, inline, unchanged) "
+                                       "and low-priority findings folded below the review floor"),
              category: Optional[str] = typer.Option(None, "--category", "-c", help="sink, source, entrypoint, ..."),
              flows: bool = typer.Option(False, "--flows", help="only findings with a source-to-sink flow"),
              cwe: Optional[str] = typer.Option(None, "--cwe", help="e.g. CWE-22"),
@@ -1077,7 +1082,8 @@ def findings(ctx: typer.Context, target: Optional[str] = typer.Argument(None),
              limit: int = typer.Option(0, "--limit", "-n")):
     """List the triage queue."""
     fs = ws(ctx).store.findings(target)
-    rows = [f for f in fs if (all_ or (f.status not in (TriageStatus.KNOWN, TriageStatus.FALSE_POSITIVE) and not f.suppressed))
+    rows = [f for f in fs if (all_ or (f.status not in (TriageStatus.KNOWN, TriageStatus.FALSE_POSITIVE) and not f.suppressed
+                                        and (as_json or ids or triage.in_queue(f))))
             and (not category or f.category == category) and (not flows or f.flow)
             and (not cwe or cwe.upper() in f.cwe) and (not bug_class or bool(_class(bug_class) & set(f.cwe))) and (not tool or tool in f.tools)]
     if ids:
@@ -1092,7 +1098,9 @@ def findings(ctx: typer.Context, target: Optional[str] = typer.Argument(None),
     ui.console.print(ui.findings_table(rows, limit or None))
     hidden = len(fs) - len(rows)
     if hidden:
-        ui.console.print(f"[dim]({hidden} hidden by filters; --all shows known, false-positive and suppressed)[/]")
+        folded = sum(1 for f in fs if not triage.in_queue(f))
+        ui.console.print(f"[dim]({hidden} hidden by filters, {folded} of them low-priority (priority < {triage.REVIEW_FLOOR}); "
+                         "--all shows known, false-positive, suppressed and low-priority findings)[/]")
 
 
 @app.command()
@@ -1510,7 +1518,7 @@ def bench_run(tools: str = typer.Option("modules,semgrep,bandit", "--tools", "-t
               limit: int = typer.Option(0, "-n", help="only the first N cases"),
               case: Optional[List[str]] = typer.Option(None, "--case", help="only these case ids/CVEs"),
               dataset: Path = typer.Option(None, "--dataset", "-d"),
-              which: str = typer.Option("", "--set", "-s", help="tuning | heldout3 (sealed) | heldout2 | heldout | cases | dev (default: cases)"),
+              which: str = typer.Option("", "--set", "-s", help="tuning | heldout4 (sealed) | heldout3 | heldout2 | heldout | cases | dev (default: cases)"),
               keep: bool = typer.Option(False, help="keep the checkouts (faster re-runs, more disk)"),
               legacy_codemap: bool = typer.Option(False, help="use the 0.3 code map (before/after comparison)"),
               paired: bool = typer.Option(False, "--paired", help="also hunt the fixed revision: false positives left in "

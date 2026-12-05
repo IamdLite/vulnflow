@@ -32,6 +32,10 @@ sealed set is drawn):
   silent instead of guessing. Classes: path traversal (including archive members and `extractall` without a filter),
   shell and argument injection, SQL, code, template, SSRF, open redirect, XSS, deserialisation. Tuning set: the CVE
   is proven in the fixed function for 25 of 293 cases, with 585 findings in all (2.0 per project).
+  Functions that build HTML (renderers, template tags, widgets) and return input inside markup unescaped are XSS
+  sinks (mistune's CVE, 1 of 43 XSS cases). The remaining SSRF (0/20) and command-injection (1/19) misses depend on
+  what the engine cannot see: values from configuration files or a downloaded APK, remote APIs, and URL validators
+  whose correctness is the bug, so they are left to the static modules.
 * **Witness replay**: `certain` (and `hunt -t certain,prove`) runs every witness against the real function in the
   no-network sandbox. Signals `witness confirmed` / `witness held`.
 * **Patch verification**: `vulnflow fixcheck COMMIT_URL` rebuilds the code before and after a fix (changed files plus
@@ -52,6 +56,17 @@ sealed set is drawn):
   check, `startsWith` containment without a separator, ReDoS regex literals, `child_process.exec` with a built string;
   measured on npm fixes with `scripts/js_modules_eval.py` (`bench/npm-modules.json`).
 * Certain-mode findings keep the entry point (route, CLI) that the code map found for them.
+
+Less to review:
+
+* **Review queue**: code findings that the learned ranking scores below priority 3.0 are folded by default in `hunt`
+  and `findings` (`findings --all` lists them; JSON and SARIF output keep everything). On the tuning set it shows a
+  median of 35.5 findings per project instead of 64.5 (mean 56 instead of 199), and 190 of the 191 CVEs that VulnFlow
+  finds stay in the queue (191 of 191 under cross-validation by repository). `bench` reports the queue size and
+  whether the fixed function is in it.
+* Tried and not adopted, because they did not move cross-validated ranking: a project-topic prior (the bug classes
+  the project's own description suggests; top 10 44.9 -> 45.2 %) and git-history churn per file (commits, authors,
+  recency over 300 commits before the fix; top 1 22.1 -> 20.7 %).
 
 ## 0.7.0 (2026-12-03)
 

@@ -272,6 +272,8 @@ class CaseResult:
     kloc: float = 0.0                                   # size of the checkout (findings per KLOC = findings / kloc)
     fixed_flags: int = -1                               # --paired: same-class findings left in the fixed functions after the fix
     pair: str = ""                                      # --paired: correct (found, silent after fix) | flagged-after-fix | "" (not found)
+    queue: int = -1                                     # code findings at or above the review floor (shown by default)
+    in_queue: bool = False                              # a function-level hit is in that queue
 
 
 def _match_path(fpath: str, files: dict) -> str | None:
@@ -302,10 +304,13 @@ def positions(case: dict, findings) -> dict:
         if func:
             hits += 1
             class_rank = class_rank or in_class
+    from .triage import REVIEW_FLOOR
+    queue = sum(1 for f in code if f.priority >= REVIEW_FLOOR)
     n, miss = len(code), 1.0
     for k in range(min(10, n)):
         miss *= max(n - hits - k, 0) / (n - k)
-    return {"ranks": out, "chance10": round(1 - miss, 4) if hits else 0.0, "class_rank": class_rank}
+    return {"ranks": out, "chance10": round(1 - miss, 4) if hits else 0.0, "class_rank": class_rank,
+            "queue": queue, "in_queue": "function" in out and out["function"] <= queue}
 
 
 def score(case: dict, findings) -> tuple[Hit | None, dict]:
@@ -362,6 +367,7 @@ def run(cases: list[dict], tool_names: list[str], work: Path = WORK, keep: bool 
             r = CaseResult(case["id"], case["cve"], case["class"], case["repo"], n, time.time() - t0, best, per_tool)
             pos = positions(case, res.findings)
             r.ranks, r.chance10, r.class_rank = pos["ranks"], pos["chance10"], pos["class_rank"]
+            r.queue, r.in_queue = pos["queue"], pos["in_queue"]
             r.failed_tools = {k: v["detail"] for k, v in res.tools.items() if v["status"] in ("failed", "skipped")}
             r.kloc = kloc(Path(entry.source))
             store.db.close()
@@ -447,6 +453,14 @@ def summarise(results: list[CaseResult | dict], top: int = 10) -> dict:
         sub = [r for r in ok if r["cls"] == cls]
         s["by_class"][cls] = {"cases": len(sub), "function": round(100 * sum(at("function")(r) for r in sub) / len(sub)),
                               "file": round(100 * sum(at("file")(r) for r in sub) / len(sub))}
+    queued = [r for r in ok if r.get("queue", -1) >= 0]
+    if queued:      # the review queue: findings shown by default (priority >= triage.REVIEW_FLOOR)
+        s["review_queue"] = {"median": _median([r["queue"] for r in queued]),
+                             "mean": round(sum(r["queue"] for r in queued) / len(queued), 1),
+                             "mean_all": round(sum(r["findings"] for r in queued) / len(queued), 1),
+                             "function_in_queue": round(100 * sum(1 for r in queued if r.get("in_queue")) / len(queued), 1),
+                             "function_found": round(100 * sum(1 for r in queued if (r.get("ranks") or {}).get("function"))
+                                                     / len(queued), 1)}
     paired = [r for r in ok if r.get("fixed_flags", -1) >= 0]
     if paired:
         found = [r for r in paired if r.get("pair")]

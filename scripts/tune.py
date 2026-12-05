@@ -67,7 +67,7 @@ def one(case, tools=('bandit','semgrep','modules','codemap')):
     r=triage.rank(m,root)
     best,per=bench.score(case,r)
     n=sum(1 for f in r if f.category not in ('dependency','secret','config') and not f.package)
-    R=bench.CaseResult(case['id'],case['cve'],case['class'],case['repo'],n,time.time()-t0,best,per); P=bench.positions(case,r); R.ranks,R.chance10,R.class_rank=P['ranks'],P['chance10'],P['class_rank']
+    R=bench.CaseResult(case['id'],case['cve'],case['class'],case['repo'],n,time.time()-t0,best,per); P=bench.positions(case,r); R.ranks,R.chance10,R.class_rank,R.queue,R.in_queue=P['ranks'],P['chance10'],P['class_rank'],P['queue'],P['in_queue']
     return R
 if __name__=='__main__':
     args=[a for a in sys.argv[1:] if not a.startswith('--')]

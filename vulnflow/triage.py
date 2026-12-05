@@ -28,6 +28,10 @@ SAME_FUNCTION = -2.5             # diversity
 SAME_RULE = -0.35
 SAME_RULE_MAX = 8
 SAME_FILE_CLASS = -0.5
+# Review queue: code findings below this priority are folded by default. Chosen on the tuning set (294 CVEs) with
+# repository-level cross-validation: it folds 71 % of the findings (mean 199 -> 58 per project) and none of the
+# 191 CVEs that were found falls below it. Nothing is deleted; `findings --all` and the JSON/SARIF output keep them.
+REVIEW_FLOOR = 3.0
 
 
 def enclosing_function(root: Path, f: Finding) -> str:
@@ -128,6 +132,11 @@ def rank(findings: list[Finding], root: Path) -> list[Finding]:
             f.why += [[p, r] for p, r in extra]
             f.priority = round(f.priority + sum(p for p, _ in extra), 2)
     return sorted(findings, key=lambda f: (-f.priority, f.location.path, f.location.start_line))
+
+
+def in_queue(f: Finding) -> bool:
+    """False for a code finding the learned ranking puts below the review floor (folded, not deleted)."""
+    return not (is_code(f) and ranker.weights() and f.priority < REVIEW_FLOOR)
 
 
 def set_status(f: Finding, status: str) -> Finding:

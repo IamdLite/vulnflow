@@ -660,7 +660,9 @@ def bench_summary(data: dict) -> Group:
     s = data["summary"]
     head = Text.assemble((f"{data['label']}", "bold"), (f"  {data['date']} · {s['cases']} cases"
                          f"{' · ' + str(s['errors']) + ' errors' if s['errors'] else ''} · {s['seconds'] // 60} min · "
-                         f"median {s['median_findings']} code findings per case", "dim"))
+                         f"median {s['median_findings']} code findings per case"
+                         + (f" ({s['review_queue']['median']:g} in the review queue; the fixed function is in it for "
+                            f"{s['review_queue']['function_in_queue']} % of cases)" if s.get("review_queue") else ""), "dim"))
     t = Table(box=box.SIMPLE_HEAD, header_style="dim", pad_edge=False, title="recall: bug found where the fix changed the code",
               title_justify="left", title_style="bold")
     for c in ("level", "same bug class", "any class"):
