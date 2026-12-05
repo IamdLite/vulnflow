@@ -247,6 +247,51 @@ through the `vulnflow.adapters` entry point. The complete reference is the man p
 [vulnflow(1)](docs/man/vulnflow.1). A one-off SARIF report can still be imported with
 `vulnflow hunt TARGET --sarif report.sarif`.
 
+## In a team and in CI
+
+A hunt ranks everything it finds. To adopt the tool on a codebase, keep the queue to what a reviewer must
+look at (all three filters run after ranking; filtered findings stay visible with `findings --all`):
+
+```bash
+vulnflow hunt TARGET                              # first run: review, mark false positives
+vulnflow baseline create TARGET --reason "accepted at adoption"   # writes .vulnflow-baseline.json: commit it
+vulnflow hunt TARGET                              # now only findings that are not in the baseline
+vulnflow hunt TARGET --diff-base origin/main --fail-on high       # a pull request: changed code only, exit 1
+```
+
+* **Baseline**: entries are keyed on the file, the weakness class and the text of the flagged line, so they
+  survive edits elsewhere in the file. `vulnflow baseline show TARGET` lists stale entries.
+* **Inline**: `# vulnflow: ignore[CWE-22] archive names are checked by the caller` on the flagged line or
+  the line above (`//` in JS/TS). A suppression without a reason is reported.
+* **Changed code**: with `--diff-base REF`, only findings on lines changed since the merge base, or in a
+  function with a changed line (a removed check makes an unchanged sink line new).
+
+Suppressed results are exported to SARIF as suppressions, so GitHub code scanning and DefectDojo show them as
+dismissed. `vulnflow findings --json` follows the versioned schema
+[findings.schema.json](vulnflow/schemas/findings.schema.json).
+
+**GitHub Action** (reports changed code in pull requests, uploads SARIF to code scanning):
+
+```yaml
+permissions: {contents: read, security-events: write}
+steps:
+  - uses: actions/checkout@v4
+    with: {fetch-depth: 0}
+  - uses: <owner>/vulnflow@v0.8.0
+    with: {fail-on: high}
+```
+
+**pre-commit** (detector modules only, about a second per thousand lines; nothing is written to the repository):
+
+```yaml
+- repo: https://github.com/<owner>/vulnflow
+  rev: v0.8.0
+  hooks: [{id: vulnflow}]
+```
+
+**Development**: `uv sync --extra dev` installs the pinned versions from `uv.lock`; CI runs `ruff check`,
+`mypy` (core modules), the tests on Python 3.11 to 3.13 with coverage, a wheel build and a self-scan.
+
 ## Results
 
 * Lab target: the 3 seeded weaknesses (CWE-22, CWE-78, CWE-502) are found as sinks with flows

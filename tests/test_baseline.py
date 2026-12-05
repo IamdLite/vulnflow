@@ -2,6 +2,7 @@
 import json
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -139,3 +140,30 @@ def test_cli_baseline_then_only_new_findings_fail_the_build(workspace, capsys):
 def test_cli_diff_base_needs_git(workspace, capsys):
     assert run(workspace, "hunt", "tinyarchive", "-t", "modules", "--offline", "--diff-base", "main") == 2
     assert "--diff-base main" in capsys.readouterr().err
+
+
+def test_precommit_hook_fails_only_on_new_code(tmp_path, monkeypatch, capsys):
+    from vulnflow import precommit
+    (tmp_path / "app.py").write_text("import os\n\n\ndef old(cmd):\n    os.system('ls ' + cmd)\n")
+    git(tmp_path, "init", "-q", "-b", "main")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "base")
+    monkeypatch.chdir(tmp_path)
+    assert precommit.main(["--fail-on", "low"]) == 0                    # the old sink is not in the change
+    with (tmp_path / "app.py").open("a") as fh:
+        fh.write("\n\ndef new(cmd):\n    os.system('rm ' + cmd)\n")
+    assert precommit.main(["--fail-on", "low"]) == 1
+    assert not list(tmp_path.glob(".vulnflow*"))                        # nothing left in the repository
+    monkeypatch.chdir(tmp_path.parent)
+    assert precommit.main([]) == 2                                      # not a git repository
+
+
+def test_findings_json_matches_the_published_schema(workspace, capsys):
+    import jsonschema
+    schema = json.loads((Path(bl.__file__).parent / "schemas" / "findings.schema.json").read_text())
+    assert run(workspace, "hunt", "tinyarchive", "-t", "modules", "--offline") == 0
+    capsys.readouterr()
+    assert run(workspace, "findings", "tinyarchive", "--json", "--all") == 0
+    doc = json.loads(capsys.readouterr().out)
+    jsonschema.validate(doc, schema)
+    assert doc["findings"] and doc["findings"][0]["priority"] >= doc["findings"][-1]["priority"]

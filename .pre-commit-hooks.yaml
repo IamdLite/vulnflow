@@ -1,0 +1,12 @@
+# Use from another repository's .pre-commit-config.yaml:
+#   - repo: https://github.com/<owner>/vulnflow
+#     rev: v0.8.0
+#     hooks: [{id: vulnflow}]
+- id: vulnflow
+  name: vulnflow (new findings in staged code)
+  description: fail the commit when the staged changes add a finding of high severity or more
+  entry: vulnflow-precommit
+  language: python
+  additional_dependencies: []
+  pass_filenames: false
+  types_or: [python, javascript, ts]

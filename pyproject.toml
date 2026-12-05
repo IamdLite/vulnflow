@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vulnflow"
-version = "0.7.0"
+version = "0.8.0.dev0"
 description = "Open-source pipeline for responsible CVE discovery: target selection, multi-tool analysis, sandboxed canary PoCs, advisories and coordinated disclosure."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -20,6 +20,7 @@ dev = ["pytest>=8", "pytest-asyncio>=0.23", "pytest-cov>=5", "ruff>=0.8", "mypy>
 
 [project.scripts]
 vulnflow = "vulnflow.cli:run"
+vulnflow-precommit = "vulnflow.precommit:main"
 
 [tool.setuptools]
 packages = ["vulnflow", "vulnflow.adapters", "vulnflow.exporters", "vulnflow.modules"]
@@ -65,7 +66,7 @@ files = [
   "vulnflow/models.py", "vulnflow/store.py", "vulnflow/scope.py", "vulnflow/ranker.py", "vulnflow/normalize.py",
   "vulnflow/triage.py", "vulnflow/baseline.py", "vulnflow/hunt.py", "vulnflow/known.py", "vulnflow/advisory.py",
   "vulnflow/disclosure.py", "vulnflow/verify.py", "vulnflow/workflow.py", "vulnflow/cvss_util.py",
-  "vulnflow/adapters", "vulnflow/exporters",
+  "vulnflow/precommit.py", "vulnflow/adapters", "vulnflow/exporters",
 ]
 
 [tool.coverage.run]

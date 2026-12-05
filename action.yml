@@ -1,0 +1,59 @@
+name: VulnFlow
+description: >
+  Hunt a Python/JS project for injection, path traversal, SSRF, deserialisation and ReDoS weaknesses. In a pull request
+  only code the pull request changed is reported, findings accepted in .vulnflow-baseline.json are left out, and the
+  results go to GitHub code scanning as SARIF.
+branding: {icon: shield, color: purple}
+inputs:
+  path:
+    description: directory to scan, relative to the repository root
+    default: "."
+  fail-on:
+    description: fail if a reported finding has this severity or higher (none | info | low | medium | high | critical)
+    default: high
+  tools:
+    description: analysers (comma-separated); empty = the default set
+    default: "modules,semgrep,bandit"
+  diff-base:
+    description: git ref to compare with; default in a pull request = its base branch, elsewhere = report everything
+    default: ""
+  upload-sarif:
+    description: upload the results to GitHub code scanning (needs security-events write permission)
+    default: "true"
+  version:
+    description: VulnFlow version to install (a pip requirement specifier, e.g. ==0.8.0)
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with: {python-version: "3.12"}
+    - shell: bash
+      run: pip install --quiet "vulnflow[analysers]${{ inputs.version }}"
+    - id: scan
+      shell: bash
+      env:
+        VF_PATH: ${{ inputs.path }}
+        VF_FAIL: ${{ inputs.fail-on }}
+        VF_TOOLS: ${{ inputs.tools }}
+        VF_BASE: ${{ inputs.diff-base }}
+        GH_BASE: ${{ github.base_ref }}
+      run: |
+        set -u
+        scope="$RUNNER_TEMP/vulnflow-scope.yml"
+        printf 'researcher: github-actions <noreply@github.com>\npolicy_accepted: vulnflow-cvd-1.0\ntargets:\n  - {name: repo, source: %s}\n' \
+          "$GITHUB_WORKSPACE/$VF_PATH" > "$scope"
+        base="$VF_BASE"
+        if [ -z "$base" ] && [ -n "$GH_BASE" ]; then git fetch --quiet origin "$GH_BASE"; base="origin/$GH_BASE"; fi
+        args=(--tools "$VF_TOOLS" --offline --fail-on "$VF_FAIL")
+        [ -n "$base" ] && args+=(--diff-base "$base")
+        rc=0
+        vulnflow --plain --scope "$scope" hunt repo "${args[@]}" || rc=$?
+        vulnflow --plain --scope "$scope" export sarif --target repo -o "$RUNNER_TEMP/vulnflow.sarif"
+        echo "sarif=$RUNNER_TEMP/vulnflow.sarif" >> "$GITHUB_OUTPUT"
+        echo "rc=$rc" >> "$GITHUB_OUTPUT"
+    - if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v3
+      with: {sarif_file: "${{ steps.scan.outputs.sarif }}", category: vulnflow}
+    - shell: bash
+      run: exit ${{ steps.scan.outputs.rc }}

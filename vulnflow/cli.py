@@ -929,6 +929,8 @@ def findings(ctx: typer.Context, target: Optional[str] = typer.Argument(None),
              bug_class: Optional[str] = typer.Option(None, "--class", help="bug class, e.g. ssrf (see `discover`)"),
              tool: Optional[str] = typer.Option(None, "--tool", help="only findings this analyser reported"),
              ids: bool = typer.Option(False, "--ids", help="print ids only (for scripts)"),
+             as_json: bool = typer.Option(False, "--json", help="machine-readable, schema vulnflow-findings/1 "
+                                          "(vulnflow/schemas/findings.schema.json)"),
              limit: int = typer.Option(0, "--limit", "-n")):
     """List the triage queue."""
     fs = ws(ctx).store.findings(target)
@@ -937,6 +939,12 @@ def findings(ctx: typer.Context, target: Optional[str] = typer.Argument(None),
             and (not cwe or cwe.upper() in f.cwe) and (not bug_class or bool(_class(bug_class) & set(f.cwe))) and (not tool or tool in f.tools)]
     if ids:
         print("\n".join(f.id for f in rows[:limit or None]))
+        return
+    if as_json:
+        from . import __version__
+        rows = sorted(rows, key=lambda f: -f.priority)[:limit or None]
+        print(json.dumps({"schema": "vulnflow-findings/1", "tool": f"vulnflow {__version__}", "target": target,
+                          "findings": [f.to_dict() for f in rows]}, indent=2))
         return
     ui.console.print(ui.findings_table(rows, limit or None))
     hidden = len(fs) - len(rows)
