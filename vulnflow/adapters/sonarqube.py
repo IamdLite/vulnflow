@@ -125,7 +125,10 @@ class SonarQubeAdapter(Adapter):
             ok_codes=(0,), timeout=3600, workdir="/usr/src",
             env={"SONAR_HOST_URL": cfg["url"], "SONAR_TOKEN": cfg["token"], "SONAR_USER_HOME": "/out/sonar-home"})
         tools.run(self.spec, inv)
-        task = re.search(r"ceTaskId=(\S+)", (out_dir / "scannerwork" / "report-task.txt").read_text()).group(1)
+        m = re.search(r"ceTaskId=(\S+)", (out_dir / "scannerwork" / "report-task.txt").read_text())
+        if m is None:
+            raise RuntimeError("the SonarQube scanner wrote no analysis task id (report-task.txt)")
+        task = m.group(1)
         deadline = time.time() + self.poll_timeout
         while True:
             status = self._api("/api/ce/task", id=task)["task"]["status"]

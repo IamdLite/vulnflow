@@ -52,7 +52,6 @@ class CodeQLAdapter(SarifImportAdapter):
     def __init__(self, language: str | None = None, library_mode: bool = True):
         self.language = language
         self.library_mode = library_mode and os.environ.get("VULNFLOW_CODEQL_LIBRARY_MODE", "1") != "0"
-        self.path = None
 
     def execute(self, root: Path, out_dir: Path) -> str:
         langs = [self.language] if self.language else detect_languages(root)
