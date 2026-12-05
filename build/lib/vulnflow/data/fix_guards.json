@@ -1,0 +1,610 @@
+{
+ "schema": "vulnflow-fix-guards/1",
+ "set": "tuning",
+ "cases": 294,
+ "cases_with_a_diff": 106,
+ "min_projects": 2,
+ "classes": {
+  "xxe": [
+   {
+    "element": "kw:resolve_entities=False",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "fonttools/fonttools",
+     "guardrails-ai/guardrails"
+    ],
+    "cases": [
+     "GHSA-6673-4983-2vx5",
+     "GHSA-f8hx-f4xw-c646"
+    ]
+   }
+  ],
+  "code-injection": [
+   {
+    "element": "method:startswith",
+    "fixes": 4,
+    "projects": 3,
+    "repos": [
+     "gitpython-developers/gitpython",
+     "keras-team/keras",
+     "salesforceairesearch/uni2ts"
+    ],
+    "cases": [
+     "GHSA-239g-whfq-7xj9",
+     "GHSA-48g7-3x6r-xfhp",
+     "GHSA-7x99-8x99-xc54"
+    ]
+   },
+   {
+    "element": "call:warnings.warn",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "dynaconf/dynaconf",
+     "intake/intake"
+    ],
+    "cases": [
+     "GHSA-37g4-qqqv-7m99",
+     "GHSA-pxrr-hq57-q35p"
+    ]
+   }
+  ],
+  "path-traversal": [
+   {
+    "element": "raise:ValueError",
+    "fixes": 9,
+    "projects": 7,
+    "repos": [
+     "djunekz/termux-sync",
+     "haris-musa/excel-mcp-server",
+     "microsoft/prompty",
+     "posit-dev/py-shiny",
+     "preferredai/cornac",
+     "python-babel/babel",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-47c3-hpmg-7j6p",
+     "GHSA-76hw-p97h-883f",
+     "GHSA-h4m5-qpfp-3mpv",
+     "GHSA-j98m-w3xp-9f56",
+     "GHSA-rrh3-cwwj-g5mg",
+     "GHSA-wxhm-2mq7-7697"
+    ]
+   },
+   {
+    "element": "method:startswith",
+    "fixes": 6,
+    "projects": 5,
+    "repos": [
+     "djunekz/termux-sync",
+     "labs64/netlicensing-mcp",
+     "lektor/lektor",
+     "preferredai/cornac",
+     "ulab-uiuc/tiny-scientist"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-hxpf-9xvq-wph8",
+     "GHSA-rrgf-hcr9-jq6h",
+     "GHSA-rrh3-cwwj-g5mg",
+     "GHSA-wv28-7fpw-fj49"
+    ]
+   },
+   {
+    "element": "method:resolve",
+    "fixes": 6,
+    "projects": 5,
+    "repos": [
+     "djunekz/termux-sync",
+     "elyin/gemini-bridge",
+     "jupyter-lsp/jupyterlab-lsp",
+     "microsoft/prompty",
+     "posit-dev/py-shiny"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-47c3-hpmg-7j6p",
+     "GHSA-4qhp-652w-c22x",
+     "GHSA-c5px-58j2-7fqp",
+     "GHSA-wxhm-2mq7-7697"
+    ]
+   },
+   {
+    "element": "const:/",
+    "fixes": 5,
+    "projects": 4,
+    "repos": [
+     "djunekz/termux-sync",
+     "labs64/netlicensing-mcp",
+     "lektor/lektor",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-76hw-p97h-883f",
+     "GHSA-hxpf-9xvq-wph8",
+     "GHSA-wv28-7fpw-fj49"
+    ]
+   },
+   {
+    "element": "kw:filter='data'",
+    "fixes": 4,
+    "projects": 3,
+    "repos": [
+     "djunekz/termux-sync",
+     "preferredai/cornac",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-76hw-p97h-883f",
+     "GHSA-rrh3-cwwj-g5mg"
+    ]
+   },
+   {
+    "element": "method:split",
+    "fixes": 4,
+    "projects": 4,
+    "repos": [
+     "graphify-labs/graphify",
+     "labs64/netlicensing-mcp",
+     "lektor/lektor",
+     "nasa-ammos/ait-gui"
+    ],
+    "cases": [
+     "GHSA-hxpf-9xvq-wph8",
+     "GHSA-jrjx-9jjw-747m",
+     "GHSA-pcc4-rvhr-2pr8",
+     "GHSA-wv28-7fpw-fj49"
+    ]
+   },
+   {
+    "element": "call:pathlib.Path",
+    "fixes": 4,
+    "projects": 3,
+    "repos": [
+     "djunekz/termux-sync",
+     "microsoft/prompty",
+     "nasa-ammos/ait-gui"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-jrjx-9jjw-747m",
+     "GHSA-wxhm-2mq7-7697"
+    ]
+   },
+   {
+    "element": "call:resolve",
+    "fixes": 4,
+    "projects": 3,
+    "repos": [
+     "djunekz/termux-sync",
+     "elyin/gemini-bridge",
+     "nasa-ammos/ait-gui"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-c5px-58j2-7fqp",
+     "GHSA-jrjx-9jjw-747m"
+    ]
+   },
+   {
+    "element": "const:\\",
+    "fixes": 4,
+    "projects": 3,
+    "repos": [
+     "djunekz/termux-sync",
+     "labs64/netlicensing-mcp",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-76hw-p97h-883f",
+     "GHSA-hxpf-9xvq-wph8"
+    ]
+   },
+   {
+    "element": "call:os.path.commonpath",
+    "fixes": 3,
+    "projects": 3,
+    "repos": [
+     "dbt-labs/dbt-common",
+     "haris-musa/excel-mcp-server",
+     "jrspruitt/ubi_reader"
+    ],
+    "cases": [
+     "GHSA-j98m-w3xp-9f56",
+     "GHSA-vp2x-3mc3-3cj4",
+     "GHSA-w75w-9qv4-j5xj"
+    ]
+   },
+   {
+    "element": "call:os.path.realpath",
+    "fixes": 3,
+    "projects": 3,
+    "repos": [
+     "haris-musa/excel-mcp-server",
+     "jrspruitt/ubi_reader",
+     "preferredai/cornac"
+    ],
+    "cases": [
+     "GHSA-j98m-w3xp-9f56",
+     "GHSA-rrh3-cwwj-g5mg",
+     "GHSA-vp2x-3mc3-3cj4"
+    ]
+   },
+   {
+    "element": "method:extract",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "djunekz/termux-sync",
+     "preferredai/cornac"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-rrh3-cwwj-g5mg"
+    ]
+   },
+   {
+    "element": "method:strip",
+    "fixes": 3,
+    "projects": 3,
+    "repos": [
+     "lektor/lektor",
+     "triaxtec/openapi-python-client",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-76hw-p97h-883f",
+     "GHSA-7wgr-7666-7pwj",
+     "GHSA-wv28-7fpw-fj49"
+    ]
+   },
+   {
+    "element": "call:os.path.abspath",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "nvbn/thefuck",
+     "ulab-uiuc/tiny-scientist"
+    ],
+    "cases": [
+     "GHSA-8wwf-2644-f8x4",
+     "GHSA-rrgf-hcr9-jq6h"
+    ]
+   },
+   {
+    "element": "call:os.path.basename",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "djunekz/termux-sync",
+     "python-babel/babel"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-h4m5-qpfp-3mpv"
+    ]
+   },
+   {
+    "element": "method:relative_to",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "djunekz/termux-sync",
+     "elyin/gemini-bridge"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-c5px-58j2-7fqp"
+    ]
+   },
+   {
+    "element": "call:os.path.isabs",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "djunekz/termux-sync",
+     "haris-musa/excel-mcp-server"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-j98m-w3xp-9f56"
+    ]
+   },
+   {
+    "element": "method:isblk",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "djunekz/termux-sync",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-76hw-p97h-883f"
+    ]
+   },
+   {
+    "element": "method:ischr",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "djunekz/termux-sync",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-76hw-p97h-883f"
+    ]
+   },
+   {
+    "element": "method:isfifo",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "djunekz/termux-sync",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-76hw-p97h-883f"
+    ]
+   },
+   {
+    "element": "method:islnk",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "djunekz/termux-sync",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-76hw-p97h-883f"
+    ]
+   },
+   {
+    "element": "method:issym",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "djunekz/termux-sync",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-76hw-p97h-883f"
+    ]
+   },
+   {
+    "element": "method:replace",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "djunekz/termux-sync",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-259w-wmqg-fp76",
+     "GHSA-76hw-p97h-883f"
+    ]
+   },
+   {
+    "element": "call:os.rmdir",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "preferredai/cornac",
+     "takluyver/pyxdg"
+    ],
+    "cases": [
+     "GHSA-7372-q459-jxhr",
+     "GHSA-rrh3-cwwj-g5mg"
+    ]
+   },
+   {
+    "element": "method:getmembers",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "preferredai/cornac",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-76hw-p97h-883f",
+     "GHSA-rrh3-cwwj-g5mg"
+    ]
+   },
+   {
+    "element": "method:is_relative_to",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "microsoft/prompty",
+     "nasa-ammos/ait-gui"
+    ],
+    "cases": [
+     "GHSA-jrjx-9jjw-747m",
+     "GHSA-wxhm-2mq7-7697"
+    ]
+   },
+   {
+    "element": "method:match",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "graphify-labs/graphify",
+     "python-babel/babel"
+    ],
+    "cases": [
+     "GHSA-h4m5-qpfp-3mpv",
+     "GHSA-pcc4-rvhr-2pr8"
+    ]
+   },
+   {
+    "element": "const:\u0000",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "haris-musa/excel-mcp-server",
+     "wkentaro/gdown"
+    ],
+    "cases": [
+     "GHSA-76hw-p97h-883f",
+     "GHSA-j98m-w3xp-9f56"
+    ]
+   }
+  ],
+  "deserialisation": [
+   {
+    "element": "call:yaml.safe_load",
+    "fixes": 3,
+    "projects": 2,
+    "repos": [
+     "oisf/suricata-update",
+     "tenable/integration-jira-cloud"
+    ],
+    "cases": [
+     "GHSA-7c4h-w765-6pwg",
+     "GHSA-8278-88vv-x98r"
+    ]
+   },
+   {
+    "element": "raise:ValueError",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "iterative/datachain",
+     "skops-dev/skops"
+    ],
+    "cases": [
+     "GHSA-378x-6p4f-8jgm",
+     "GHSA-6px8-mr29-cj4r"
+    ]
+   }
+  ],
+  "prototype-pollution": [
+   {
+    "element": "method:endswith",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "adamghill/django-unicorn",
+     "mesop-dev/mesop"
+    ],
+    "cases": [
+     "GHSA-f3mf-hm6v-jfhh",
+     "GHSA-g9wf-5777-gq43"
+    ]
+   },
+   {
+    "element": "method:startswith",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "adamghill/django-unicorn",
+     "mesop-dev/mesop"
+    ],
+    "cases": [
+     "GHSA-f3mf-hm6v-jfhh",
+     "GHSA-g9wf-5777-gq43"
+    ]
+   }
+  ],
+  "ssrf": [
+   {
+    "element": "raise:ValueError",
+    "fixes": 4,
+    "projects": 4,
+    "repos": [
+     "internlm/lmdeploy",
+     "misp/misp-modules",
+     "sooperset/mcp-atlassian",
+     "taxiiproject/libtaxii"
+    ],
+    "cases": [
+     "GHSA-6w67-hwm5-92mq",
+     "GHSA-7r34-79r5-rcc9",
+     "GHSA-836c-xg97-8p4h",
+     "GHSA-fhq3-2gf3-8f3j"
+    ]
+   },
+   {
+    "element": "call:urllib.parse.urlparse",
+    "fixes": 4,
+    "projects": 4,
+    "repos": [
+     "internlm/lmdeploy",
+     "misp/misp-modules",
+     "mvantellingen/python-zeep",
+     "pipeboard-co/meta-ads-mcp"
+    ],
+    "cases": [
+     "GHSA-45gf-fjxp-cjpq",
+     "GHSA-4cc2-g9w2-fhf6",
+     "GHSA-6w67-hwm5-92mq",
+     "GHSA-fhq3-2gf3-8f3j"
+    ]
+   },
+   {
+    "element": "call:ipaddress.ip_address",
+    "fixes": 3,
+    "projects": 3,
+    "repos": [
+     "dmunozv04/isponsorblocktv",
+     "internlm/lmdeploy",
+     "pipeboard-co/meta-ads-mcp"
+    ],
+    "cases": [
+     "GHSA-45gf-fjxp-cjpq",
+     "GHSA-56v3-jrq2-4q9m",
+     "GHSA-6w67-hwm5-92mq"
+    ]
+   },
+   {
+    "element": "call:socket.getaddrinfo",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "internlm/lmdeploy",
+     "pipeboard-co/meta-ads-mcp"
+    ],
+    "cases": [
+     "GHSA-45gf-fjxp-cjpq",
+     "GHSA-6w67-hwm5-92mq"
+    ]
+   },
+   {
+    "element": "method:lower",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "linuxfabrik/lib",
+     "opencve/opencve"
+    ],
+    "cases": [
+     "GHSA-4jc5-g844-4x33",
+     "GHSA-ch3g-4xvr-674q"
+    ]
+   },
+   {
+    "element": "call:json.loads",
+    "fixes": 2,
+    "projects": 2,
+    "repos": [
+     "misp/misp-modules",
+     "netflix/lemur"
+    ],
+    "cases": [
+     "GHSA-fhq3-2gf3-8f3j",
+     "GHSA-xpmj-wjcp-6pww"
+    ]
+   }
+  ]
+ }
+}

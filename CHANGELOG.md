@@ -30,7 +30,8 @@ sealed set is drawn):
   that pass every check on the path (regular expressions, `replace()` sanitisers, prefix and containment checks,
   `commonpath`, `realpath`) and reach the sink in a dangerous form. Code it cannot model ends the path, so it stays
   silent instead of guessing. Classes: path traversal (including archive members and `extractall` without a filter),
-  shell and argument injection, SQL, code, template, SSRF, open redirect, XSS, deserialisation.
+  shell and argument injection, SQL, code, template, SSRF, open redirect, XSS, deserialisation. Tuning set: the CVE
+  is proven in the fixed function for 25 of 293 cases, with 585 findings in all (2.0 per project).
 * **Witness replay**: `certain` (and `hunt -t certain,prove`) runs every witness against the real function in the
   no-network sandbox. Signals `witness confirmed` / `witness held`.
 * **Patch verification**: `vulnflow fixcheck COMMIT_URL` rebuilds the code before and after a fix (changed files plus

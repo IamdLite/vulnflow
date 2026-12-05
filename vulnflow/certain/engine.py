@@ -287,6 +287,7 @@ class Report:
     entry_lines: tuple = (0, 0)
 
 
+MAX_OPAQUE_FORKS = 3        # input-dependent conditions explored both ways on one path; more ends the path
 WEB_DECOS = {"route", "get", "post", "put", "patch", "delete", "api_view", "websocket", "view_config", "expose",
              "api_route", "head", "options"}
 
@@ -623,6 +624,9 @@ class Engine:
         if c is None:
             raise Stop("check not modelled: " + ast.unparse(test)[:80])
         line = getattr(test, "lineno", 0)
+        if isinstance(c, str) and c.startswith("(input-dependent)") \
+                and sum(x.startswith("line ") and "(input-dependent)" in x for x in s.assume) >= MAX_OPAQUE_FORKS:
+            raise Stop("check not modelled (too many input-dependent conditions): " + c[18:80])
         if isinstance(c, str):        # environment condition: both outcomes are possible
             a, b = s, s.fork()
             a.assume.append(f"line {line}: {c} is true")

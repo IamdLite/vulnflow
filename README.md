@@ -200,10 +200,11 @@ silent instead of guessing. Every assumption it makes ("line 418: the config fla
 witness. By default each witness is then replayed against the real function in the no-network sandbox. A witness that
 works there gets `witness confirmed`; one that does not gets `witness held`.
 
-On the 293 tuning cases certain mode reports 561 findings (1.9 per project, against a median of 65 for the full
-hunt). It proves the CVE in the fixed function for 21 of them: SQL 5/13, deserialisation 5/19, path traversal 7/66,
-code injection 2/27, open redirect 2/23, and none yet for command injection, SSRF, XSS or XXE. It is a precision tool,
-not a recall tool: adding its findings to the full hunt leaves the cross-validated top 10 at 44.6 %.
+On the 293 tuning cases certain mode reports 585 findings (2.0 per project, against a median of 65 for the full
+hunt). It proves the CVE in the fixed function for 25 of them: SQL 5/13, deserialisation 5/19, path traversal 9/66,
+open redirect 3/23, code injection 2/27, command injection 1/19, and none yet for SSRF, XSS or XXE. It is a precision
+tool, not a recall tool: adding its findings to the full hunt left the cross-validated top 10 at 44.6 % (measured with
+the version that proved 21).
 
 **Patch verification.** `vulnflow fixcheck COMMIT_URL` rebuilds the code just before and just after a security fix:
 the changed files and the project modules they import, read from GitHub. It then runs certain mode on the functions
