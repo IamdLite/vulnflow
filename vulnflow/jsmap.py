@@ -25,6 +25,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .adapters.base import inside
 from .codemap import CodeMap, EntryPoint, Flow, SinkUse, SourceUse
 
 JS_EXT = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts")
@@ -286,6 +287,8 @@ class Analyzer:
                 continue
             rel = p.relative_to(self.root).as_posix()
             if SKIP_DIRS.intersection(Path(rel).parts[:-1]) or TEST_RE.search(rel):
+                continue
+            if p.is_symlink() and inside(self.root, rel) is None:          # untrusted repo: never read outside it
                 continue
             try:
                 if p.stat().st_size > MAX_FILE:

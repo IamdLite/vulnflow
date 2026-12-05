@@ -14,6 +14,9 @@ Making the output usable by a team; scanning and ranking are unchanged, so bench
 * GitHub Action (`action.yml`) and pre-commit hook (`vulnflow-precommit`).
 * `bench run --paired`: hunts the fixed revision too; reports the pair-correct rate (found before the fix, silent in
   the fixed functions after it) and findings per 1,000 lines.
+* Hardening: paths reported by analysers and plugins, and symlinks in the target, can no longer make VulnFlow read
+  files outside the target (`adapters.base.inside`); opt-in gVisor runtime (`VULNFLOW_DOCKER_RUNTIME=runsc`);
+  docs/THREAT_MODEL.md.
 * Engineering: `uv.lock`, ruff (pyflakes, bugbear, security rules) and mypy on the core modules in CI, a
   Python 3.11-3.13 test matrix with coverage, a wheel build check.
 

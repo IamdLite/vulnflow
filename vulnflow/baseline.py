@@ -35,8 +35,10 @@ _HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 def _lines(root: Path, rel: str, cache: dict[str, list[str]]) -> list[str]:
     if rel not in cache:
+        from .adapters.base import inside
+        p = inside(root, rel)
         try:
-            cache[rel] = (root / rel).read_text(encoding="utf-8", errors="replace").splitlines()
+            cache[rel] = p.read_text(encoding="utf-8", errors="replace").splitlines() if p else []
         except OSError:
             cache[rel] = []
     return cache[rel]

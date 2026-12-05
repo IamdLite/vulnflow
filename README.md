@@ -289,6 +289,8 @@ steps:
   hooks: [{id: vulnflow}]
 ```
 
+**Security of the tool itself**: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) (untrusted repositories, the sandbox, optional gVisor with `VULNFLOW_DOCKER_RUNTIME=runsc`).
+
 **Development**: `uv sync --extra dev` installs the pinned versions from `uv.lock`; CI runs `ruff check`,
 `mypy` (core modules), the tests on Python 3.11 to 3.13 with coverage, a wheel build and a self-scan.
 

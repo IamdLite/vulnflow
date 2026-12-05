@@ -544,9 +544,12 @@ class Analyzer:
 
     # -- loading -----------------------------------------------------------------------------------
     def load(self, include_tests: bool = False) -> None:
+        from .adapters.base import inside
         for path in sorted(self.root.rglob("*.py")):
             rel = path.relative_to(self.root).as_posix()
             if SKIP_DIRS.intersection(path.relative_to(self.root).parts[:-1]):
+                continue
+            if path.is_symlink() and inside(self.root, rel) is None:      # untrusted repo: never read outside it
                 continue
             if not include_tests and TEST_RE.search(rel):
                 continue
