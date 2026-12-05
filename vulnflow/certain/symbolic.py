@@ -287,6 +287,8 @@ def injection(v: Val, lang: str):
     if tp is None:
         return None
     before, t = tp
+    if not z3.is_expr(t):
+        return None
     q = quote_state(before)
     payload = {
         "sh": q + ";vf_canary;" + ("#" if q else ""),

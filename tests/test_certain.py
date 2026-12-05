@@ -16,7 +16,7 @@ from vulnflow.certain import regex as crx  # noqa: E402
 BASE = "/srv/data"
 
 SRC = r'''
-import os, re, subprocess, tarfile
+import html, os, re, subprocess, tarfile
 from flask import request, redirect
 BASE = "/srv/data"
 
@@ -105,6 +105,15 @@ def unpack_patched(archive, dest):
         tar._extract_member = guarded
         tar.extractall(dest)
 
+def render_error(text):
+    return '<div class="error"><pre>' + text + "</pre></div>\n"
+
+def render_attr(key, value):
+    return f'{key}="{value}"'
+
+def render_escaped(text):
+    return '<pre>' + html.escape(text) + '</pre>'
+
 def unpack_loop_checked(archive, dest):
     with tarfile.open(archive) as tar:
         for m in tar.getmembers():
@@ -151,7 +160,7 @@ def test_path_traversal_and_the_replace_bypass_are_proven(found):
 def test_real_checks_keep_it_silent(found):
     fs, _ = found
     for fn in ("read_guard", "read_regex", "read_basename", "ping", "find_user_int", "find_user_bound", "go_safe",
-               "unpack_checked", "run_tool", "unpack_patched", "unpack_loop_checked"):
+               "unpack_checked", "run_tool", "unpack_patched", "unpack_loop_checked", "render_escaped"):
         assert fn not in fs, fs.get(fn) and fs[fn].message
 
 
@@ -173,6 +182,15 @@ def test_open_redirect_past_a_leading_slash_check_from_request_data(found):
     f = fs["go"]
     w = f.flow["witness"]["request:args.next"]
     assert w.startswith("/") and w[1] in "/\\" and f.confidence == "high"
+
+
+def test_renderers_that_return_unescaped_markup_are_xss(found):
+    fs, _ = found
+    for fn, build in (("render_error", lambda w: '<div class="error"><pre>' + w.get("text", "") + "</pre></div>"),
+                      ("render_attr", lambda w: f'{w.get("key", "k")}="{w.get("value", "v")}"')):
+        f = fs[fn]
+        w = {k.split(":", 1)[1]: v for k, v in f.flow["witness"].items()}
+        assert f.cwe == ["CWE-79"] and "<vf-xss>" in build(w), (fn, w)
 
 
 def test_archive_member_names_are_attacker_data(found):

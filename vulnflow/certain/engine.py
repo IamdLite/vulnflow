@@ -287,6 +287,11 @@ class Report:
     entry_lines: tuple = (0, 0)
 
 
+HTML_FN = __import__("re").compile(r"(html|render|markup|widget|_tag$|^tag_|attrs?_str|to_html|as_html|snippet|badge|"
+                                  r"link_to|format_(link|cell|value|html)|block_|inline_)", __import__("re").I)
+HTML_MOD = __import__("re").compile(r"(templatetags|renderers?|widgets?|markdown|html)[^/]*\.py$|/(templatetags|renderers?|widgets)/",
+                                   __import__("re").I)
+HTML_TEXT = __import__("re").compile(r"<[a-zA-Z!/]|=[\"']|[\"']\s*/?>")
 MAX_OPAQUE_FORKS = 3        # input-dependent conditions explored both ways on one path; more ends the path
 WEB_DECOS = {"route", "get", "post", "put", "patch", "delete", "api_view", "websocket", "view_config", "expose",
              "api_route", "head", "options"}
@@ -328,6 +333,11 @@ class Engine:
                     if name in SINK_NAMES or last in SINK_LAST:
                         sinkish = True
                     callees.append((name, cls))
+            if not sinkish and (HTML_FN.search(fn.name) or HTML_MOD.search(mod.rel)):
+                # a renderer whose return value is markup (the returned-HTML sink in analyse())
+                sinkish = any(isinstance(n, ast.Return) and n.value is not None for n in ast.walk(fn)) and any(
+                    isinstance(n, ast.Constant) and isinstance(n.value, str) and HTML_TEXT.search(n.value)
+                    for n in ast.walk(fn))
             direct[id(fn)] = sinkish
             calls[id(fn)] = [(mod, c) for c in callees]
         reach = dict(direct)
@@ -440,11 +450,24 @@ class Engine:
             return
         except (RecursionError, z3.Z3Exception):
             return
+        try:
+            self._returned_markup(mod, fn, frame, outs, web)
+        except (Budget, Stop, RecursionError, z3.Z3Exception):
+            return
+
+    def _returned_markup(self, mod, fn, frame, outs, web: bool) -> None:
         if web:
             for s in outs:
                 if s.ret is not None and s.ret.kind == "str" and s.ret.tainted:
                     self.check(SINKS["xss"], injection(s.ret, "html"), s, frame, fn.body[-1] if fn.body else fn, s.ret,
                                "returned as the response body")
+        elif HTML_FN.search(fn.name) or HTML_MOD.search(mod.rel):
+            # a renderer / widget / template tag: its return value is markup that callers insert into pages as it is
+            for s in outs:
+                r = s.ret
+                if r is not None and r.kind == "str" and r.tainted and HTML_TEXT.search(literal_text(r)):
+                    self.check(SINKS["xss"], injection(r, "html"), s, frame, fn.body[-1] if fn.body else fn, r,
+                               f"returned as HTML markup by {fn.name}()")
 
     # ----------------------------------------------------------------------- statements
     def tick(self):
