@@ -676,6 +676,14 @@ def bench_summary(data: dict) -> Group:
         t.add_row(f"function, in top {k}", f"{v}%", f"[dim]{extra}[/]")
     for k, v in (s.get("class_top") or {}).items():
         t.add_row(f"function, top {k} of its class", f"{v}%", "")
+    if s.get("median_findings_per_kloc"):
+        t.add_row("code findings per 1,000 lines", f"{s['median_findings_per_kloc']}", "[dim]median over cases[/]")
+    if s.get("paired"):
+        pr = s["paired"]
+        t.add_row("pair-correct: found, silent after the fix", f"{pr['pair_correct']}%",
+                  f"[dim]95% CI {pr['ci_pair_correct'][0]}-{pr['ci_pair_correct'][1]}%, {pr['cases']} cases[/]")
+        t.add_row("found, but still flagged after the fix", f"{pr['flagged_after_fix_of_found']}%",
+                  "[dim]of the found cases: false positives on the fixed code[/]")
     if s.get("failed_tools"):
         t.add_row("[warn]analysers without a result[/]", ", ".join(f"{k} in {v}" for k, v in s["failed_tools"].items()), "")
     c = Table(box=box.SIMPLE_HEAD, header_style="dim", pad_edge=False, title="by bug class", title_justify="left",

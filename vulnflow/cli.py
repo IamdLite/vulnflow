@@ -25,7 +25,7 @@ import typer
 from . import __version__, disclosure, hunt as hunt_engine, installer, normalize, plugins, triage, ui, verify
 from . import known as kn
 from . import tools as toolreg
-from .models import TriageStatus
+from .models import Severity, TriageStatus
 from .scope import SCOPE_TEMPLATE, ScopeError
 from .targets import rank_targets
 from .workflow import Workspace
@@ -618,9 +618,25 @@ def targets_add(ctx: typer.Context, package: str, repo: str = typer.Option("", h
 
 # =============================================================================== hunt
 def _hunt(w: Workspace, target: str, tool_names: list[str], semgrep_config, sarif, known, show: int,
-          known_check: bool = True) -> None:
+          known_check: bool = True, baseline_file: str = "auto", diff_base: str = "", fail_on: str = "none") -> None:
+    from . import baseline as bl
     root = w.root(target, "hunt")
     published = json.loads(Path(known).read_text()) if known else None
+    if fail_on != "none" and fail_on not in {s.value for s in Severity}:
+        raise click.BadParameter(f"--fail-on must be none or one of {', '.join(s.value for s in Severity)}")
+    base = None
+    if baseline_file != "none":
+        bpath = bl.default_path(root) if baseline_file == "auto" else Path(baseline_file)
+        if bpath.is_file():
+            base = bl.load(bpath)
+        elif baseline_file != "auto":
+            raise click.BadParameter(f"baseline file not found: {bpath}")
+    changed = None
+    if diff_base:
+        try:
+            changed = bl.changed_lines(root, diff_base)
+        except RuntimeError as exc:
+            raise click.UsageError(f"--diff-base {diff_base}: {exc}") from exc
     known_check = known_check and not installer.offline()
     if ui.animated():
         ui.banner(f"hunt {target}")
@@ -632,10 +648,19 @@ def _hunt(w: Workspace, target: str, tool_names: list[str], semgrep_config, sari
         print(f"hunting {target} with {', '.join(tool_names)}")
         res = hunt_engine.run(target, root, w.home, w.store, tool_names, ui.PlainEvents(), semgrep_config, sarif,
                               published, known_check=known_check)
+    flt = bl.apply(res.findings, root, base, changed)
+    w.store.upsert_findings(res.findings)                       # persist Finding.suppressed
     w.scope.audit("hunt-done", target, run=res.run_id, **res.funnel)
     ui.console.print(ui.funnel(res))
+    if base is not None or changed is not None or flt.inline:
+        scope_note = f" (changed since {diff_base})" if diff_base else ""
+        ui.console.print(ui.Text(f"queue{scope_note}: {flt.summary()}"
+                                 + (f" · baseline {base.path}" if base is not None else ""), style="dim"))
+    for f in flt.no_reason[:5]:
+        ui.console.print(ui.Text(f"  ! inline suppression without a reason: {f.location.path}:{f.location.start_line}",
+                                 style="warn"))
     open_ = [f for f in res.findings if f.status not in (TriageStatus.KNOWN, TriageStatus.FALSE_POSITIVE)
-             and f.category != "dependency"]
+             and f.category != "dependency" and not f.suppressed]
     ui.console.print(ui.findings_table(open_, show, title=f"top {min(show, len(open_))} of {len(open_)} open code findings"))
     if res.matches:
         ui.console.print(ui.matches_table(res.matches, {f.id: f for f in res.findings}))
@@ -644,6 +669,14 @@ def _hunt(w: Workspace, target: str, tool_names: list[str], semgrep_config, sari
                                  f"of {target} (OSV.dev + GitHub, checked just now)", style="dim"))
     ui.console.print(ui.next_hint((f"vulnflow explore {target}", "investigate interactively"),
                                   ("vulnflow show <id>", "one finding"), (f"vulnflow known {target}", "published CVEs")))
+    if fail_on != "none":
+        limit = Severity(fail_on).rank
+        failing = [f for f in res.findings if not f.suppressed and f.severity.rank >= limit
+                   and f.status not in (TriageStatus.KNOWN, TriageStatus.FALSE_POSITIVE)]
+        if failing:
+            ui.console.print(ui.Text(f"{len(failing)} reported finding(s) at or above {fail_on}: failing (--fail-on)",
+                                     style="bad"))
+            raise typer.Exit(1)
 
 
 @app.command()
@@ -658,6 +691,12 @@ def hunt(ctx: typer.Context, target: str,
          no_known: bool = typer.Option(False, "--no-known", help="skip the published-CVE lookup and final re-check"),
          explore: bool = typer.Option(False, "--explore", "-e", help="open the explorer when done"),
          prove: bool = typer.Option(False, "--prove", help="then run experiments in the sandbox (Docker, a few minutes; see `vulnflow prove`)"),
+         baseline_file: str = typer.Option("auto", "--baseline", help="accepted findings to leave out: a file, 'auto' "
+                                           "(.vulnflow-baseline.json in the target, if present) or 'none'"),
+         diff_base: str = typer.Option("", "--diff-base", help="git ref: report only findings in code changed since "
+                                       "its merge base (e.g. origin/main in a pull request)"),
+         fail_on: str = typer.Option("none", "--fail-on", help="exit 1 if a reported finding has this severity or "
+                                     "higher: none | info | low | medium | high | critical"),
          show: int = typer.Option(15, help="findings to list")):
     """Run every analyser + the code map, merge into unique categorised findings, rank them."""
     w = ws(ctx)
@@ -666,7 +705,8 @@ def hunt(ctx: typer.Context, target: str,
         names.append("prove")
     if offline:
         names = [n for n in names if n not in ("osv-scanner", "sca", "sonarqube")]
-    _hunt(w, target, names, semgrep_config or [], sarif or [], known, show, known_check=not (offline or no_known))
+    _hunt(w, target, names, semgrep_config or [], sarif or [], known, show, known_check=not (offline or no_known),
+          baseline_file=baseline_file, diff_base=diff_base, fail_on=fail_on)
     if explore and ui.animated():
         from . import explore as ex
         ex.run(w, target)
@@ -882,7 +922,7 @@ def _class(name: str) -> set:
 
 @app.command()
 def findings(ctx: typer.Context, target: Optional[str] = typer.Argument(None),
-             all_: bool = typer.Option(False, "--all", help="include known / false positives"),
+             all_: bool = typer.Option(False, "--all", help="include known, false positives and suppressed (baseline, inline, unchanged)"),
              category: Optional[str] = typer.Option(None, "--category", "-c", help="sink, source, entrypoint, ..."),
              flows: bool = typer.Option(False, "--flows", help="only findings with a source-to-sink flow"),
              cwe: Optional[str] = typer.Option(None, "--cwe", help="e.g. CWE-22"),
@@ -892,7 +932,7 @@ def findings(ctx: typer.Context, target: Optional[str] = typer.Argument(None),
              limit: int = typer.Option(0, "--limit", "-n")):
     """List the triage queue."""
     fs = ws(ctx).store.findings(target)
-    rows = [f for f in fs if (all_ or f.status not in (TriageStatus.KNOWN, TriageStatus.FALSE_POSITIVE))
+    rows = [f for f in fs if (all_ or (f.status not in (TriageStatus.KNOWN, TriageStatus.FALSE_POSITIVE) and not f.suppressed))
             and (not category or f.category == category) and (not flows or f.flow)
             and (not cwe or cwe.upper() in f.cwe) and (not bug_class or bool(_class(bug_class) & set(f.cwe))) and (not tool or tool in f.tools)]
     if ids:
@@ -901,7 +941,7 @@ def findings(ctx: typer.Context, target: Optional[str] = typer.Argument(None),
     ui.console.print(ui.findings_table(rows, limit or None))
     hidden = len(fs) - len(rows)
     if hidden:
-        ui.console.print(f"[dim]({hidden} hidden by filters; --all shows known/false-positive)[/]")
+        ui.console.print(f"[dim]({hidden} hidden by filters; --all shows known, false-positive and suppressed)[/]")
 
 
 @app.command()
@@ -1084,6 +1124,57 @@ def case(ctx: typer.Context, action: str = typer.Argument(..., help="open | move
             print(f"{s['id']:30} {s['state']:14} deadline={s['deadline']} days_left={s['days_left']} {s['reminder']}")
     else:
         raise click.BadParameter("action must be open, move, status or draft")
+
+
+baseline_app = typer.Typer(help="Accepted findings: later hunts report only what is not in the baseline.",
+                           no_args_is_help=True)
+app.add_typer(baseline_app, name="baseline")
+
+
+@baseline_app.command("create")
+def baseline_create(ctx: typer.Context, target: str = typer.Argument(..., help="in-scope target (run `hunt` first)"),
+                    output: Optional[str] = typer.Option(None, "-o", "--output",
+                                                         help="default: .vulnflow-baseline.json in the target"),
+                    reason: str = typer.Option("", "--reason", help="why these findings are accepted (kept per entry)"),
+                    update: bool = typer.Option(False, "--update", help="add to an existing baseline, keep its reasons")):
+    """Accept every open finding of the last hunt: commit the file, and CI reports only new findings."""
+    from . import baseline as bl
+    w = ws(ctx)
+    root = w.root(target, "baseline")
+    path = Path(output) if output else bl.default_path(root)
+    if path.exists() and not update:
+        raise click.UsageError(f"{path} exists: pass --update to add to it")
+    fs = [f for f in w.store.findings(target) if f.status != TriageStatus.FALSE_POSITIVE and not f.suppressed.startswith("inline")]
+    if not fs:
+        raise click.UsageError(f"no findings for {target}: run `vulnflow hunt {target}` first")
+    keep = bl.load(path) if path.exists() else None
+    b = bl.write(path, fs, root, reason, keep)
+    w.scope.audit("baseline", target, file=str(path), entries=len(b))
+    added = len(b) - (len(keep) if keep else 0)
+    ui.console.print(f"[ok]✓[/] {path}: {len(b)} accepted findings ({added} added). Commit it with the code; "
+                     f"`vulnflow hunt {target}` now reports only findings that are not in it.")
+
+
+@baseline_app.command("show")
+def baseline_show(ctx: typer.Context, target: str = typer.Argument(..., help="in-scope target"),
+                  file: Optional[str] = typer.Option(None, "--file", help="default: .vulnflow-baseline.json in the target")):
+    """How many baseline entries the last hunt still produced, and which ones are stale (fixed or moved)."""
+    from . import baseline as bl
+    w = ws(ctx)
+    root = w.root(target, "baseline")
+    path = Path(file) if file else bl.default_path(root)
+    if not path.is_file():
+        raise click.UsageError(f"no baseline at {path}: create one with `vulnflow baseline create {target}`")
+    b = bl.load(path)
+    cache: dict = {}
+    seen = {bl.stable_key(f, root, cache) for f in w.store.findings(target)}
+    stale = [e for k, e in b.entries.items() if k not in seen]
+    ui.console.print(f"{path}: {len(b)} entries, {len(b) - len(stale)} still reported by the last hunt, {len(stale)} stale")
+    for e in stale[:20]:
+        ui.console.print(f"  [dim]stale[/] {e['path']}:{e['line']} {e['cwe']} {e['title']}")
+    if stale:
+        ui.console.print("[dim]stale entries are harmless; `baseline create --update` does not remove them -- "
+                         "delete them from the file when you want a tidy baseline[/]")
 
 
 @app.command()
@@ -1270,7 +1361,9 @@ def bench_run(tools: str = typer.Option("modules,semgrep,bandit", "--tools", "-t
               dataset: Path = typer.Option(None, "--dataset", "-d"),
               which: str = typer.Option("", "--set", "-s", help="tuning | heldout3 (sealed) | heldout2 | heldout | cases | dev (default: cases)"),
               keep: bool = typer.Option(False, help="keep the checkouts (faster re-runs, more disk)"),
-              legacy_codemap: bool = typer.Option(False, help="use the 0.3 code map (before/after comparison)")):
+              legacy_codemap: bool = typer.Option(False, help="use the 0.3 code map (before/after comparison)"),
+              paired: bool = typer.Option(False, "--paired", help="also hunt the fixed revision: false positives left in "
+                                          "the fixed functions, pair-correct rate (twice the time)")):
     """Check out each case before its fix, hunt it, and score whether the fixed code is found."""
     from . import bench
     if which and which not in bench.SETS:
@@ -1285,9 +1378,9 @@ def bench_run(tools: str = typer.Option("modules,semgrep,bandit", "--tools", "-t
         os.environ["VULNFLOW_CODEMAP_LEGACY"] = "1"
     ui.console.print(f"benchmark: {len(cases)} cases, code map{' (0.3)' if legacy_codemap else ''} + "
                      f"{', '.join(names) or 'nothing else'}")
-    results = bench.run(cases, names, keep=keep, progress=lambda m: ui.console.print(f"  {m}"))
+    results = bench.run(cases, names, keep=keep, progress=lambda m: ui.console.print(f"  {m}"), paired=paired)
     path = bench.save_results(results, label or ("legacy-" if legacy_codemap else "") + "-".join(names or ["codemap"]),
-                              names, {"legacy_codemap": legacy_codemap,
+                              names, {"legacy_codemap": legacy_codemap, "paired": paired,
                                       "threat_models": os.environ.get("VULNFLOW_CODEQL_THREAT_MODELS", "")})
     ui.console.print(ui.bench_summary(bench.load_results(path)))
     ui.console.print(f"[dim]{path}[/]")

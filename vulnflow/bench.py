@@ -146,8 +146,10 @@ def load_set(name: str) -> list[dict]:
     return cases
 
 
-def checkout(case: dict, work: Path = WORK) -> Path:
-    """The vulnerable revision (parent of the fix), fetched with depth 1."""
+def checkout(case: dict, work: Path = WORK, rev: str = "parent") -> Path:
+    """The vulnerable revision (parent of the fix), or with ``rev="fix"`` the fixed one; fetched with depth 1."""
+    if rev == "fix":
+        return _checkout_fix(case, work)
     dest = work / "src" / case["id"]
     if (dest / ".vulnflow-ok").is_file():
         return dest
@@ -167,6 +169,61 @@ def checkout(case: dict, work: Path = WORK) -> Path:
         subprocess.run(git + ["checkout", "-q", "FETCH_HEAD~1"], check=True, capture_output=True)
     (dest / ".vulnflow-ok").write_text(case["parent"])
     return dest
+
+
+def _checkout_fix(case: dict, work: Path) -> Path:
+    dest = work / "src" / f"{case['id']}-fixed"
+    if (dest / ".vulnflow-ok").is_file():
+        return dest
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    git = ["git", "-C", str(dest)]
+    subprocess.run(git + ["init", "-q"], check=True)
+    subprocess.run(git + ["remote", "add", "origin", f"https://github.com/{case['repo']}.git"], check=True)
+    subprocess.run(git + ["fetch", "-q", "--depth", "1", "origin", case["fix"]], check=True, timeout=900, capture_output=True)
+    subprocess.run(git + ["checkout", "-q", "FETCH_HEAD"], check=True, capture_output=True)
+    (dest / ".vulnflow-ok").write_text(case["fix"])
+    return dest
+
+
+def kloc(root: Path) -> float:
+    """Thousands of lines of Python/JS/TS source in a checkout (the denominator of findings per KLOC)."""
+    n = 0
+    for p in root.rglob("*"):
+        if p.suffix in (".py", ".js", ".mjs", ".cjs", ".ts") and ".git" not in p.parts and p.is_file():
+            try:
+                with p.open("rb") as fh:
+                    n += sum(1 for _ in fh)
+            except OSError:
+                continue
+    return round(n / 1000, 2)
+
+
+def fixed_flags(case: dict, root: Path, findings) -> int:
+    """Same-class findings still inside the fixed functions of the *fixed* revision.
+
+    The fix removed the weakness there, so each one is a false positive on that code: the tool cannot tell the
+    fixed function from the vulnerable one. Functions are found again by name (the fix moves lines); files
+    without a changed function fall back to the changed lines, +-3.
+    """
+    from .ranker import _functions
+    fam = family(case["cwes"]) | CLASSES.get(case["class"], set())
+    spans: dict[str, list[tuple[int, int]]] = {}
+    for p, lines in case["files"].items():
+        names = {q.rsplit(".", 1)[-1] for q, *_ in case["functions"].get(p, [])}
+        if names:
+            spans[p] = [(s, e) for n, s, e in _functions(str(root / p)) if n in names]
+        else:
+            spans[p] = [(max(ln - 3, 1), ln + 3) for ln in lines]
+    n = 0
+    for f in findings:
+        if f.category in ("dependency", "secret", "config") or f.package or not fam & set(f.cwe):
+            continue
+        p = _match_path(f.location.path, spans)
+        if p and any(s <= f.location.start_line <= e for s, e in spans[p]):
+            n += 1
+    return n
 
 
 def _scope(cases: list[dict], work: Path) -> Path:
@@ -212,6 +269,9 @@ class CaseResult:
     class_rank: int = 0                                 # rank among findings of the same bug class (a class-focused hunt)
     failed_tools: dict = field(default_factory=dict)     # analyser -> error: a silent failure would look like a miss
     note: str = ""
+    kloc: float = 0.0                                   # size of the checkout (findings per KLOC = findings / kloc)
+    fixed_flags: int = -1                               # --paired: same-class findings left in the fixed functions after the fix
+    pair: str = ""                                      # --paired: correct (found, silent after fix) | flagged-after-fix | "" (not found)
 
 
 def _match_path(fpath: str, files: dict) -> str | None:
@@ -278,7 +338,7 @@ def score(case: dict, findings) -> tuple[Hit | None, dict]:
 
 
 def run(cases: list[dict], tool_names: list[str], work: Path = WORK, keep: bool = False,
-        progress: Callable[[str], None] = print) -> list[CaseResult]:
+        progress: Callable[[str], None] = print, paired: bool = False) -> list[CaseResult]:
     from . import hunt as hunt_engine
     from .hunt import Events
     from .store import Store
@@ -303,13 +363,17 @@ def run(cases: list[dict], tool_names: list[str], work: Path = WORK, keep: bool 
             pos = positions(case, res.findings)
             r.ranks, r.chance10, r.class_rank = pos["ranks"], pos["chance10"], pos["class_rank"]
             r.failed_tools = {k: v["detail"] for k, v in res.tools.items() if v["status"] in ("failed", "skipped")}
+            r.kloc = kloc(Path(entry.source))
             store.db.close()
             (home / f"bench-{int(t0)}-{i}.db").unlink(missing_ok=True)
+            if paired:
+                r.fixed_flags, r.pair = _paired(case, work, home, tool_names, r, i, t0)
         except Exception as exc:          # a broken checkout or tool must not stop the benchmark
             r = CaseResult(case["id"], case["cve"], case["class"], case["repo"], 0, time.time() - t0,
                            error=f"{type(exc).__name__}: {str(exc)[:200]}")
         if not keep:
             shutil.rmtree(work / "src" / case["id"], ignore_errors=True)
+            shutil.rmtree(work / "src" / f"{case['id']}-fixed", ignore_errors=True)
         out.append(r)
         b = r.best
         if r.failed_tools:
@@ -319,6 +383,24 @@ def run(cases: list[dict], tool_names: list[str], work: Path = WORK, keep: bool 
                     f"{(b.level + (' same-class' if b.same_class else ' other-class') + f' rank {b.rank}') if b else 'miss':32}"
                     f" {r.findings:4} findings {r.seconds:5.0f}s"))
     return out
+
+
+def _paired(case: dict, work: Path, home: Path, tool_names: list[str], r: CaseResult, i: int, t0: float) -> tuple[int, str]:
+    """Hunt the fixed revision the same way and count what is left in the fixed functions."""
+    from . import hunt as hunt_engine
+    from .hunt import Events
+    from .store import Store
+    root = checkout(case, work, "fix")
+    db = home / f"bench-{int(t0)}-{i}-fixed.db"
+    store = Store(db)
+    try:
+        res = hunt_engine.run(target_name(case), root, home, store, tool_names, Events(), known_check=False)
+        flags = fixed_flags(case, root, res.findings)
+    finally:
+        store.db.close()
+        db.unlink(missing_ok=True)
+    found = bool(r.best) and r.best.same_class and r.best.level in ("line", "function")
+    return flags, ("" if not found else "correct" if flags == 0 else "flagged-after-fix")
 
 
 # ------------------------------------------------------------------------------------------ summary
@@ -358,12 +440,21 @@ def summarise(results: list[CaseResult | dict], top: int = 10) -> dict:
          "recall_any_class": {lvl: recall(at(lvl, False)) for lvl in LEVELS},
          f"recall_function_top{top}": recall(at("function", True, top)),
          "median_findings": sorted(r["findings"] for r in ok)[len(ok) // 2] if ok else 0,
+         "median_findings_per_kloc": _median([r["findings"] / r["kloc"] for r in ok if r.get("kloc")]),
          "seconds": round(sum(r["seconds"] for r in rs)),
          "by_class": {}, "by_tool": {}}
     for cls in sorted({r["cls"] for r in ok}):
         sub = [r for r in ok if r["cls"] == cls]
         s["by_class"][cls] = {"cases": len(sub), "function": round(100 * sum(at("function")(r) for r in sub) / len(sub)),
                               "file": round(100 * sum(at("file")(r) for r in sub) / len(sub))}
+    paired = [r for r in ok if r.get("fixed_flags", -1) >= 0]
+    if paired:
+        found = [r for r in paired if r.get("pair")]
+        s["paired"] = {"cases": len(paired),
+                       "pair_correct": round(100 * sum(r["pair"] == "correct" for r in paired) / len(paired), 1),
+                       "flagged_after_fix_of_found": round(100 * sum(r["pair"] == "flagged-after-fix" for r in found)
+                                                           / len(found), 1) if found else 0.0,
+                       "ci_pair_correct": wilson(sum(r["pair"] == "correct" for r in paired), len(paired))}
     tools_seen = sorted({t for r in ok for t in (r.get("per_tool") or {})})
     for t in tools_seen:
         hits = [(r.get("per_tool") or {}).get(t) for r in ok]
@@ -371,6 +462,11 @@ def summarise(results: list[CaseResult | dict], top: int = 10) -> dict:
                                              / len(ok), 1),
                            "file": round(100 * sum(1 for h in hits if h) / len(ok), 1)}
     return s
+
+
+def _median(xs: list[float]) -> float:
+    xs = sorted(xs)
+    return round(xs[len(xs) // 2], 1) if xs else 0.0
 
 
 def _as_dict(r: CaseResult) -> dict:
