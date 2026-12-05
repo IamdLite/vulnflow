@@ -2,7 +2,7 @@
 
 usage: python scripts/tune.py [--v] [--dump] [--prove] [--tools=bandit,semgrep,modules,codemap]
 Tuning cases only. --dump writes features.pkl for scripts/train_ranker.py. --prove attaches cached experiment results (scripts/prove_cache.py). Never point it at a sealed set."""
-import sys,json,pickle,time,hashlib,concurrent.futures as cf
+import sys,json,pickle,time,concurrent.futures as cf
 from pathlib import Path
 from vulnflow import bench, normalize, triage, codemap as cm, modules
 from vulnflow.adapters import BanditAdapter, SemgrepAdapter

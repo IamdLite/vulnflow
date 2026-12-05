@@ -53,7 +53,7 @@ def setup(url: str = "http://127.0.0.1:9000", wait: int = 300) -> dict:
     http = requests.Session()
     password = os.environ.get("SONAR_ADMIN_PASSWORD", "admin")
     ok = http.post(f"{url}/api/authentication/validate", auth=("admin", password), timeout=10).json().get("valid")
-    if password == "admin":
+    if password == "admin":  # noqa: S105 -- factory default of the local lab server
         if not ok:
             raise RuntimeError("default admin password already changed: set SONAR_ADMIN_PASSWORD")
         # SonarQube policy: >= 12 chars with upper, lower, digit and special character

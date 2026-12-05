@@ -3,7 +3,7 @@
 usage: python scripts/build_heldout3.py [CAP]
 """
 import hashlib, sys
-from collections import Counter, defaultdict
+from collections import Counter
 from vulnflow import bench
 CAP = int(sys.argv[1]) if len(sys.argv) > 1 else 16
 B = bench.ROOT / "bench"

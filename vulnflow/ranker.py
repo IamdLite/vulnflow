@@ -127,15 +127,15 @@ def features(f: Finding, ctx: Context) -> dict[str, float]:
         if f.flow.get("entrypoint"):
             x["reachable from an entry point"] = 1
             x[f"entry {f.flow['entrypoint'].get('kind', '')}"] = 1
-    for s in f.signals:
-        if s.startswith("evidence "):
+    for sig in f.signals:
+        if sig.startswith("evidence "):
             # Only two coarse evidence features: per-verdict features over-fitted and did not move
             # cross-validated ranking (v0.7 tuning, 294 cases).
             x["signal evidence ran"] = 1
-            if s.split()[1] in ("reached", "unguarded") and s.split()[-1] in STRONG_SINKS:
+            if sig.split()[1] in ("reached", "unguarded") and sig.split()[-1] in STRONG_SINKS:
                 x["signal evidence strong sink"] = 1
         else:
-            x[f"signal {s}"] = 1
+            x[f"signal {sig}"] = 1
     if "prove" in tools:
         x["found by an experiment"] = 1
     m = re.search(r"\b(request|param|self)\b", f.message) if "modules" in tools else None

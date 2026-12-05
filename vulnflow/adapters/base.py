@@ -101,10 +101,27 @@ def norm_cwe(value) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def inside(root: Path, rel: str | Path) -> Path | None:
+    """``root / rel`` if it stays inside the target after symlinks and ``..`` are resolved, else None.
+
+    A scanned repository is untrusted: a symlink (``notes.py -> ~/.ssh/id_rsa``) or a ``../`` path in a plugin's
+    report must not make VulnFlow copy text from outside the target into findings, exports or advisories.
+    """
+    p = root / rel
+    try:
+        p.resolve().relative_to(root.resolve())
+    except (ValueError, OSError, RuntimeError):     # outside, unreadable, or a symlink loop
+        return None
+    return p
+
+
 def read_snippet(root: Path, path: str, start: int, end: int = 0, limit: int = 300) -> str:
     """Source lines of a finding (Semgrep OSS without login returns 'requires login')."""
+    p = inside(root, path)
+    if p is None:
+        return ""
     try:
-        lines = (root / path).read_text(encoding="utf-8", errors="ignore").splitlines()
+        lines = p.read_text(encoding="utf-8", errors="ignore").splitlines()
     except OSError:
         return ""
     end = max(end, start)

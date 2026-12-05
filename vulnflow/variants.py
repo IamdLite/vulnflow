@@ -19,7 +19,7 @@ import hashlib
 import json
 import re
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -223,7 +223,7 @@ def mine(commit: fixes.Commit, advisory: str, cwes: list[str], url: str = "") ->
                 continue                      # every function opens files: only when the fix changed that open()
             if len(rules) >= MAX_RULES_PER_FIX:
                 break
-            key = hashlib.sha1(f"{advisory}|{pat}|{','.join(sorted(guards))}".encode()).hexdigest()[:8]
+            key = hashlib.sha1(f"{advisory}|{pat}|{','.join(sorted(guards))}".encode(), usedforsecurity=False).hexdigest()[:8]
             rid = f"vulnflow-variant-{re.sub(r'[^a-z0-9]+', '-', advisory.lower())}-{key}"
             rules.setdefault(rid, VariantRule(rid, advisory, cwes, pat, sorted(guards)[:6],
                                               f"{fc.old_path or fc.path}:{c.lineno}", url,

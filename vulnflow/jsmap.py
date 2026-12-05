@@ -25,6 +25,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .adapters.base import inside
 from .codemap import CodeMap, EntryPoint, Flow, SinkUse, SourceUse
 
 JS_EXT = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts", ".cts")
@@ -287,6 +288,8 @@ class Analyzer:
             rel = p.relative_to(self.root).as_posix()
             if SKIP_DIRS.intersection(Path(rel).parts[:-1]) or TEST_RE.search(rel):
                 continue
+            if p.is_symlink() and inside(self.root, rel) is None:          # untrusted repo: never read outside it
+                continue
             try:
                 if p.stat().st_size > MAX_FILE:
                     continue
@@ -301,7 +304,7 @@ class Analyzer:
             try:
                 src = p.read_text(encoding="utf-8", errors="ignore")
                 tree = parse(src, rel)
-            except Exception:
+            except Exception:  # noqa: S112 -- unparsable file: skip it, the map covers the rest
                 continue
             self.trees[rel] = tree
             self.map.files += 1
@@ -717,7 +720,7 @@ class Analyzer:
                     if param not in params:
                         continue
                     pos = params.index(param)
-                    for caller, line, args in sites:
+                    for caller, _ln, args in sites:
                         origins = args[pos] if pos < len(args) else set()
                         for key, path in hits:
                             if caller in path or len(path) > 6:

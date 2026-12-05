@@ -54,10 +54,10 @@ def discover_contacts(root: Path) -> list[dict]:
         project = tomllib.loads(pyproject.read_text()).get("project", {})
         for person in project.get("maintainers", []) + project.get("authors", []):
             add("email", person.get("email"), "pyproject.toml", 2)
-        for label, url in project.get("urls", {}).items():
-            m = re.match(r"https://github\.com/([\w.-]+)/([\w.-]+)", url)
-            if m:
-                add("url", f"https://github.com/{m.group(1)}/{m.group(2).removesuffix('.git')}"
+        for _label, url in project.get("urls", {}).items():
+            gh = re.match(r"https://github\.com/([\w.-]+)/([\w.-]+)", url)
+            if gh:
+                add("url", f"https://github.com/{gh.group(1)}/{gh.group(2).removesuffix('.git')}"
                            "/security/advisories/new", "pyproject.toml", 1)
     return sorted(found, key=lambda c: c["rank"])
 

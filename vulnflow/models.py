@@ -81,6 +81,7 @@ class Finding:
     notes: list[str] = field(default_factory=list)
     signals: list[str] = field(default_factory=list)      # facts a detector module attached (used by the ranking)
     why: list = field(default_factory=list)               # ranking: [points, reason] pairs
+    suppressed: str = ""           # why it is not reported: baseline | inline[: reason] | unchanged (baseline.py)
 
     def fingerprint(self) -> str:
         """Location + weakness class: two tools flagging the same CWE on the same line agree."""

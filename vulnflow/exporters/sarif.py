@@ -10,8 +10,18 @@ _SEC = {Severity.CRITICAL: "9.5", Severity.HIGH: "7.5", Severity.MEDIUM: "5.0", 
         Severity.INFO: "0.0"}
 
 
+def _suppressions(f: Finding) -> dict:
+    """SARIF 2.1.0 suppressions: GitHub code scanning and DefectDojo show these results as dismissed."""
+    if f.suppressed.startswith("inline"):
+        return {"suppressions": [{"kind": "inSource", "justification": f.suppressed.partition(": ")[2] or "no reason given"}]}
+    if f.suppressed == "baseline":
+        return {"suppressions": [{"kind": "external", "justification": "accepted in .vulnflow-baseline.json"}]}
+    return {}                       # "unchanged" is a scope, not a judgement: the result stays active
+
+
 def to_sarif(findings: list[Finding]) -> dict:
-    rules, results = {}, []
+    rules: dict[str, dict] = {}
+    results: list[dict] = []
     for f in findings:
         rid = f"{f.cwe[0] if f.cwe else 'CWE-unknown'}/{f.rule_id}"
         rules.setdefault(rid, {
@@ -27,6 +37,7 @@ def to_sarif(findings: list[Finding]) -> dict:
                 "region": {"startLine": max(f.location.start_line, 1),
                            **({"snippet": {"text": f.location.snippet}} if f.location.snippet else {})}}}],
             "partialFingerprints": {"vulnflow/v1": f.id},
+            **_suppressions(f),
             "properties": {"tools": f.tools, "rule_ids": f.rule_ids, "status": f.status.value,
                            "priority": f.priority, "known_ids": f.known_ids}})
     return {"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",

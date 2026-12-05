@@ -4,7 +4,7 @@ from __future__ import annotations
 import ast
 import re
 
-from . import FUNC, Ctx, detector, dotted, hit
+from . import Ctx, detector, dotted, hit
 
 ROUTE = re.compile(r"(^|\.)(route|get|post|put|delete|patch|websocket|api_route|view|endpoint|expose|api_view|action)$")
 AUTH = re.compile(r"auth|login|permission|require|jwt|token|current_user|session_user|protected|secured|admin|role|Depends|Security\(|roles_|has_access|verify", re.I)
@@ -26,7 +26,7 @@ def missing_auth(ctx: Ctx):
             sig = " ".join(ast.unparse(d) for d, _ in decs) + " " + ast.unparse(f.args)
             body = ctx.func_text(f)
             routes.append((f, bool(AUTH.search(re.sub(r"['\"][^'\"]*['\"]", "", sig))) or bool(re.search(r"(require|check|verify|authenticate|get_current)_\w*\(|current_user|is_authenticated", body))))
-        for d, n in decs:
+        for _d, n in decs:
             if n.split(".")[-1] in ("csrf_exempt",):
                 yield hit(f, f"`{f.name}` is exempt from CSRF protection.", "low", cwe="CWE-352")
     guarded = sum(a for _, a in routes)
@@ -90,7 +90,7 @@ def pickle_default(ctx: Ctx):
         if re.search(r"(^|\.)\w*Pickle\w*(Serializer|Codec|Storage|Cache|Encoder|Decoder)$", dotted(c.func)):
             yield hit(c, f"`{dotted(c.func)}` is used.", "low")
     for f in ctx.funcs:
-        for a, d in zip(reversed(f.args.args), reversed(f.args.defaults)):
+        for _a, d in zip(reversed(f.args.args), reversed(f.args.defaults)):
             if isinstance(d, ast.Constant) and d.value == "pickle":
                 yield hit(f, f"`{f.name}` uses pickle unless told otherwise.", "medium")
 

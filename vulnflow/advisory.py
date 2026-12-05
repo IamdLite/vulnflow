@@ -70,7 +70,7 @@ def validate(record: dict) -> None:
 
 
 def render_markdown(record: dict, findings: list[Finding], poc: str = "", verification: dict | None = None) -> str:
-    env = Environment(loader=FileSystemLoader(TEMPLATES), undefined=StrictUndefined, trim_blocks=True,
+    env = Environment(loader=FileSystemLoader(TEMPLATES), undefined=StrictUndefined, trim_blocks=True,  # noqa: S701 -- Markdown, not HTML
                       lstrip_blocks=True)
     return env.get_template("advisory.md.j2").render(osv=record, findings=findings, poc=poc,
                                                     verification=verification)

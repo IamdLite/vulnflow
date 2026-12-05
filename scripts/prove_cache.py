@@ -3,7 +3,7 @@ plus checks, regexes and parsers) and cache the results for scripts/tune.py --pr
 
 usage: python scripts/prove_cache.py SET [--jobs=4] [--seconds=150] [--redo]
 Tuning sets only while developing; a sealed set is run once, with frozen code, by `bench run --set ... --tools ...,prove`."""
-import sys, json, time, concurrent.futures as cf
+import sys, time, concurrent.futures as cf
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import tune                                              # noqa: E402

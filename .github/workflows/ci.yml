@@ -1,18 +1,71 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install ".[analysers,dev]"
-      - run: pytest -q
-      - name: dogfood -- scan VulnFlow itself and upload SARIF
-        run: |
-          printf 'researcher: ci <ci@example.org>\npolicy_accepted: vulnflow-cvd-1.0\ntargets:\n  - {name: self, source: vulnflow}\n' > self-scope.yml
-          vulnflow --scope self-scope.yml scan self --offline
-          vulnflow --scope self-scope.yml export sarif -o vulnflow.sarif
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --extra dev
+      - run: uv run ruff check vulnflow tests scripts
+      - run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: {python-version: "${{ matrix.python }}"}
+      - run: uv sync --frozen --extra dev --extra analysers --extra js
+      # Docker is available on ubuntu runners: the sandbox and prove isolation tests build their images and run
+      - run: uv run pytest -q --cov --cov-report=term-missing:skip-covered --cov-report=xml
       - uses: actions/upload-artifact@v4
-        with: {name: sarif, path: vulnflow.sarif}
+        if: matrix.python == '3.12'
+        with: {name: coverage, path: coverage.xml}
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build
+      - name: the wheel installs and runs on its own
+        run: |
+          uv venv /tmp/wheel && uv pip install -p /tmp/wheel dist/*.whl
+          /tmp/wheel/bin/vulnflow --version
+      - uses: actions/upload-artifact@v4
+        with: {name: dist, path: dist/}
+
+  # Dogfooding: VulnFlow scans itself; in a pull request only code the pull request changed is reported,
+  # findings accepted in .vulnflow-baseline.json (if committed) are left out, and a new high-severity finding fails it.
+  self-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --extra analysers
+      - name: scan
+        run: |
+          printf 'researcher: ci <ci@example.org>\npolicy_accepted: vulnflow-cvd-1.0\ntargets:\n  - {name: self, source: .}\n' > self-scope.yml
+          ARGS=""   # on main: report everything (labs/ holds deliberately vulnerable code); in a PR: gate on new code
+          [ "${{ github.event_name }}" = pull_request ] && ARGS="--diff-base origin/${{ github.base_ref }} --fail-on high"
+          uv run vulnflow --plain --scope self-scope.yml hunt self --offline $ARGS
+      - if: always()
+        run: uv run vulnflow --plain --scope self-scope.yml export sarif --target self -o vulnflow.sarif
+      - if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with: {sarif_file: vulnflow.sarif, category: vulnflow}

@@ -7,7 +7,6 @@ character. Processes, shells, databases and sockets are replaced by recorders, s
 import ast
 import asyncio
 import builtins
-import collections
 import contextlib
 import html.parser
 import importlib
@@ -1127,7 +1126,6 @@ def o_ssrf(s, job):
     r = s.call({p: conv("http://example.com/")})
     g2 = s.call({p: conv("http://93.184.216.34/")})
     a = s.call({p: conv("http://127.0.0.1/")})
-    goods = {decision(x) for x in (r, g2) if x[0] in ("ok", "exc")}
     bad = decision(a)
     if bad in ("error", "timeout"):
         raise Inconclusive("fails on 127.0.0.1")
@@ -1725,7 +1723,7 @@ def main(path):
     deadline = time.monotonic() + float(sys.argv[2]) if len(sys.argv) > 2 else None
     out = sys.stdout
     import select
-    for i, job in enumerate(jobs):
+    for _i, job in enumerate(jobs):
         if deadline and time.monotonic() > deadline:
             out.write(json.dumps({"id": job["id"], "verdict": "inconclusive", "why": "project time budget"}) + "\n")
             continue

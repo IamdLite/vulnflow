@@ -1,7 +1,6 @@
 """CLI (plain mode) and the Textual explorer driven by its test pilot."""
 import asyncio
 
-import pytest
 
 from conftest import needs
 from vulnflow.cli import main

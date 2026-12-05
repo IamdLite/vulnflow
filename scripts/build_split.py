@@ -2,7 +2,7 @@
 
 Only counts are printed: nobody should read the held-out cases while tuning.
 """
-import json, sys
+import sys
 from collections import Counter, defaultdict
 from vulnflow import bench
 
@@ -15,7 +15,7 @@ by = defaultdict(list)
 for c in cases:
     by[c["class"]].append(c)
 dev, held = [], []
-for cls, cs in sorted(by.items()):
+for _cls, cs in sorted(by.items()):
     for i, c in enumerate(cs):
         (dev if i % 2 else held).append(c)
 bench.save_dataset(dev, bench.ROOT / "bench" / "dev.json")

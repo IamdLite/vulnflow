@@ -1,14 +1,13 @@
 """End-to-end on the lab target: scan -> advisory -> disclosure (no Docker needed)."""
-import json
 from datetime import date
 
+import jsonschema
 import pytest
 
 from conftest import needs
 from vulnflow import advisory, cvss_util, disclosure
 from vulnflow.cli import main
 from vulnflow.exporters.sarif import to_sarif
-from vulnflow.models import TriageStatus
 from vulnflow.store import Store
 
 
@@ -50,7 +49,7 @@ def test_osv_record_validates_and_rejects_bad_ids(workspace):
     assert rec["affected"][0]["package"]["name"] == "tinyarchive"
     assert rec["severity"][0]["score"].startswith("CVSS:3.1/")
     rec["id"] = "VULNFLOW-1"  # not a registered OSV prefix
-    with pytest.raises(Exception):
+    with pytest.raises(jsonschema.ValidationError):
         advisory.validate(rec)
 
 

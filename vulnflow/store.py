@@ -53,7 +53,7 @@ class Store:
         return new, updated
 
     def findings(self, target: str | None = None) -> list[Finding]:
-        q = "SELECT data FROM findings" + (" WHERE target=?" if target else "")
+        q = "SELECT data FROM findings" + (" WHERE target=?" if target else "")  # noqa: S608 -- constant text, value bound
         rows = self.db.execute(q, (target,) if target else ()).fetchall()
         out = [Finding.from_dict(json.loads(r[0])) for r in rows]
         return sorted(out, key=lambda f: (-f.priority, f.location.path, f.location.start_line))

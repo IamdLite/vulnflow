@@ -355,7 +355,7 @@ def _docker(image: str, workdir: Path, args: list[str], seconds: int) -> subproc
 
 
 def _sha1(path: Path) -> str:
-    return hashlib.sha1(path.read_bytes()).hexdigest()
+    return hashlib.sha1(path.read_bytes(), usedforsecurity=False).hexdigest()
 
 
 def run_harness(image: str, workdir: Path, harness: Path, seconds: int, rounds: int = 6) -> dict:
@@ -451,9 +451,9 @@ def locate(log: str, root: Path, top: str) -> tuple[str, int, str]:
 
 def findings_from(target: str, root: Path, t: FuzzTarget, artifact: Path, log: str) -> Finding:
     kind, cwe, sev, title = classify(artifact.name, log)
-    path, line, fn = locate(log, root, t.module.split(".")[0])
+    path, line, _fn = locate(log, root, t.module.split(".")[0])
     if not path:
-        path, line, fn = t.file, t.line, t.qual
+        path, line = t.file, t.line
     from .adapters.base import read_snippet
     f = Finding(target=target, rule_id=f"fuzz-{kind}", tool="fuzz", title=f"Fuzzing: {title}", cwe=[cwe], severity=sev,
                 confidence="high", location=Location(path, line, line, read_snippet(root, path, line)),

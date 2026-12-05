@@ -1,6 +1,5 @@
 """Measure VulnFlow against the proposal's success criteria; writes docs/report/metrics.json."""
 import json
-import statistics
 import subprocess
 import sys
 import tempfile

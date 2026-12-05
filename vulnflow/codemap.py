@@ -544,9 +544,12 @@ class Analyzer:
 
     # -- loading -----------------------------------------------------------------------------------
     def load(self, include_tests: bool = False) -> None:
+        from .adapters.base import inside
         for path in sorted(self.root.rglob("*.py")):
             rel = path.relative_to(self.root).as_posix()
             if SKIP_DIRS.intersection(path.relative_to(self.root).parts[:-1]):
+                continue
+            if path.is_symlink() and inside(self.root, rel) is None:      # untrusted repo: never read outside it
                 continue
             if not include_tests and TEST_RE.search(rel):
                 continue
@@ -882,7 +885,7 @@ class Analyzer:
         eps = self.find_entrypoints()
         attacker_param = {"web-route", "cli", "console-script", "main"}
         # intra-procedural pass
-        for q, fi in self.funcs.items():
+        for _q, fi in self.funcs.items():
             mod = self.modules[fi.file]
             params = {p: {f"param:{p}"} for p in fi.params if p not in ("self", "cls")}
             _Taint(self, mod, fi, params).visit(fi.node)
@@ -905,7 +908,7 @@ class Analyzer:
                     if param not in cparams:
                         continue
                     pos = cparams.index(param)
-                    for caller, line, args, kws in sites:
+                    for caller, _ln, args, kws in sites:
                         origins = (args[pos] if pos < len(args) else set()) | kws.get(param, set())
                         for key, path in hits:
                             if caller in path or len(path) > 7:

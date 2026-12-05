@@ -10,11 +10,12 @@ The PoC is mounted read-only; it can only write to an in-memory /tmp.
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import subprocess
 import tempfile
 import uuid
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 BASE_IMAGE = "python:3.12-slim"
@@ -91,6 +92,9 @@ class SandboxPolicy:
     cpus: str = "1"
     tmpfs: str = "/tmp:rw,nosuid,nodev,size=16m"
     timeout: int = 60
+    # VULNFLOW_DOCKER_RUNTIME=runsc runs every container under gVisor (a user-space kernel): a kernel exploit in
+    # the analysed code then meets gVisor, not the host kernel. Install runsc and register it with Docker first.
+    runtime: str = field(default_factory=lambda: os.environ.get("VULNFLOW_DOCKER_RUNTIME", ""))
 
     def docker_args(self) -> list[str]:
         args = ["--rm", "--network", self.network, "--user", self.user, "--cap-drop", self.cap_drop,
@@ -100,6 +104,8 @@ class SandboxPolicy:
             args.append("--read-only")
         if self.no_new_privileges:
             args += ["--security-opt", "no-new-privileges"]
+        if self.runtime:
+            args += ["--runtime", self.runtime]
         return args
 
 
