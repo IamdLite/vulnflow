@@ -57,6 +57,11 @@ sealed set is drawn):
   measured on npm fixes with `scripts/js_modules_eval.py` (`bench/npm-modules.json`).
 * Certain-mode findings keep the entry point (route, CLI) that the code map found for them.
 
+Fourth sealed set (`bench/heldout4.json`, 66 projects, measured once): function recall **62.1 %**
+(95 % CI 50-73), file 71.2 %, top 10 30.3 %, the right finding first in 2 of 66. A harder draw than
+set 3 (more code injection and XSS); function recall holds, the top ranks are lower. By class:
+deserialisation 100 %, open redirect 75 %, path 69 %, command 57 %, code/redos/SSRF/XSS 50 %.
+
 Less to review:
 
 * **Review queue**: code findings that the learned ranking scores below priority 3.0 are folded by default in `hunt`

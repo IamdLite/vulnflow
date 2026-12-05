@@ -396,6 +396,7 @@ map + Semgrep + Bandit; v0.4 = code map + Semgrep + Bandit.
 
 | sealed set | version | function | file | in the top 10 | top 10 by chance* | first | median findings |
 |---|---|---|---|---|---|---|---|
+| **4** (66 projects) | **v0.8** | **62.1%** (50-73) | **71.2%** | **30.3%** (21-42) | 6.4% | 3.0% | 240 |
 | **3** (68 projects) | v0.4 as shipped | 29.4% | 35.3% | 17.6% | 8.5% | 7.4% | 124 |
 | | v0.4 with its bugs fixed | 30.9% | 38.2% | 20.6% | 8.8% | 8.8% | 124 |
 | | v0.5 | 63.2% (51-74) | 70.6% | 30.9% (21-43) | 12.7% | 7.4% | 212 |
@@ -423,6 +424,11 @@ How to read this:
   allows larger repositories (longer lists) and caps every class. Expect something between 37% and 65%.
 * **By class on set 3:** deserialisation 86% (7 cases), SSRF 80% (5), path 75% (16), XSS 62% (8), command
   60% (5), code 45% (11), denial of service 33% (9). Small numbers.
+* **Set 4 (v0.8, measured once)** holds the same function recall as set 3 on a harder draw — more
+  code injection (16 cases, 50%) and XSS (8, 50%) — but ranks worse: top 10 30.3%, the right finding
+  first in only 2 of 66. By class: deserialisation 100% (6), open redirect 75% (4), path 69% (16),
+  command 57% (7), code / redos / SSRF / XSS 50%. The review queue (priority ≥ 3.0) shows a median of
+  160 of the 240 findings and folds none that were found.
 * **Ranking is the weak point.** The first finding is right in one project out of ten. Sixteen more
   features, gradient boosting, extremely randomised trees and ranking whole functions were tried: none
   moved the cross-validated top 10 by more than 1.5 points. What is left needs reading the code.
@@ -430,7 +436,9 @@ How to read this:
   found by v0.5, but with few findings (median 3); one case ran out of memory.
 * Many of the misses are out of reach: logic errors, version bumps, missing limits, or an advisory filed
   under another weakness class.
-* This measures re-finding known bugs. **VulnFlow has not produced a new CVE yet.**
+* This measures re-finding known bugs. **VulnFlow has not produced a new CVE yet.** A 2026-12-05 hunt of
+  six high-traffic PyPI projects (`docs/hunt-2026-12-05.md`) found no exploitable bug: the mature targets
+  were already hardened where the scanner pointed.
 
 **Correction to the v0.4 figures.** From the moment the CodeQL pack was added under `rules/`, Semgrep
 rejected the whole rule folder and every benchmark and hunt ran without it; VulnFlow did not show the
