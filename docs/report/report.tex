@@ -67,7 +67,8 @@ any other analyser can join the workflow through a YAML tool file documented in 
 Version 0.4 (Section~\ref{sec:v04}) adds a recall benchmark, variant rules, fuzzing, a JavaScript map and reachability.
 Versions 0.5 and 0.6 (Section~\ref{sec:v05}) add 56 detector modules with a console and a learned ranking. On sealed
 historical CVEs the recall at function level rises from 11.7\,\% to 37.2\,\% (94 cases) and from 29.4\,\% to 64.7\,\% (68 cases).
-Version 0.7 tests the best-ranked findings with experiments in a sandbox without network. % SET3-V07 intro
+Version 0.7 tests the best-ranked findings with experiments in a sandbox without network; on the third sealed set
+function recall stays at 64.7\,\% and the top 10 at 36.8\,\% (no significant change).
 199 tests pass.
 
 \tableofcontents
@@ -917,10 +918,12 @@ v0.4 as shipped & 29.4\,\% & 35.3\,\% & 17.6\,\% & 8.5\,\% & 7.4\,\% & 124 \\
 v0.4, bugs fixed & 30.9\,\% & 38.2\,\% & 20.6\,\% & 8.8\,\% & 8.8\,\% & 124 \\
 v0.5 & 63.2\,\% & 70.6\,\% & 30.9\,\% & 12.7\,\% & 7.4\,\% & 212 \\
 v0.6 & \textbf{64.7\,\%} & \textbf{75.0\,\%} & \textbf{36.8\,\%} & 12.8\,\% & 10.3\,\% & 218 \\
+v0.7 & \textbf{64.7\,\%} & \textbf{75.0\,\%} & 35.3\,\% & 12.8\,\% & 11.8\,\% & 218 \\
+v0.7 with experiments & \textbf{64.7\,\%} & \textbf{75.0\,\%} & \textbf{36.8\,\%} & 12.3\,\% & 10.3\,\% & 222 \\
 \bottomrule
 \end{tabular}
-\caption{Third sealed set, same definitions as Table~\ref{tab:sealed}. Intervals for v0.6: function 53--75\,\%, top 10
-26--49\,\%.}\label{tab:sealed3}
+\caption{Third sealed set, same definitions as Table~\ref{tab:sealed}. Intervals for v0.6 and for v0.7 with experiments:
+function 53--75\,\%, top 10 26--49\,\%. The v0.7 rows were measured with the frozen release (Section~\ref{sec:v07set3}).}\label{tab:sealed3}
 \end{table}
 
 Against v0.4, v0.6 gains 24 bugs and loses none ($p = 1.2\cdot 10^{-7}$); in the top 10 it gains 14 and loses 1
@@ -963,7 +966,16 @@ improve (44.2\,\% against 44.6\,\% without evidence). Version 0.7 keeps two coar
 cross-validated top 10 is 44.9\,\%, which is within noise. Function recall on the tuning cases rises from 65.0\,\% to
 66.0\,\% (three more cases).
 
-% SET3-V07: table and McNemar tests for v0.7 static and v0.7 with experiments go here.
+\textbf{Third sealed set.}\label{sec:v07set3} Version 0.7 was frozen (git tag \texttt{v0.7.0}) and run once on set~3,
+without and with experiments (Table~\ref{tab:sealed3}). Without experiments it finds the same 44 bugs as v0.6. One bug
+leaves the top 10 and one more is ranked first ($p = 1$ for both). With experiments it again finds the same 44 bugs in the
+right function and 51 in the right file. A run takes on average 140\,s per project instead of 76\,s. The experiments move the
+fixed function in 30 cases, 8 up and 22 down, by at most 12 places: proofs found elsewhere push it down. One bug enters the
+top 10 (from 12th to 3rd), one more is ranked first and two are no longer first. None of these differences is significant
+($p = 1$ for function, top 10 and first, against v0.6 and against v0.7 without experiments). On their own, the experiments
+reach the fixed function in 1 case and its file in 4. On projects it has not seen, evidence from the sandbox therefore does
+not change recall or ranking yet. What it adds is evidence for the single finding a reviewer is looking at, and a check
+that the experiment fails on the fixed code.
 
 \subsection{Tests added in 0.5 to 0.7}
 98 tests (199 in total, all passing, offline): every module on its own examples; opt-in modules; Python~2 parsing; broken
