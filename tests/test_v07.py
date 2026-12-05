@@ -1,7 +1,6 @@
 """v0.7: experiments (vulnflow/prove): planning, regex pumps, evidence, and the sandbox run itself."""
 import json
 import re
-import subprocess
 import textwrap
 
 import pytest

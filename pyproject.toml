@@ -31,3 +31,47 @@ packages = ["vulnflow", "vulnflow.adapters", "vulnflow.exporters", "vulnflow.mod
 
 [tool.setuptools.package-data]
 vulnflow = ["templates/*.j2", "schemas/*.json", "data/*.json"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 150            # long lines are the house style; E501 is not selected
+extend-exclude = ["labs", "targets", "poc_templates", "tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["F", "E9", "E7", "B", "S"]
+ignore = [
+  "E701", "E702", "E731", "E741",  # compact one-line style, short names in comprehensions
+  "B905",                          # zip(strict=) everywhere would be noise
+  "B008",                          # typer.Option(...) defaults are how typer works
+  "B023",                          # every closure in a loop is called in the same iteration (reviewed 2026-12-05)
+  "S603", "S607",                  # analysers run with argument lists, never through a shell
+  "S108",                          # /tmp paths are tmpfs mounts inside the sandbox container
+  "S311",                          # random is used for sampling benchmark cases, not for secrets
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S301", "S602", "S604", "S605", "S606", "S608"]
+"vulnflow/prove/harness.py" = ["S102", "S110"]   # runs target code inside the no-network sandbox on purpose
+"vulnflow/prove/loader.py" = ["S102"]
+"scripts/**" = ["S301"]                         # local cache pickles written by our own scripts
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+follow_imports = "silent"
+# Checked in CI: the data model, triage decisions, ranking, baseline/suppression and outputs.
+# The AST walkers (codemap, jsmap, modules/*) are duck-typed over ast nodes; add files here as they are typed.
+files = [
+  "vulnflow/models.py", "vulnflow/store.py", "vulnflow/scope.py", "vulnflow/ranker.py", "vulnflow/normalize.py",
+  "vulnflow/triage.py", "vulnflow/baseline.py", "vulnflow/hunt.py", "vulnflow/known.py", "vulnflow/advisory.py",
+  "vulnflow/disclosure.py", "vulnflow/verify.py", "vulnflow/workflow.py", "vulnflow/cvss_util.py",
+  "vulnflow/adapters", "vulnflow/exporters",
+]
+
+[tool.coverage.run]
+source = ["vulnflow"]
+omit = ["vulnflow/prove/harness.py"]
+
+[tool.coverage.report]
+fail_under = 60
+skip_empty = true

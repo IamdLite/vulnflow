@@ -179,7 +179,7 @@ class Explorer(App):
             if self.current:
                 try:                                   # keep the cursor on the selected row
                     dt.move_cursor(row=dt.get_row_index(self.current), animate=False)
-                except Exception:  # row not in this table (filtered out / other tab)
+                except Exception:  # noqa: S110 -- row not in this table (filtered out / other tab)
                     pass
         self.call_after_refresh(self._done_refreshing)
         fs = list(self.findings.values())

@@ -301,7 +301,7 @@ class Analyzer:
             try:
                 src = p.read_text(encoding="utf-8", errors="ignore")
                 tree = parse(src, rel)
-            except Exception:
+            except Exception:  # noqa: S112 -- unparsable file: skip it, the map covers the rest
                 continue
             self.trees[rel] = tree
             self.map.files += 1
@@ -717,7 +717,7 @@ class Analyzer:
                     if param not in params:
                         continue
                     pos = params.index(param)
-                    for caller, line, args in sites:
+                    for caller, _ln, args in sites:
                         origins = args[pos] if pos < len(args) else set()
                         for key, path in hits:
                             if caller in path or len(path) > 6:

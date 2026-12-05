@@ -8,7 +8,7 @@ import json, pickle, sys, time
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
-from vulnflow import bench, ranker, triage
+from vulnflow import ranker, triage
 
 L2 = float(sys.argv[2]) if len(sys.argv) > 2 else 0.02
 

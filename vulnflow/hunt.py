@@ -22,7 +22,12 @@ from .adapters.osv_scanner import OsvScannerAdapter
 from .adapters.semgrep import RULES
 from .adapters.sonarqube import SonarQubeAdapter
 from .adapters.trivy import TrivyAdapter
+from typing import TYPE_CHECKING
+
 from .models import Finding, TriageStatus
+
+if TYPE_CHECKING:
+    from . import known as known_mod
 
 DEFAULT_TOOLS = ["modules", "semgrep", "bandit", "codeql", "sonarqube", "osv-scanner", "trivy", "gitleaks", "variants"]
 
@@ -51,7 +56,7 @@ class HuntResult:
     findings: list[Finding] = field(default_factory=list)
     funnel: dict[str, int] = field(default_factory=dict)
     seconds: float = 0.0
-    known: object = None                                       # known.KnownReport of the target
+    known: "known_mod.KnownReport | None" = None                                    # known.KnownReport of the target
     matches: list = field(default_factory=list)                # known.Match for findings already published
 
 
@@ -101,7 +106,7 @@ def hot_files_for(home: Path, target: str) -> set[str]:
 
 def _prove(target, root, ranked, out, res, ev):
     """Experiments in the sandbox on the functions behind the best-ranked findings (prove/)."""
-    from . import prove, sandbox
+    from . import sandbox
     from .prove import evidence
     if not sandbox.docker_available():
         res.tools["prove"] = {"raw": 0, "seconds": 0, "status": "skipped", "detail": "Docker is not available"}

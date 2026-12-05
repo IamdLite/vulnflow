@@ -277,7 +277,7 @@ def tools_add(ctx: typer.Context, name: str,
         try:
             path = plugins.scaffold(name, w.scope_path.parent)
         except plugins.PluginError as exc:
-            raise click.UsageError(str(exc))
+            raise click.UsageError(str(exc)) from exc
     ui.console.print(f"[ok]✓[/] wrote {path}\n  1. edit command/output for your tool   "
                      f"2. [cmd]vulnflow tools validate {name}[/]   3. [cmd]vulnflow hunt TARGET -t {name},semgrep[/]\n"
                      "  format reference: [cmd]vulnflow manual tools[/]  (man page vulnflow-tools(5))")
@@ -601,7 +601,7 @@ def targets_add(ctx: typer.Context, package: str, repo: str = typer.Option("", h
     """Clone a project's public source and list it in the scope file."""
     from . import discover as disc
     w = ws(ctx)
-    w.scope  # the scope file must exist and accept the policy before anything is added
+    _ = w.scope  # the scope file must exist and accept the policy before anything is added
     if not yes:
         typer.confirm(f"Add {package} to {w.scope_path.name}? You confirm you will only analyse its source code, "
                       "verify in the sandbox, and disclose privately to its maintainers", abort=True)
@@ -804,7 +804,7 @@ def reach(ctx: typer.Context, target: str = typer.Argument(..., help="in-scope t
     ui.console.print(t)
     c = {k: sum(r.status == k for _, r in rows) for k in order}
     ui.console.print(ui.Text(f"{c['called']} called · {c['imported']} imported only · {c['not-imported']} never imported"
-                             f"{f' (hidden: --all)' if hidden else ''} · {c['unknown']} unknown.  Upgrade all of them; "
+                             f"{' (hidden: --all)' if hidden else ''} · {c['unknown']} unknown.  Upgrade all of them; "
                              "start with 'called'. Matching is by name: dynamic calls and re-exports are not followed.",
                              style="dim"))
 
@@ -820,7 +820,6 @@ def variants(ctx: typer.Context, target: str = typer.Argument(..., help="in-scop
              show: int = typer.Option(20, help="matches to list")):
     """Turn published security fixes into Semgrep rules and search for siblings / incomplete fixes."""
     from . import fixes, variants as vr
-    from .models import Severity
     w = ws(ctx)
     if installer.offline():
         raise click.UsageError("VULNFLOW_OFFLINE is set; mining fixes needs GitHub")
@@ -927,7 +926,7 @@ def _get(w: Workspace, id: str):
         hits = [f for f in w.store.findings() if f.id.startswith(id)]
         if len(hits) == 1:
             return hits[0]
-        raise KeyError(f"unknown finding {id}" if not hits else f"ambiguous id prefix {id}")
+        raise KeyError(f"unknown finding {id}" if not hits else f"ambiguous id prefix {id}") from None
 
 
 @app.command("triage")
@@ -968,7 +967,7 @@ def fuzz(ctx: typer.Context, target: str,
          list_: bool = typer.Option(False, "--list", help="only show what would be fuzzed"),
          reproduce_: Optional[str] = typer.Option(None, "--reproduce", help="replay one artifact and show its trace")):
     """Coverage-guided fuzzing (Atheris) of the library's parsers inside the no-network sandbox."""
-    from . import fuzz as fz, normalize, triage
+    from . import fuzz as fz, triage
     w = ws(ctx)
     root = w.root(target, "fuzz")
     if list_:

@@ -257,7 +257,7 @@ class Proxy(types.ModuleType):
         try:
             return self.__dict__["_space"][k]
         except KeyError:
-            raise AttributeError("module %s has no attribute %s" % (self.__name__, k))
+            raise AttributeError("module %s has no attribute %s" % (self.__name__, k)) from None
 
     def __setattr__(self, k, v):
         self.__dict__["_space"][k] = v

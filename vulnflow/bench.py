@@ -290,7 +290,7 @@ def run(cases: list[dict], tool_names: list[str], work: Path = WORK, keep: bool 
     for i, case in enumerate(cases, 1):
         t0 = time.time()
         try:
-            root = checkout(case, work)
+            checkout(case, work)
             scope = Scope.load(_scope([case], work))           # the scope lists exactly the checked-out case
             scope.audit_log = home / "audit.log"
             store = Store(home / f"bench-{int(t0)}-{i}.db")         # fresh store: no triage state carried over

@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Callable
 
 from .. import sandbox
-from ..models import Finding, Location, Severity
+from ..models import Finding, Severity
 from ..modules import Ctx, files
 from . import oracles
 from .oracles import Job

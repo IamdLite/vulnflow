@@ -11,7 +11,8 @@ _SEC = {Severity.CRITICAL: "9.5", Severity.HIGH: "7.5", Severity.MEDIUM: "5.0", 
 
 
 def to_sarif(findings: list[Finding]) -> dict:
-    rules, results = {}, []
+    rules: dict[str, dict] = {}
+    results: list[dict] = []
     for f in findings:
         rid = f"{f.cwe[0] if f.cwe else 'CWE-unknown'}/{f.rule_id}"
         rules.setdefault(rid, {

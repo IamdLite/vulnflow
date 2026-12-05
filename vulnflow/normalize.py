@@ -86,7 +86,7 @@ def _merge(cluster: list[Finding]) -> Finding:
     best.known_ids = sorted({k for f in cluster for k in f.known_ids})
     best.cwe = list(dict.fromkeys(c for f in [best, *cluster] for c in f.cwe))
     rank = {"high": 0, "medium": 1, "low": 2}
-    flows = sorted((f.flow for f in cluster if f.flow), key=lambda fl: rank.get(fl.get("confidence"), 3))
+    flows = sorted((f.flow for f in cluster if f.flow), key=lambda fl: rank.get(fl.get("confidence") or "", 3))
     if flows:
         best.flow = flows[0]
     cats = [f.category for f in cluster if f.category]
@@ -155,7 +155,7 @@ def categorise(findings: list[Finding], cmap=None) -> None:
         cwes = set(f.cwe)
         if cmap is not None and f.location.path.endswith(".py"):
             flows = cmap.flows_at(f.location.path, f.location.start_line)
-            if flows and (not f.flow or _CONF_RANK[flows[0].confidence] <= _CONF_RANK.get(f.flow.get("confidence"), 2)):
+            if flows and (not f.flow or _CONF_RANK[flows[0].confidence] <= _CONF_RANK.get(f.flow.get("confidence") or "", 2)):
                 f.flow = flow_dict(flows[0], extra=len(flows) - 1)
             if flows or cmap.sink_at(f.location.path, f.location.start_line):
                 f.category = "sink"

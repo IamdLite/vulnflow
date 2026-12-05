@@ -44,7 +44,7 @@ def generate_poc(f: Finding, root: Path, out_dir: Path) -> Path:
     if not (func.isidentifier() and module and all(p.isidentifier() for p in module.split("."))):
         raise LookupError(f"refusing to template a PoC for non-identifier module/function {module!r}.{func!r}")
     # autoescape is for HTML; the output is Python and every interpolated value is validated above
-    env = Environment(loader=FileSystemLoader(TEMPLATES), undefined=StrictUndefined, keep_trailing_newline=True)
+    env = Environment(loader=FileSystemLoader(TEMPLATES), undefined=StrictUndefined, keep_trailing_newline=True)  # noqa: S701
     code = env.get_template(TEMPLATE_FOR_CWE[cwe]).render(
         finding_id=f.id, module=module, function=func, cwe=cwe,
         location=f"{f.location.path}:{f.location.start_line}")

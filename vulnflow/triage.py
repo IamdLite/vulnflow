@@ -47,7 +47,7 @@ def _fixed(f: Finding, root: Path) -> list[tuple[float, str]]:
     if n > 1:
         out.append((1.5 * (n - 1), f"{n} tools agree ({', '.join(sorted(set(f.tools)))})"))
     if f.flow and f.flow.get("confidence"):
-        c = f.flow.get("confidence")
+        c = f.flow.get("confidence") or ""
         out.append((FLOW_BONUS.get(c, 0.0), f"{c}-confidence source-to-sink flow"))
         if f.flow.get("entrypoint"):
             out.append((1.0, "reachable from an entry point"))

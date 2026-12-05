@@ -302,7 +302,7 @@ UNPICKLE = {"pickle.loads", "pickle.load", "cPickle.loads", "cPickle.load", "_pi
             "hickle.load", "keras.models.load_model", "tensorflow.keras.models.load_model", "ruamel.yaml.load", "srsly.pickle_loads",
             "skops.io.load", "mlflow.pyfunc.load_model", "sklearn.externals.joblib.load", "anyjson.loads", "kombu.serialization.loads",
             "rpyc.classic.connect", "six.moves.cPickle.loads", "six.moves.cPickle.load", "compat.pickle.loads",
-            "zodbpickle.loads", "zodbpickle.pickle.loads", "pandas.read_pickle", "ray.cloudpickle.loads", "torch.jit.load", "lightning.fabric.utilities.cloud_io._load",
+            "zodbpickle.loads", "zodbpickle.pickle.loads", "ray.cloudpickle.loads", "torch.jit.load", "lightning.fabric.utilities.cloud_io._load",
             "fairseq.checkpoint_utils.load_checkpoint_to_cpu", "tensorflow.saved_model.load", "tensorflow.keras.layers.deserialize", "sqlitedict.SqliteDict",
             "logging.config.listen", "paddle.load", "mindspore.load_checkpoint", "nltk.data.load", "spacy.load", "statsmodels.iolib.smpickle.load_pickle"}
 
@@ -552,7 +552,6 @@ def sql(ctx: Ctx):
             if isinstance(p, ast.Raise):
                 continue
             done.add(n.lineno)
-            func = ctx.func_of(n)
             o = ctx.origin(b, n)
             execed = call is not None and isinstance(call.func, ast.Attribute) and call.func.attr in (
                 "execute", "executemany", "executescript", "raw", "text", "query", "sql", "execute_sql", "run_query", "fetch", "fetchall", "extra")
