@@ -1,0 +1,6481 @@
+[
+ {
+  "id": "GHSA-2mhw-wcx5-v3xj",
+  "cve": "CVE-2026-61834",
+  "package": "scim-patch",
+  "repo": "thomaspoignant/scim-patch",
+  "fix": "c86474f7a9b16191d939f59ba94eca6c6e63044b",
+  "parent": "0a281dd1567efd3fd1f0a77698fdbc80c274bf02",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-915",
+   "CWE-1321"
+  ],
+  "published": "2026-09-28",
+  "functions": {
+   "src/scimPatch.ts": [
+    [
+     "navigate.<anonymous@370>",
+     370,
+     375
+    ],
+    [
+     "assign",
+     447,
+     472
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/scimPatch.ts": "src/scimPatch.ts"
+  }
+ },
+ {
+  "id": "GHSA-rxrv-835q-v5mh",
+  "cve": "CVE-2026-25521",
+  "package": "locutus",
+  "repo": "locutusjs/locutus",
+  "fix": "042af9ca7fde2ff599120783e720a17f335bb01c",
+  "parent": "57ea89d4da3b9bcfc983fd27da77a1bdd5d53f01",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-915",
+   "CWE-1321"
+  ],
+  "published": "2026-02-02",
+  "functions": {
+   "src/php/strings/parse_str.js": [
+    [
+     "parse_str",
+     1,
+     160
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/php/strings/parse_str.js": "src/php/strings/parse_str.js"
+  }
+ },
+ {
+  "id": "GHSA-9p4w-fq8m-2hp7",
+  "cve": "CVE-2026-25142",
+  "package": "@nyariv/sandboxjs",
+  "repo": "nyariv/SandboxJS",
+  "fix": "75c8009db32e6829b0ad92ca13bf458178442bd3",
+  "parent": "4dc0f1f0effecdf6b216fbf3d1479774ffdc9894",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-94",
+   "CWE-1321"
+  ],
+  "published": "2026-02-02",
+  "functions": {
+   "src/executor.ts": [
+    [
+     "<anonymous@304>",
+     304,
+     416
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/executor.ts": "src/executor.ts"
+  }
+ },
+ {
+  "id": "GHSA-43p4-m455-4f4j",
+  "cve": "CVE-2025-68130",
+  "package": "@trpc/server",
+  "repo": "trpc/trpc",
+  "fix": "78629d524968ef8db5a7adf68d8b95a44369d77e",
+  "parent": "f476d39932b12801fa7dd51620d458a48171dc69",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2025-12-16",
+  "functions": {
+   "packages/server/src/unstable-core-do-not-import/http/formDataToObject.ts": [
+    [
+     "set",
+     5,
+     33
+    ],
+    [
+     "formDataToObject",
+     35,
+     44
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/server/src/unstable-core-do-not-import/http/formDataToObject.ts": "packages/server/src/unstable-core-do-not-import/http/formDataToObject.ts"
+  }
+ },
+ {
+  "id": "GHSA-7wpw-2hjm-89gp",
+  "cve": "CVE-2020-28499",
+  "package": "merge",
+  "repo": "yeikos/js.merge",
+  "fix": "7b0ddc2701d813f2ba289b32d6a4b9d4cc235fb4",
+  "parent": "8686d8573694e201f3ee551568f3fefa64f974eb",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-915"
+  ],
+  "published": "2021-05-04",
+  "functions": {
+   "lib/src/index.js": [
+    [
+     "_recursiveMerge",
+     55,
+     63
+    ]
+   ],
+   "src/index.ts": [
+    [
+     "_recursiveMerge",
+     59,
+     71
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/src/index.js": "lib/src/index.js",
+   "src/index.ts": "src/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-grjp-4jmr-mjcw",
+  "cve": "CVE-2022-21169",
+  "package": "express-xss-sanitizer",
+  "repo": "AhmedAdelFahim/express-xss-sanitizer",
+  "fix": "3bf8aaaf4dbb1c209dcb8d87a82711a54c1ab39a",
+  "parent": "fe0ebce263341f247b2360a8d55b9985b9155234",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2022-09-27",
+  "functions": {
+   "lib/sanitize.js": [
+    [
+     "initializeOptions",
+     5,
+     15
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/sanitize.js": "lib/sanitize.js"
+  }
+ },
+ {
+  "id": "GHSA-g3vf-47fv-8f3c",
+  "cve": "CVE-2021-26505",
+  "package": "hellojs",
+  "repo": "MrSwitch/hello.js",
+  "fix": "7ab50aeff2d41991f08d4ad6c0481125eea8f6b7",
+  "parent": "ffc6c23a5fcfa61852c45c072f5cfe805e4bbe2f",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2023-08-11",
+  "functions": {
+   "src/hello.js": [
+    [
+     "extend.<anonymous@23>",
+     23,
+     41
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/hello.js": "src/hello.js"
+  }
+ },
+ {
+  "id": "GHSA-wvr2-q86m-6whp",
+  "cve": "CVE-2021-4307",
+  "package": "baobab",
+  "repo": "Yomguithereal/baobab",
+  "fix": "c56639532a923d9a1600fb863ec7551b188b5d19",
+  "parent": "9725f5eff3c16735133383c58957f08ecea65eb4",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2023-01-07",
+  "functions": {
+   "src/helpers.js": [
+    [
+     "merger",
+     433,
+     457
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/helpers.js": "src/helpers.js"
+  }
+ },
+ {
+  "id": "GHSA-w48f-fwg7-ww6p",
+  "cve": "",
+  "package": "@stablelib/cbor",
+  "repo": "StableLib/stablelib",
+  "fix": "0f153a63b7552a0e8721f640984113e419015026",
+  "parent": "66167351414c7d80aed1403906f3d648a4592375",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2026-04-04",
+  "functions": {
+   "packages/cbor/cbor.ts": [
+    [
+     "Decoder._decodeMap",
+     752,
+     770
+    ],
+    [
+     "Decoder._decodeIndefiniteMap",
+     772,
+     788
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/cbor/cbor.ts": "packages/cbor/cbor.ts"
+  }
+ },
+ {
+  "id": "GHSA-95jq-xph2-cx9h",
+  "cve": "CVE-2025-8101",
+  "package": "linkifyjs",
+  "repo": "nfrasser/linkifyjs",
+  "fix": "931d3e28b68951b8f898ea4d6504696346b485b0",
+  "parent": "b67c5e824c44a53775a396daf12d4d7f4b50326b",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2025-07-26",
+  "functions": {
+   "packages/linkify-react/src/linkify-react.mjs": [
+    [
+     "stringToElements",
+     12,
+     39
+    ],
+    [
+     "linkifyReactElement.<anonymous@58>",
+     58,
+     75
+    ],
+    [
+     "linkifyReactElement",
+     50,
+     81
+    ]
+   ],
+   "packages/linkifyjs/src/assign.mjs": [
+    [
+     "assign",
+     8,
+     13
+    ]
+   ],
+   "packages/linkifyjs/src/fsm.mjs": [
+    [
+     "tt",
+     258,
+     299
+    ]
+   ],
+   "packages/linkifyjs/src/multi.mjs": [
+    [
+     "render",
+     141,
+     170
+    ]
+   ],
+   "packages/linkifyjs/src/options.mjs": [
+    [
+     "Options",
+     111,
+     129
+    ]
+   ],
+   "packages/linkifyjs/src/scanner.mjs": [
+    [
+     "init",
+     43,
+     207
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/linkify-react/src/linkify-react.mjs": "packages/linkify-react/src/linkify-react.mjs",
+   "packages/linkifyjs/src/assign.mjs": "packages/linkifyjs/src/assign.mjs",
+   "packages/linkifyjs/src/fsm.mjs": "packages/linkifyjs/src/fsm.mjs",
+   "packages/linkifyjs/src/multi.mjs": "packages/linkifyjs/src/multi.mjs",
+   "packages/linkifyjs/src/options.mjs": "packages/linkifyjs/src/options.mjs",
+   "packages/linkifyjs/src/scanner.mjs": "packages/linkifyjs/src/scanner.mjs"
+  }
+ },
+ {
+  "id": "GHSA-hmx5-qpq5-p643",
+  "cve": "CVE-2026-27212",
+  "package": "swiper",
+  "repo": "nolimits4web/swiper",
+  "fix": "d3e663322a13043ca63aaba235d8cf3900e0c8cf",
+  "parent": "70c48c16f99affa29236ac13b16a37f43da38ae0",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2026-02-19",
+  "functions": {
+   "src/shared/utils.mjs": [
+    [
+     "extend",
+     103,
+     135
+    ],
+    [
+     "extend.<anonymous@109>",
+     109,
+     109
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/shared/utils.mjs": "src/shared/utils.mjs"
+  }
+ },
+ {
+  "id": "GHSA-pj86-cfqh-vqx6",
+  "cve": "CVE-2024-51999",
+  "package": "express",
+  "repo": "expressjs/express",
+  "fix": "2f64f68c37c64ae333e41ff38032d21860f22255",
+  "parent": "ed0ba3f1dc905d6b62eabf23bd383abcae4901ba",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-915"
+  ],
+  "published": "2025-12-01",
+  "functions": {
+   "lib/utils.js": [
+    [
+     "parseExtendedQueryString",
+     267,
+     271
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/utils.js": "lib/utils.js"
+  }
+ },
+ {
+  "id": "GHSA-7mx3-vvmw-hjmv",
+  "cve": "CVE-2026-104852",
+  "package": "@graphql-tools/utils",
+  "repo": "ardatan/graphql-tools",
+  "fix": "0b9529f1988fd36186a7c106a6efe0356f1b7f2e",
+  "parent": "1eabf0a45ae173daf046a7e1e91cfea8d481720b",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2026-10-05",
+  "functions": {
+   "packages/utils/src/mergeDeep.ts": [
+    [
+     "mergeDeep",
+     9,
+     122
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/utils/src/mergeDeep.ts": "packages/utils/src/mergeDeep.ts"
+  }
+ },
+ {
+  "id": "GHSA-2733-6c58-pf27",
+  "cve": "CVE-2026-25047",
+  "package": "deephas",
+  "repo": "sharpred/deepHas",
+  "fix": "8097fafd3776c613d8066546653e0d2c7b5fc465",
+  "parent": "6e5accb0ac07e30bae3718700117e572dac3c6f9",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2026-01-29",
+  "functions": {
+   "deepHas.js": [
+    [
+     "add",
+     43,
+     68
+    ]
+   ]
+  },
+  "new_paths": {
+   "deepHas.js": "deepHas.js"
+  }
+ },
+ {
+  "id": "GHSA-6956-83fg-5wc5",
+  "cve": "CVE-2022-25354",
+  "package": "set-in",
+  "repo": "ahdinosaur/set-in",
+  "fix": "6bad255961d379e4b1f5fbc52ef9dc8420816f24",
+  "parent": "dfc226d95cce8129de6708661e06e0c2c06f3490",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2022-03-18",
+  "functions": {
+   "index.js": [
+    [
+     "recursivelySetIn",
+     12,
+     41
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-28mc-g557-92m7",
+  "cve": "CVE-2024-38986",
+  "package": "@75lb/deep-merge",
+  "repo": "75lb/deep-merge",
+  "fix": "a68541fac3c2372f1ca67effad825990ad8046e1",
+  "parent": "a310783ab3b2cfe4c6f5cfc5cd0d099b1d4d4f50",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2024-07-30",
+  "functions": {
+   "dist/index.mjs": [
+    [
+     "apply",
+     31,
+     39
+    ],
+    [
+     "baseTimes",
+     50,
+     58
+    ],
+    [
+     "overArg",
+     68,
+     72
+    ],
+    [
+     "overArg.<anonymous@69>",
+     69,
+     71
+    ],
+    [
+     "arrayLikeKeys",
+     102,
+     119
+    ],
+    [
+     "assignValue",
+     131,
+     137
+    ],
+    [
+     "baseKeys",
+     146,
+     157
+    ],
+    [
+     "baseRest",
+     167,
+     186
+    ],
+    [
+     "baseRest.<anonymous@169>",
+     169,
+     185
+    ],
+    [
+     "copyObject",
+     198,
+     214
+    ],
+    [
+     "createAssigner",
+     223,
+     247
+    ],
+    [
+     "isIndex",
+     257,
+     262
+    ],
+    [
+     "isIterateeCall",
+     274,
+     286
+    ],
+    [
+     "isPrototype",
+     295,
+     300
+    ],
+    [
+     "eq",
+     334,
+     336
+    ],
+    [
+     "isArguments",
+     356,
+     360
+    ],
+    [
+     "isArrayLike",
+     412,
+     414
+    ],
+    [
+     "isArrayLikeObject",
+     441,
+     443
+    ],
+    [
+     "isFunction",
+     462,
+     467
+    ],
+    [
+     "isLength",
+     495,
+     498
+    ],
+    [
+     "isObject",
+     525,
+     528
+    ],
+    [
+     "isObjectLike",
+     554,
+     556
+    ],
+    [
+     "keys",
+     618,
+     620
+    ],
+    [
+     "customiser",
+     673,
+     686
+    ],
+    [
+     "deepMerge",
+     688,
+     690
+    ]
+   ]
+  },
+  "new_paths": {
+   "dist/index.mjs": "dist/index.mjs",
+   "index.js": "index.js",
+   "rollup.config.js": "rollup.config.js"
+  }
+ },
+ {
+  "id": "GHSA-f7f6-9jq7-3rqj",
+  "cve": "CVE-2025-32014",
+  "package": "estree-util-value-to-estree",
+  "repo": "remcohaszing/estree-util-value-to-estree",
+  "fix": "d0c394fbc64bc55937ffe4e162b81f15ba506e55",
+  "parent": "392a5349bc606d3d05849ec9973230c745cdefdb",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2025-04-07",
+  "functions": {
+   "src/estree-util-value-to-estree.ts": [
+    [
+     "property",
+     328,
+     340
+    ],
+    [
+     "valueToEstree.generate",
+     526,
+     875
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/estree-util-value-to-estree.ts": "src/estree-util-value-to-estree.ts"
+  }
+ },
+ {
+  "id": "GHSA-3c9c-2p65-qvwv",
+  "cve": "CVE-2021-41097",
+  "package": "aurelia-path",
+  "repo": "aurelia/path",
+  "fix": "7c4e235433a4a2df9acc313fbe891758084fdec1",
+  "parent": "4aa908839ed9c50ada7214807ec4fbbc5e668aff",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-915",
+   "CWE-1321"
+  ],
+  "published": "2021-09-27",
+  "functions": {
+   "src/index.js": [
+    [
+     "buildQueryString",
+     161,
+     174
+    ],
+    [
+     "parseComplexParam",
+     206,
+     220
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/index.js": "src/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-wxrr-jp8m-qq7f",
+  "cve": "CVE-2026-46480",
+  "package": "flowise",
+  "repo": "FlowiseAI/Flowise",
+  "fix": "dc07f4062b852033554543a3cff3daf3433b0dac",
+  "parent": "4fc67b153a4b3f52fd9073fe3167fdcc95f6723a",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-915"
+  ],
+  "published": "2026-05-14",
+  "functions": {
+   "packages/server/src/Interface.Evaluation.ts": [
+    [
+     "EvaluatorDTO.toEntity",
+     83,
+     112
+    ]
+   ],
+   "packages/server/src/services/evaluations/index.ts": [
+    [
+     "createEvaluation",
+     65,
+     366
+    ]
+   ],
+   "packages/server/src/services/evaluator/index.ts": [
+    [
+     "createEvaluator",
+     52,
+     66
+    ],
+    [
+     "updateEvaluator",
+     69,
+     90
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/server/src/Interface.Evaluation.ts": "packages/server/src/Interface.Evaluation.ts",
+   "packages/server/src/services/evaluations/index.ts": "packages/server/src/services/evaluations/index.ts",
+   "packages/server/src/services/evaluator/index.ts": "packages/server/src/services/evaluator/index.ts",
+   "packages/server/src/utils/stripProtectedFields.ts": "packages/server/src/utils/stripProtectedFields.ts"
+  }
+ },
+ {
+  "id": "GHSA-rx8g-88g5-qh64",
+  "cve": "CVE-2025-57352",
+  "package": "min-document",
+  "repo": "Raynos/min-document",
+  "fix": "fe32e8da464cef622528725f647029a8fd7d95a6",
+  "parent": "bf7b69130a364b5c6fcb8e623bffe43054994c65",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2025-09-24",
+  "functions": {
+   "dom-element.js": [
+    [
+     "_Element_removeAttributeNS",
+     130,
+     135
+    ]
+   ]
+  },
+  "new_paths": {
+   "dom-element.js": "dom-element.js"
+  }
+ },
+ {
+  "id": "GHSA-5xjx-4xcm-hpcm",
+  "cve": "CVE-2021-23403",
+  "package": "ts-nodash",
+  "repo": "BadOPCode/NoDash",
+  "fix": "b9cc2b3b49f6cd5228e406bc57e17a28b998fea5",
+  "parent": "78f4ffab4ed76c43f6f7fb91d8b329acb0d6e684",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-915",
+   "CWE-1321"
+  ],
+  "published": "2021-12-10",
+  "functions": {
+   "src/Merge.ts": [
+    [
+     "Merge",
+     64,
+     77
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/Merge.ts": "src/Merge.ts"
+  }
+ },
+ {
+  "id": "GHSA-x2w5-725j-gf2g",
+  "cve": "CVE-2022-22143",
+  "package": "convict",
+  "repo": "mozilla/node-convict",
+  "fix": "3b86be087d8f14681a9c889d45da7fe3ad9cd880",
+  "parent": "e3173b13c25b5f340f1f231b6c65c3c7c69030a6",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2022-04-20",
+  "functions": {
+   "packages/convict/src/main.js": [
+    [
+     "convict.set",
+     563,
+     573
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/convict/src/main.js": "packages/convict/src/main.js"
+  }
+ },
+ {
+  "id": "GHSA-fg4m-w35q-vfg2",
+  "cve": "CVE-2024-57079",
+  "package": "@zag-js/core",
+  "repo": "chakra-ui/zag",
+  "fix": "f53edc548f737aadfdd486a0043bdd5f5c068bbf",
+  "parent": "7ac384b87814cc72e20248e3f6f1c1b3e1b91a03",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-400",
+   "CWE-1321"
+  ],
+  "published": "2025-02-06",
+  "functions": {
+   "packages/core/src/deep-merge.ts": [
+    [
+     "deepMerge",
+     3,
+     18
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/core/src/deep-merge.ts": "packages/core/src/deep-merge.ts"
+  }
+ },
+ {
+  "id": "GHSA-v39p-96qg-c8rf",
+  "cve": "CVE-2021-23434",
+  "package": "object-path",
+  "repo": "mariocasciaro/object-path",
+  "fix": "7bdf4abefd102d16c163d633e8994ef154cab9eb",
+  "parent": "ebc5e2c7d435ce0535bc155e73952c38d30c6e20",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-843",
+   "CWE-1321"
+  ],
+  "published": "2021-09-01",
+  "functions": {
+   "index.js": [
+    [
+     "<anonymous@14>.factory.set",
+     103,
+     136
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-jqgh-w3cc-7jqw",
+  "cve": "CVE-2026-118243",
+  "package": "@highcharts/dashboards",
+  "repo": "highcharts/highcharts",
+  "fix": "ade5a41a700212f09133223ca990a3737d1d9ec6",
+  "parent": "4f2f35dfca96316494899c6c7fc286a89f0052e9",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2026-10-28",
+  "functions": {
+   "ts/Data/DataCursor.ts": [
+    [
+     "DataCursor.constructor",
+     59,
+     65
+    ]
+   ],
+   "ts/Data/DataTableCore.ts": [
+    [
+     "DataTableCore.constructor",
+     82,
+     100
+    ],
+    [
+     "DataTableCore.setRow",
+     384,
+     437
+    ]
+   ]
+  },
+  "new_paths": {
+   "ts/Data/DataCursor.ts": "ts/Data/DataCursor.ts",
+   "ts/Data/DataTableCore.ts": "ts/Data/DataTableCore.ts"
+  }
+ },
+ {
+  "id": "GHSA-h3rx-g5c9-8q4x",
+  "cve": "CVE-2020-7736",
+  "package": "bmoor",
+  "repo": "b-heilman/bmoor",
+  "fix": "7d4a086a1dc3ef11ed0b323824d02348734b7da5",
+  "parent": "57084c55270c6a3bb23f3b82f3f9222a25df641e",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2021-05-10",
+  "functions": {
+   "src/core.js": [
+    [
+     "set",
+     174,
+     197
+    ],
+    [
+     "_makeSetter",
+     199,
+     216
+    ],
+    [
+     "_makeSetter.setter",
+     201,
+     209
+    ],
+    [
+     "get",
+     238,
+     262
+    ],
+    [
+     "_makeGetter",
+     264,
+     282
+    ],
+    [
+     "_makeGetter.getter",
+     266,
+     272
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/core.js": "src/core.js"
+  }
+ },
+ {
+  "id": "GHSA-jg8v-48h5-wgxg",
+  "cve": "CVE-2021-23413",
+  "package": "jszip",
+  "repo": "Stuk/jszip",
+  "fix": "22357494f424178cb416cdb7d93b26dd4f824b36",
+  "parent": "b7f472d7770f541b29cba5edb56da4a555f5e5d2",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2021-08-10",
+  "functions": {
+   "lib/index.js": [
+    [
+     "JSZip",
+     7,
+     37
+    ]
+   ],
+   "lib/object.js": [
+    [
+     "forEach",
+     180,
+     192
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/index.js": "lib/index.js",
+   "lib/object.js": "lib/object.js"
+  }
+ },
+ {
+  "id": "GHSA-8ppr-www8-hfjx",
+  "cve": "CVE-2024-29650",
+  "package": "@thi.ng/paths",
+  "repo": "thi-ng/umbrella",
+  "fix": "c78b484882ad5214a46ef83ddb8020571c171353",
+  "parent": "ded7c5e87ebc7f6279c24f183c24ff348db8f304",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2024-03-25",
+  "functions": {
+   "packages/paths/src/mutator.ts": [
+    [
+     "defMutator",
+     74,
+     127
+    ]
+   ],
+   "packages/paths/src/path.ts": [
+    [
+     "toPath",
+     23,
+     32
+    ],
+    [
+     "disallowProtoPath",
+     76,
+     78
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/paths/src/mutator.ts": "packages/paths/src/mutator.ts",
+   "packages/paths/src/path.ts": "packages/paths/src/path.ts"
+  }
+ },
+ {
+  "id": "GHSA-mq53-pc65-wjc4",
+  "cve": "CVE-2026-46479",
+  "package": "flowise",
+  "repo": "FlowiseAI/Flowise",
+  "fix": "dc07f4062b852033554543a3cff3daf3433b0dac",
+  "parent": "4fc67b153a4b3f52fd9073fe3167fdcc95f6723a",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-915"
+  ],
+  "published": "2026-05-14",
+  "functions": {
+   "packages/server/src/Interface.Evaluation.ts": [
+    [
+     "EvaluatorDTO.toEntity",
+     83,
+     112
+    ]
+   ],
+   "packages/server/src/services/evaluations/index.ts": [
+    [
+     "createEvaluation",
+     65,
+     366
+    ]
+   ],
+   "packages/server/src/services/evaluator/index.ts": [
+    [
+     "createEvaluator",
+     52,
+     66
+    ],
+    [
+     "updateEvaluator",
+     69,
+     90
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/server/src/Interface.Evaluation.ts": "packages/server/src/Interface.Evaluation.ts",
+   "packages/server/src/services/evaluations/index.ts": "packages/server/src/services/evaluations/index.ts",
+   "packages/server/src/services/evaluator/index.ts": "packages/server/src/services/evaluator/index.ts",
+   "packages/server/src/utils/stripProtectedFields.ts": "packages/server/src/utils/stripProtectedFields.ts"
+  }
+ },
+ {
+  "id": "GHSA-34q8-jcq6-mc37",
+  "cve": "CVE-2024-21489",
+  "package": "uplot",
+  "repo": "leeoniya/uPlot",
+  "fix": "5756e3e9b91270b303157e14bd0174311047d983",
+  "parent": "b0fd072ea34b845be434841e42bf795ab840e210",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2024-10-01",
+  "functions": {
+   "dist/uPlot.cjs.js": [
+    [
+     "copy",
+     569,
+     594
+    ],
+    [
+     "assign",
+     596,
+     611
+    ]
+   ],
+   "dist/uPlot.esm.js": [
+    [
+     "copy",
+     567,
+     592
+    ],
+    [
+     "assign",
+     594,
+     609
+    ]
+   ],
+   "dist/uPlot.iife.js": [
+    [
+     "<anonymous@10>.copy",
+     570,
+     595
+    ],
+    [
+     "<anonymous@10>.assign",
+     597,
+     612
+    ]
+   ],
+   "src/utils.js": [
+    [
+     "copy",
+     410,
+     435
+    ],
+    [
+     "assign",
+     437,
+     452
+    ]
+   ]
+  },
+  "new_paths": {
+   "dist/uPlot.cjs.js": "dist/uPlot.cjs.js",
+   "dist/uPlot.esm.js": "dist/uPlot.esm.js",
+   "dist/uPlot.iife.js": "dist/uPlot.iife.js",
+   "src/utils.js": "src/utils.js"
+  }
+ },
+ {
+  "id": "GHSA-pqwc-3vhw-qcvq",
+  "cve": "CVE-2020-28278",
+  "package": "shvl",
+  "repo": "robinvdvleuten/shvl",
+  "fix": "513c0848774dfb114ad0d0554abf7927cfdd569e",
+  "parent": "0377969f5137592493d33171111ca575c92c3eb4",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2022-05-24",
+  "functions": {
+   "index.js": [
+    [
+     "set.<anonymous@8>",
+     8,
+     10
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-jg82-xh3w-rhxx",
+  "cve": "CVE-2023-45811",
+  "package": "deobfuscator",
+  "repo": "relative/synchrony",
+  "fix": "b583126be94c4db7c5a478f1c5204bfb4162cf40",
+  "parent": "faddb673c4596643bf62e74c30be1d22a99b2458",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2023-10-18",
+  "functions": {
+   "src/context.ts": [
+    [
+     "Context.constructor",
+     111,
+     125
+    ]
+   ],
+   "src/deobfuscator.ts": [
+    [
+     "Deobfuscator.deobfuscateSource",
+     194,
+     245
+    ],
+    [
+     "Deobfuscator.deobfuscateSource.parser",
+     214,
+     236
+    ],
+    [
+     "Deobfuscator.deobfuscateSource.parser.ChainExpression",
+     218,
+     232
+    ]
+   ],
+   "src/transformers/controlflow.ts": [
+    [
+     "ControlFlow.translateCallExp",
+     31,
+     57
+    ],
+    [
+     "ControlFlow.translateCallExp.Identifier",
+     50,
+     53
+    ],
+    [
+     "ControlFlow.findStorageNode.BlockStatement",
+     124,
+     224
+    ],
+    [
+     "ControlFlow.findStorageNode.BlockStatement.VariableDeclaration",
+     132,
+     222
+    ],
+    [
+     "ControlFlow.findStorageNodeAliases.BlockStatement",
+     231,
+     263
+    ],
+    [
+     "ControlFlow.replacer.BlockStatement",
+     271,
+     316
+    ]
+   ],
+   "src/transformers/jsconfuser/controlflow.ts": [
+    [
+     "evaluateAssignmentExpr",
+     66,
+     102
+    ],
+    [
+     "updateIdentifiers",
+     103,
+     116
+    ],
+    [
+     "evaluateSequenceAssignments",
+     140,
+     187
+    ],
+    [
+     "JSCControlFlow.deflatten.visitor",
+     195,
+     349
+    ],
+    [
+     "JSCControlFlow.deflatten.visitor.<anonymous@228>",
+     228,
+     228
+    ]
+   ],
+   "src/transformers/literalmap.ts": [
+    [
+     "LiteralMap.demap.BlockStatement",
+     26,
+     94
+    ],
+    [
+     "LiteralMap.demap.BlockStatement.VariableDeclaration",
+     30,
+     69
+    ],
+    [
+     "LiteralMap.demap.BlockStatement.MemberExpression",
+     73,
+     92
+    ],
+    [
+     "LiteralMap.literals.visitor",
+     102,
+     144
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/context.ts": "src/context.ts",
+   "src/deobfuscator.ts": "src/deobfuscator.ts",
+   "src/transformers/controlflow.ts": "src/transformers/controlflow.ts",
+   "src/transformers/jsconfuser/controlflow.ts": "src/transformers/jsconfuser/controlflow.ts",
+   "src/transformers/literalmap.ts": "src/transformers/literalmap.ts"
+  }
+ },
+ {
+  "id": "GHSA-78pr-c5x5-jggc",
+  "cve": "CVE-2026-46475",
+  "package": "flowise",
+  "repo": "FlowiseAI/Flowise",
+  "fix": "1cf247eab35c7c3d4db381d23e4dca682fba527b",
+  "parent": "2555f10c11fcf0115b5fc2ff3230976abe462623",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-915"
+  ],
+  "published": "2026-05-14",
+  "functions": {
+   "packages/server/src/controllers/assistants/index.ts": [
+    [
+     "createAssistant",
+     9,
+     45
+    ]
+   ],
+   "packages/server/src/services/assistants/index.ts": [
+    [
+     "createAssistant",
+     24,
+     166
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/server/src/controllers/assistants/index.ts": "packages/server/src/controllers/assistants/index.ts",
+   "packages/server/src/services/assistants/index.ts": "packages/server/src/services/assistants/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-4m8h-h59m-m34j",
+  "cve": "CVE-2021-23558",
+  "package": "bmoor",
+  "repo": "b-heilman/bmoor",
+  "fix": "29b0162cc1dc1791fc060891f568b0ae29bc542b",
+  "parent": "4bdc9943436fafe362d456e77ae262591a6fea1c",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2022-02-01",
+  "functions": {
+   "src/core.js": [
+    [
+     "set",
+     173,
+     205
+    ],
+    [
+     "get",
+     254,
+     287
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/core.js": "src/core.js"
+  }
+ },
+ {
+  "id": "GHSA-p6jh-p7q8-pcrg",
+  "cve": "CVE-2020-7722",
+  "package": "nodee-utils",
+  "repo": "nodee-apps/utils",
+  "fix": "52460d936c52f03c9907bc99ac5e890970cef83c",
+  "parent": "76f514ab391468acede450f1354f7663644fe3c1",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2021-05-06",
+  "functions": {
+   "lib/object.js": [
+    [
+     "deepSet",
+     198,
+     217
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/object.js": "lib/object.js"
+  }
+ },
+ {
+  "id": "GHSA-wwxh-74fx-33c6",
+  "cve": "CVE-2023-30857",
+  "package": "@aedart/support",
+  "repo": "aedart/ion",
+  "fix": "c3e2ee08710d4164d796ecb66ed291335dae9291",
+  "parent": "300421f269959af1198b3757c4bd5f24df699f98",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2023-05-01",
+  "functions": {
+   "packages/support/src/meta/meta.ts": [
+    [
+     "resolveMetadataRecord",
+     212,
+     231
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/support/src/meta/meta.ts": "packages/support/src/meta/meta.ts"
+  }
+ },
+ {
+  "id": "GHSA-xp7r-j8r6-j9h3",
+  "cve": "CVE-2026-45302",
+  "package": "parse-nested-form-data",
+  "repo": "milamer/parse-nested-form-data",
+  "fix": "527ad58eb486e32438f7198fb88315c20449d792",
+  "parent": "40bff16432c156bce28c0949b825ce4c93397975",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-1321"
+  ],
+  "published": "2026-05-18",
+  "functions": {
+   "src/index.ts": [
+    [
+     "MixedArrayError.constructor",
+     71,
+     74
+    ],
+    [
+     "handlePathPart",
+     328,
+     365
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/index.ts": "src/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-3vgf-8m4q-q4qr",
+  "cve": "CVE-2026-92953",
+  "package": "vm2",
+  "repo": "patriksimek/vm2",
+  "fix": "92a10fca7b3ca63bb1574b6795540264f6805b30",
+  "parent": "c8c232530b860cfecf6f94bc8d0d0890aa381460",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-913",
+   "CWE-1321"
+  ],
+  "published": "2026-10-05",
+  "functions": {
+   "lib/bridge.js": [
+    [
+     "createBridge",
+     533,
+     3195
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/bridge.js": "lib/bridge.js"
+  }
+ },
+ {
+  "id": "GHSA-p495-jxh2-wrfg",
+  "cve": "CVE-2021-4245",
+  "package": "rfc6902",
+  "repo": "chbrown/rfc6902",
+  "fix": "c006ce9faa43d31edb34924f1df7b79c137096cf",
+  "parent": "90393f9d5ab836c3f00ca988798d218b7d48f06d",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-74",
+   "CWE-1321"
+  ],
+  "published": "2022-12-15",
+  "functions": {
+   "pointer.ts": [
+    [
+     "Pointer.evaluate",
+     65,
+     76
+    ]
+   ]
+  },
+  "new_paths": {
+   "pointer.ts": "pointer.ts"
+  }
+ },
+ {
+  "id": "GHSA-73wf-gq98-2v4g",
+  "cve": "CVE-2026-73088",
+  "package": "browserslist",
+  "repo": "browserslist/browserslist",
+  "fix": "f9914ad9effc865ccc27d816255625890b31ca51",
+  "parent": "f2931a3ff2a3a31abf84ef01a7400b270aad6405",
+  "class": "prototype-pollution",
+  "cwes": [
+   "CWE-248",
+   "CWE-1321"
+  ],
+  "published": "2026-09-01",
+  "functions": {
+   "node.js": [
+    [
+     "normalizeStats",
+     214,
+     237
+    ]
+   ]
+  },
+  "new_paths": {
+   "node.js": "node.js"
+  }
+ },
+ {
+  "id": "GHSA-vvmv-wrvp-9gjr",
+  "cve": "CVE-2024-39918",
+  "package": "@jmondi/url-to-png",
+  "repo": "jasonraimondi/url-to-png",
+  "fix": "e4eaeca6493b21cd515b582fd6c0af09ede54507",
+  "parent": "ef8391480c25332fc74d6cf841eab2969e18db27",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2024-07-15",
+  "functions": {
+   "src/middlewares/extract_query_params.ts": [
+    [
+     "handleExtractQueryParamsMiddleware.<anonymous@13>",
+     13,
+     81
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/middlewares/extract_query_params.ts": "src/middlewares/extract_query_params.ts"
+  }
+ },
+ {
+  "id": "GHSA-jxrq-8fm4-9p58",
+  "cve": "",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "4b226b74f5fd3b106a83a6347fd404172e2fd246",
+  "parent": "ddcb2d79b17bf2a42c5037d8aeff1537a12b931e",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-59"
+  ],
+  "published": "2026-03-03",
+  "functions": {
+   "src/infra/archive.ts": [
+    [
+     "extractZip",
+     210,
+     273
+    ],
+    [
+     "extractZip.<anonymous@261>",
+     261,
+     261
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/infra/archive.ts": "src/infra/archive.ts"
+  }
+ },
+ {
+  "id": "GHSA-q7hx-mrv5-6mrp",
+  "cve": "CVE-2020-5840",
+  "package": "hashbrown-cms",
+  "repo": "HashBrownCMS/hashbrown-cms",
+  "fix": "6b37b73944447bb29c6aaeb086b04196d80c692a",
+  "parent": "c8bb8c7ecb160ac5bb63c35bdcfb8e04a6d04800",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2022-05-24",
+  "functions": {
+   "src/Client/Entity/View/Widget/Media.js": [
+    [
+     "Media.fetch",
+     21,
+     45
+    ]
+   ],
+   "src/Server/Entity/Resource/Connection.js": [
+    [
+     "Connection.getMedia",
+     212,
+     245
+    ]
+   ],
+   "template/resourceEditor/mediaEditor.js": [
+    [
+     "module.exports",
+     3,
+     29
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/Client/Entity/View/Widget/Media.js": "src/Client/Entity/View/Widget/Media.js",
+   "src/Server/Entity/Resource/Connection.js": "src/Server/Entity/Resource/Connection.js",
+   "template/resourceEditor/mediaEditor.js": "template/resourceEditor/mediaEditor.js"
+  }
+ },
+ {
+  "id": "GHSA-846p-hgpv-vphc",
+  "cve": "",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "2c45b06afdd6f7c621038b5419d8e661cff34a7f",
+  "parent": "5c36c2d0d2cc84b6dd856db9602cc93331bf7919",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-04-07",
+  "functions": {
+   "extensions/qqbot/src/reply-dispatcher.ts": [
+    [
+     "handleImagePayload",
+     197,
+     287
+    ],
+    [
+     "handleVideoPayload",
+     405,
+     496
+    ],
+    [
+     "handleVideoPayload.<anonymous@418>",
+     418,
+     483
+    ],
+    [
+     "handleFilePayload",
+     498,
+     587
+    ],
+    [
+     "handleFilePayload.<anonymous@514>",
+     514,
+     578
+    ]
+   ],
+   "extensions/qqbot/src/utils/platform.ts": [
+    [
+     "resolveQQBotLocalMediaPath",
+     126,
+     155
+    ]
+   ]
+  },
+  "new_paths": {
+   "extensions/qqbot/src/reply-dispatcher.ts": "extensions/qqbot/src/reply-dispatcher.ts",
+   "extensions/qqbot/src/utils/platform.ts": "extensions/qqbot/src/utils/platform.ts"
+  }
+ },
+ {
+  "id": "GHSA-pmw4-jgxx-pcq9",
+  "cve": "CVE-2020-26299",
+  "package": "ftp-srv",
+  "repo": "autovance/ftp-srv",
+  "fix": "457b859450a37cba10ff3c431eb4aa67771122e3",
+  "parent": "722da60a82a63538357f5022827b3f01f5f4249b",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2021-02-10",
+  "functions": {
+   "src/fs.js": [
+    [
+     "FileSystem.constructor",
+     10,
+     14
+    ],
+    [
+     "FileSystem._resolvePath.<anonymous@21>",
+     21,
+     28
+    ],
+    [
+     "FileSystem._resolvePath",
+     20,
+     39
+    ],
+    [
+     "FileSystem._resolvePath.<anonymous@30>",
+     30,
+     33
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/fs.js": "src/fs.js"
+  }
+ },
+ {
+  "id": "GHSA-gmxc-r82q-347r",
+  "cve": "CVE-2026-54732",
+  "package": "libreoffice-convert",
+  "repo": "elwerene/libreoffice-convert",
+  "fix": "b78f17df9b9183bd503fc4635fc8b3df6705047b",
+  "parent": "b358581adf6310b519841b275559b201bd4009f1",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-08-27",
+  "functions": {
+   "index.js": [
+    [
+     "convertWithOptions",
+     10,
+     87
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-56pc-6hvp-4gv4",
+  "cve": "CVE-2026-32061",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "d1c00dbb7c64a39e205464dae7f2a068420e91c1",
+  "parent": "b5f551d71698b96a6849f26cf280ab88bc24188c",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-03-03",
+  "functions": {
+   "src/commands/doctor-config-flow.ts": [
+    [
+     "noteOpencodeProviderOverrides",
+     113,
+     148
+    ],
+    [
+     "loadAndMaybeMigrateDoctorConfig",
+     734,
+     906
+    ]
+   ],
+   "src/config/includes.ts": [
+    [
+     "IncludeProcessor.resolvePath",
+     169,
+     201
+    ],
+    [
+     "IncludeProcessor.processNested",
+     242,
+     247
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/commands/doctor-config-flow.ts": "src/commands/doctor-config-flow.ts",
+   "src/config/includes.ts": "src/config/includes.ts"
+  }
+ },
+ {
+  "id": "GHSA-92hr-gmr6-h8cp",
+  "cve": "",
+  "package": "ep_etherpad-lite",
+  "repo": "ether/etherpad",
+  "fix": "7ea99706483443239bbbc0f2df9aff8ab5de4805",
+  "parent": "86c56cf827dd6e5ff1b6cd3760f87adc47f58bb1",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-208",
+   "CWE-209",
+   "CWE-235",
+   "CWE-330"
+  ],
+  "published": "2026-08-17",
+  "functions": {
+   "src/node/db/API.ts": [
+    [
+     "appendChatMessage",
+     406,
+     421
+    ]
+   ],
+   "src/node/handler/RestAPI.ts": [
+    [
+     "expressCreateServer.<anonymous@1451>",
+     1451,
+     1543
+    ]
+   ],
+   "src/node/hooks/express/admin.ts": [
+    [
+     "expressCreateServer.<anonymous@25>.<anonymous@52>.<anonymous@67>",
+     67,
+     92
+    ]
+   ],
+   "src/node/security/OAuth2Provider.ts": [
+    [
+     "expressCreateServer.<anonymous@157>.<anonymous@174>",
+     174,
+     177
+    ],
+    [
+     "expressCreateServer.<anonymous@157>.<anonymous@178>",
+     178,
+     178
+    ],
+    [
+     "expressCreateServer.<anonymous@157>",
+     157,
+     227
+    ]
+   ],
+   "src/static/js/pad_utils.ts": [
+    [
+     "randomString",
+     34,
+     43
+    ]
+   ],
+   "src/static/js/pluginfw/LinkInstaller.ts": [
+    [
+     "LinkInstaller.addSubDependencies",
+     173,
+     178
+    ],
+    [
+     "LinkInstaller.addSubDependency",
+     180,
+     201
+    ],
+    [
+     "LinkInstaller.linkDependency",
+     203,
+     219
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/node/db/API.ts": "src/node/db/API.ts",
+   "src/node/handler/RestAPI.ts": "src/node/handler/RestAPI.ts",
+   "src/node/hooks/express/admin.ts": "src/node/hooks/express/admin.ts",
+   "src/node/security/OAuth2Provider.ts": "src/node/security/OAuth2Provider.ts",
+   "src/static/js/pad_utils.ts": "src/static/js/pad_utils.ts",
+   "src/static/js/pluginfw/LinkInstaller.ts": "src/static/js/pluginfw/LinkInstaller.ts"
+  }
+ },
+ {
+  "id": "GHSA-8r88-6cj9-9fh5",
+  "cve": "CVE-2025-48370",
+  "package": "@supabase/auth-js",
+  "repo": "supabase/auth-js",
+  "fix": "1bcb76e479e51cd9bca2d7732d0bf3199e07a693",
+  "parent": "eff5048a41a6af908f752e25a40f29b43dc824b3",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2025-05-27",
+  "functions": {
+   "src/GoTrueAdminApi.ts": [
+    [
+     "GoTrueAdminApi.signOut",
+     60,
+     78
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/GoTrueAdminApi.ts": "src/GoTrueAdminApi.ts",
+   "src/lib/helpers.ts": "src/lib/helpers.ts",
+   "src/lib/types.ts": "src/lib/types.ts"
+  }
+ },
+ {
+  "id": "GHSA-79qf-vqgc-7xx3",
+  "cve": "CVE-2026-63667",
+  "package": "@apostrophecms/import-export",
+  "repo": "apostrophecms/apostrophe",
+  "fix": "87cccf44a23d09420875ca8a3765eb3db843836a",
+  "parent": "d50c6ad61b9c1788958752358f1fca714cc8368c",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-09-02",
+  "functions": {
+   "packages/import-export/lib/formats/gzip.js": [
+    [
+     "input.<anonymous@42>",
+     42,
+     48
+    ],
+    [
+     "extract.<anonymous@135>.<anonymous@140>",
+     140,
+     165
+    ],
+    [
+     "extract.<anonymous@135>.<anonymous@140>.write",
+     148,
+     150
+    ]
+   ],
+   "packages/import-export/lib/methods/import.js": [
+    [
+     "module.exports.findSingletonAposDocId",
+     1333,
+     1353
+    ],
+    [
+     "module.exports.findParkedAposDocId",
+     1354,
+     1379
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/import-export/lib/formats/gzip.js": "packages/import-export/lib/formats/gzip.js",
+   "packages/import-export/lib/methods/import.js": "packages/import-export/lib/methods/import.js"
+  }
+ },
+ {
+  "id": "GHSA-xvh9-35w9-42m4",
+  "cve": "CVE-2026-106493",
+  "package": "@backstage/plugin-catalog-backend-module-azure",
+  "repo": "backstage/backstage",
+  "fix": "47ddbd8b4a3efd812309f759c38f4877fbd9e5ff",
+  "parent": "21424faa2e280a6bc6b9e5c5245952f16aafca7b",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-10-07",
+  "functions": {
+   "packages/backend-defaults/src/entrypoints/urlReader/lib/AwsS3UrlReader.ts": [
+    [
+     "parseUrl",
+     75,
+     110
+    ]
+   ],
+   "packages/backend-defaults/src/entrypoints/urlReader/lib/AzureBlobStorageUrlReader.ts": [
+    [
+     "parseUrl",
+     45,
+     58
+    ]
+   ],
+   "packages/backend-defaults/src/entrypoints/urlReader/lib/util.ts": [
+    [
+     "hasDotPathSegments.<anonymous@21>",
+     21,
+     28
+    ],
+    [
+     "hasDotPathSegments",
+     20,
+     29
+    ],
+    [
+     "parseLastModified",
+     31,
+     45
+    ]
+   ],
+   "plugins/catalog-backend-module-aws/src/providers/AwsS3EntityProvider.ts": [
+    [
+     "AwsS3EntityProvider.refresh.<anonymous@202>",
+     202,
+     202
+    ],
+    [
+     "AwsS3EntityProvider.createObjectUrl",
+     254,
+     256
+    ]
+   ],
+   "plugins/catalog-backend-module-azure/src/providers/AzureBlobStorageEntityProvider.ts": [
+    [
+     "AzureBlobStorageEntityProvider.refresh.<anonymous@202>",
+     202,
+     202
+    ],
+    [
+     "AzureBlobStorageEntityProvider.createObjectUrl",
+     244,
+     247
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/backend-defaults/src/entrypoints/urlReader/lib/AwsS3UrlReader.ts": "packages/backend-defaults/src/entrypoints/urlReader/lib/AwsS3UrlReader.ts",
+   "packages/backend-defaults/src/entrypoints/urlReader/lib/AzureBlobStorageUrlReader.ts": "packages/backend-defaults/src/entrypoints/urlReader/lib/AzureBlobStorageUrlReader.ts",
+   "packages/backend-defaults/src/entrypoints/urlReader/lib/util.ts": "packages/backend-defaults/src/entrypoints/urlReader/lib/util.ts",
+   "plugins/catalog-backend-module-aws/src/providers/AwsS3EntityProvider.ts": "plugins/catalog-backend-module-aws/src/providers/AwsS3EntityProvider.ts",
+   "plugins/catalog-backend-module-azure/src/providers/AzureBlobStorageEntityProvider.ts": "plugins/catalog-backend-module-azure/src/providers/AzureBlobStorageEntityProvider.ts"
+  }
+ },
+ {
+  "id": "GHSA-v8wv-jg3q-qwpq",
+  "cve": "CVE-2026-33581",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "1d7cb6fc03552bbba00e7cffb3aa9741f5556416",
+  "parent": "907b5254f6d1f1926d199d9814180ab9e22363f3",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-03-31",
+  "functions": {
+   "src/infra/outbound/message-action-params.ts": [
+    [
+     "normalizeSandboxMediaParams",
+     187,
+     208
+    ],
+    [
+     "hydrateAttachmentActionPayload",
+     235,
+     271
+    ]
+   ],
+   "src/infra/outbound/message-action-runner.ts": [
+    [
+     "handleSendAction",
+     366,
+     543
+    ],
+    [
+     "handlePluginAction",
+     622,
+     668
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/infra/outbound/message-action-params.ts": "src/infra/outbound/message-action-params.ts",
+   "src/infra/outbound/message-action-runner.ts": "src/infra/outbound/message-action-runner.ts"
+  }
+ },
+ {
+  "id": "GHSA-52f5-9888-hmc6",
+  "cve": "CVE-2025-54798",
+  "package": "tmp",
+  "repo": "raszi/node-tmp",
+  "fix": "188b25e529496e37adaf1a1d9dccb40019a08b1b",
+  "parent": "73b9fe45bbb40157acdfab8126dd0911de91c8fa",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-59"
+  ],
+  "published": "2025-08-06",
+  "functions": {
+   "lib/tmp.js": [
+    [
+     "tmpName",
+     77,
+     110
+    ],
+    [
+     "tmpName._getUniqueName",
+     90,
+     109
+    ],
+    [
+     "tmpName._getUniqueName.<anonymous@95>",
+     95,
+     105
+    ],
+    [
+     "tmpNameSync",
+     119,
+     137
+    ],
+    [
+     "file",
+     145,
+     174
+    ],
+    [
+     "fileSync",
+     183,
+     202
+    ],
+    [
+     "dir",
+     210,
+     229
+    ],
+    [
+     "dirSync",
+     238,
+     250
+    ],
+    [
+     "_removeFileSync",
+     281,
+     300
+    ],
+    [
+     "_prepareRemoveCallback._cleanupCallback",
+     363,
+     380
+    ],
+    [
+     "_prepareRemoveCallback._cleanupCallback.<anonymous@377>",
+     377,
+     377
+    ],
+    [
+     "_randomChars",
+     411,
+     428
+    ],
+    [
+     "_isBlank",
+     437,
+     439
+    ],
+    [
+     "_generateTmpName",
+     489,
+     512
+    ],
+    [
+     "_assertAndSanitizeOptions",
+     521,
+     560
+    ],
+    [
+     "_resolvePath",
+     573,
+     579
+    ],
+    [
+     "_assertIsRelative",
+     590,
+     609
+    ],
+    [
+     "_getTmpDir",
+     669,
+     671
+    ],
+    [
+     "get",
+     770,
+     772
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/tmp.js": "lib/tmp.js"
+  }
+ },
+ {
+  "id": "GHSA-38j7-23hf-9mhc",
+  "cve": "CVE-2026-49253",
+  "package": "electerm",
+  "repo": "electerm/electerm",
+  "fix": "fde153d677a170c5816368f6586647f3af4ef284",
+  "parent": "d4d36d67badef668896c46ebc3996ab3ad43aa67",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-07-02",
+  "functions": {
+   "src/app/server/trzsz.js": [
+    [
+     "TrzszSession._startFileReceiving.<anonymous@519>",
+     519,
+     519
+    ],
+    [
+     "TrzszSession.getUniqueFilePath",
+     556,
+     567
+    ]
+   ],
+   "src/app/server/zmodem.js": [
+    [
+     "ZmodemSession.prepareReceiveFile",
+     727,
+     761
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/app/server/trzsz.js": "src/app/server/trzsz.js",
+   "src/app/server/zmodem.js": "src/app/server/zmodem.js"
+  }
+ },
+ {
+  "id": "GHSA-8cj5-5rvv-wf4v",
+  "cve": "CVE-2025-48387",
+  "package": "tar-fs",
+  "repo": "mafintosh/tar-fs",
+  "fix": "647447b572bc135c41035e82ca7b894f02b17f0f",
+  "parent": "e4a7a401e80267247b8e9e39d8e5ba82c4fe2f7b",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2025-06-03",
+  "functions": {
+   "index.js": [
+    [
+     "extract.onentry",
+     156,
+     261
+    ],
+    [
+     "extract.onentry.onlink.<anonymous@230>",
+     230,
+     241
+    ],
+    [
+     "extract.onentry.onlink.<anonymous@230>.<anonymous@233>",
+     233,
+     240
+    ],
+    [
+     "validate.<anonymous@320>",
+     320,
+     324
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-6fxm-h49m-4fg3",
+  "cve": "CVE-2026-77355",
+  "package": "isomorphic-git",
+  "repo": "isomorphic-git/isomorphic-git",
+  "fix": "e5dbec689fab148fd5b518f3d4958c9d728886f9",
+  "parent": "31c4b397e557daffc4227f72b6fa1f8c1533e307",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-11-30",
+  "functions": {
+   "src/models/GitTree.js": [
+    [
+     "parseBuffer",
+     27,
+     75
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/models/GitTree.js": "src/models/GitTree.js"
+  }
+ },
+ {
+  "id": "GHSA-vrhw-v2hw-jffx",
+  "cve": "CVE-2026-25228",
+  "package": "signalk-server",
+  "repo": "SignalK/signalk-server",
+  "fix": "9bcf61c8fe2cb8a40998b913a02fb64dff9e86c7",
+  "parent": "1069a9ae8abdd92c9bf3f5abe352e496018114e5",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-02-02",
+  "functions": {
+   "src/interfaces/applicationData.js": [
+    [
+     "module.exports.validateAppId",
+     220,
+     222
+    ],
+    [
+     "module.exports.pathForApplicationData",
+     238,
+     243
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/interfaces/applicationData.js": "src/interfaces/applicationData.js"
+  }
+ },
+ {
+  "id": "GHSA-pgf8-28gg-vpr6",
+  "cve": "CVE-2021-32662",
+  "package": "@backstage/techdocs-common",
+  "repo": "backstage/backstage",
+  "fix": "8cefadca04cbf01d0394b0cb1983247e5f1d6208",
+  "parent": "f2cb8c8b61149837f00a0fd95caa27650a5701d8",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2021-06-04",
+  "functions": {
+   "packages/techdocs-common/src/stages/generate/helpers.ts": [
+    [
+     "getRepoUrlFromLocationAnnotation",
+     124,
+     139
+    ]
+   ],
+   "packages/techdocs-common/src/stages/generate/techdocs.ts": [
+    [
+     "TechdocsGenerator.run",
+     71,
+     160
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/techdocs-common/src/stages/generate/helpers.ts": "packages/techdocs-common/src/stages/generate/helpers.ts",
+   "packages/techdocs-common/src/stages/generate/techdocs.ts": "packages/techdocs-common/src/stages/generate/techdocs.ts"
+  }
+ },
+ {
+  "id": "GHSA-2hw7-mxvj-m455",
+  "cve": "CVE-2021-3223",
+  "package": "node-red-dashboard",
+  "repo": "node-red/node-red-dashboard",
+  "fix": "f48f356df966f607ba3d09c27396074b81f2ae97",
+  "parent": "5b0e45a5646a011251691d063f1c01b6dd3a8079",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2021-01-29",
+  "functions": {
+   "nodes/ui_base.js": [
+    [
+     "module.exports",
+     1,
+     138
+    ],
+    [
+     "module.exports.<anonymous@87>",
+     87,
+     89
+    ],
+    [
+     "module.exports.<anonymous@94>",
+     94,
+     107
+    ],
+    [
+     "module.exports.<anonymous@94>.<anonymous@97>",
+     97,
+     106
+    ],
+    [
+     "module.exports.<anonymous@109>",
+     109,
+     122
+    ],
+    [
+     "module.exports.<anonymous@109>.<anonymous@112>",
+     112,
+     121
+    ],
+    [
+     "module.exports.<anonymous@124>",
+     124,
+     137
+    ],
+    [
+     "module.exports.<anonymous@124>.<anonymous@127>",
+     127,
+     136
+    ]
+   ]
+  },
+  "new_paths": {
+   "nodes/ui_base.js": "nodes/ui_base.js"
+  }
+ },
+ {
+  "id": "GHSA-ggjm-f3g4-rwmm",
+  "cve": "CVE-2025-57749",
+  "package": "n8n",
+  "repo": "n8n-io/n8n",
+  "fix": "c2c3e08cdf33570d9051e659812cbfbdd3c077fd",
+  "parent": "e8e7b23d47ca3fa7fb40e951763b7ad871110fc7",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-59",
+   "CWE-61"
+  ],
+  "published": "2025-08-20",
+  "functions": {
+   "packages/core/src/execution-engine/node-execution-context/utils/file-system-helper-functions.ts": [
+    [
+     "isFilePathBlocked",
+     32,
+     49
+    ],
+    [
+     "getFileSystemHelperFunctions.createReadStream",
+     52,
+     73
+    ],
+    [
+     "getFileSystemHelperFunctions.writeContentToFile",
+     79,
+     86
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/core/src/execution-engine/node-execution-context/utils/file-system-helper-functions.ts": "packages/core/src/execution-engine/node-execution-context/utils/file-system-helper-functions.ts"
+  }
+ },
+ {
+  "id": "GHSA-qf48-qfv4-jjm9",
+  "cve": "CVE-2026-41363",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "764394c78b6c22c5b53c3cd132d27ff36340bf45",
+  "parent": "6a793248024dca7685f63bcceb64a0096fd1586d",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-863"
+  ],
+  "published": "2026-03-31",
+  "functions": {
+   "extensions/feishu/src/docx.ts": [
+    [
+     "resolveUploadInput",
+     471,
+     605
+    ]
+   ]
+  },
+  "new_paths": {
+   "extensions/feishu/src/docx.ts": "extensions/feishu/src/docx.ts"
+  }
+ },
+ {
+  "id": "GHSA-vj76-c3g6-qr5v",
+  "cve": "CVE-2025-59343",
+  "package": "tar-fs",
+  "repo": "mafintosh/tar-fs",
+  "fix": "0bd54cdf06da2b7b5b95cd4b062c9f4e0a8c4e09",
+  "parent": "cb1c571fba8ec6dd56340f55dcd5d284372a8249",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-61"
+  ],
+  "published": "2025-09-24",
+  "functions": {
+   "index.js": [
+    [
+     "extract.onentry.inCwd",
+     249,
+     251
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-jwgx-mp9m-jwcr",
+  "cve": "CVE-2026-58192",
+  "package": "@appium/storage-plugin",
+  "repo": "appium/appium",
+  "fix": "5fee01752f2782e96fbe64fd13520b433d4a7535",
+  "parent": "1445da48d8b619d5a7c8a996ae29a214d7d7716b",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-73"
+  ],
+  "published": "2026-11-20",
+  "functions": {
+   "packages/storage-plugin/lib/plugin.ts": [
+    [
+     "deleteStorageItem",
+     77,
+     83
+    ],
+    [
+     "deleteStorageItem.<anonymous@81>",
+     81,
+     81
+    ]
+   ],
+   "packages/storage-plugin/lib/storage.ts": [
+    [
+     "requireValidItemOptions",
+     236,
+     256
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/storage-plugin/lib/plugin.ts": "packages/storage-plugin/lib/plugin.ts",
+   "packages/storage-plugin/lib/storage.ts": "packages/storage-plugin/lib/storage.ts"
+  }
+ },
+ {
+  "id": "GHSA-2rx9-3g3h-c2jv",
+  "cve": "",
+  "package": "pnpm",
+  "repo": "pnpm/pnpm",
+  "fix": "51300fd41c5e4c8f47635108e373cc3d1f324fa7",
+  "parent": "8ecbbd356ca74c3819edabd6dfd37a9620d63292",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-59",
+   "CWE-73"
+  ],
+  "published": "2026-09-01",
+  "functions": {
+   "pnpm11/deps/graph-builder/src/lockfileToDepGraph.ts": [
+    [
+     "buildGraphFromPackages.<anonymous@192>",
+     192,
+     319
+    ]
+   ],
+   "pnpm11/deps/graph-hasher/src/index.ts": [
+    [
+     "formatGlobalVirtualStorePath",
+     283,
+     286
+    ]
+   ],
+   "pnpm11/installing/deps-resolver/src/index.ts": [
+    [
+     "extendGraph",
+     589,
+     618
+    ]
+   ],
+   "pnpm11/installing/deps-resolver/src/resolvePeers.ts": [
+    [
+     "resolvePeersOfNode.addDepPathToGraph",
+     692,
+     737
+    ]
+   ],
+   "pnpm11/installing/env-installer/src/installConfigDeps.ts": [
+    [
+     "installOptionalSubdeps.<anonymous@292>",
+     292,
+     320
+    ]
+   ],
+   "pnpm11/lockfile/to-pnp/src/index.ts": [
+    [
+     "lockfileToPackageRegistry",
+     49,
+     128
+    ]
+   ]
+  },
+  "new_paths": {
+   "pnpm11/deps/graph-builder/src/lockfileToDepGraph.ts": "pnpm11/deps/graph-builder/src/lockfileToDepGraph.ts",
+   "pnpm11/deps/graph-hasher/src/index.ts": "pnpm11/deps/graph-hasher/src/index.ts",
+   "pnpm11/installing/deps-resolver/src/index.ts": "pnpm11/installing/deps-resolver/src/index.ts",
+   "pnpm11/installing/deps-resolver/src/resolvePeers.ts": "pnpm11/installing/deps-resolver/src/resolvePeers.ts",
+   "pnpm11/installing/env-installer/src/installConfigDeps.ts": "pnpm11/installing/env-installer/src/installConfigDeps.ts",
+   "pnpm11/lockfile/to-pnp/src/index.ts": "pnpm11/lockfile/to-pnp/src/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-5474-4w2j-mq4c",
+  "cve": "CVE-2026-34451",
+  "package": "@anthropic-ai/sdk",
+  "repo": "anthropics/anthropic-sdk-typescript",
+  "fix": "0ac69b3438ee9c96b21a7d3c39c07b7cdb6995d9",
+  "parent": "284561fe36b244f5b6ab624ec2608c07f71f476e",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-41"
+  ],
+  "published": "2026-04-01",
+  "functions": {
+   "src/tools/memory/node.ts": [
+    [
+     "validateNoSymlinkEscape",
+     69,
+     89
+    ],
+    [
+     "BetaLocalFilesystemMemoryTool.validatePath",
+     134,
+     151
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/tools/memory/node.ts": "src/tools/memory/node.ts"
+  }
+ },
+ {
+  "id": "GHSA-g956-2f74-rmv7",
+  "cve": "CVE-2026-55100",
+  "package": "hashi-vault-js",
+  "repo": "kyndryl-open-source/hashi-vault-js",
+  "fix": "ea2f76052d366a08f35f62ef4c12b6a334c91ec2",
+  "parent": "236ee05c11bd36d7c4b54133792d36b9977b2d4d",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-23",
+   "CWE-74"
+  ],
+  "published": "2026-07-31",
+  "functions": {
+   "src/Vault.js": [
+    [
+     "Vault.sysInternalCounters",
+     270,
+     293
+    ],
+    [
+     "Vault.sysMetrics",
+     300,
+     326
+    ],
+    [
+     "Vault.createToken",
+     404,
+     443
+    ],
+    [
+     "Vault.loginWithLdap",
+     697,
+     720
+    ],
+    [
+     "Vault.createLdapUser",
+     730,
+     757
+    ],
+    [
+     "Vault.createLdapGroup",
+     778,
+     804
+    ],
+    [
+     "Vault.readLdapGroup",
+     823,
+     846
+    ],
+    [
+     "Vault.readLdapUser",
+     854,
+     877
+    ],
+    [
+     "Vault.deleteLdapUser",
+     945,
+     968
+    ],
+    [
+     "Vault.deleteLdapGroup",
+     976,
+     999
+    ],
+    [
+     "Vault.loginWithUserpass",
+     1173,
+     1196
+    ],
+    [
+     "Vault.createUserpassUser",
+     1206,
+     1233
+    ],
+    [
+     "Vault.readUserpassUser",
+     1253,
+     1276
+    ],
+    [
+     "Vault.deleteUserpassUser",
+     1284,
+     1307
+    ],
+    [
+     "Vault.updateUserpassPassword",
+     1316,
+     1342
+    ],
+    [
+     "Vault.updateUserpassPolicies",
+     1351,
+     1377
+    ],
+    [
+     "Vault.createK8sRole",
+     1559,
+     1602
+    ],
+    [
+     "Vault.readK8sRole",
+     1610,
+     1636
+    ],
+    [
+     "Vault.deleteK8sRole",
+     1677,
+     1703
+    ],
+    [
+     "Vault.generateAppRoleSecretId",
+     1750,
+     1776
+    ],
+    [
+     "Vault.readAppRoleSecretId",
+     1785,
+     1811
+    ],
+    [
+     "Vault.destroyAppRoleSecretId",
+     1820,
+     1846
+    ],
+    [
+     "Vault.readCertificate",
+     1950,
+     1970
+    ],
+    [
+     "Vault.readPkiRole",
+     2749,
+     2773
+    ],
+    [
+     "Vault.deletePkiRole",
+     2812,
+     2835
+    ],
+    [
+     "Vault.createADRole",
+     3024,
+     3056
+    ],
+    [
+     "Vault.readADRole",
+     3079,
+     3105
+    ],
+    [
+     "Vault.deleteADRole",
+     3113,
+     3139
+    ],
+    [
+     "Vault.getADRoleCred",
+     3148,
+     3174
+    ],
+    [
+     "Vault.rotateADRoleCred",
+     3182,
+     3208
+    ],
+    [
+     "Vault.readADLibrary",
+     3250,
+     3276
+    ],
+    [
+     "Vault.createADLibrary",
+     3289,
+     3323
+    ],
+    [
+     "Vault.deleteADLibrary",
+     3348,
+     3374
+    ],
+    [
+     "Vault.checkADCredOut",
+     3384,
+     3415
+    ],
+    [
+     "Vault.checkADCredIn",
+     3426,
+     3458
+    ],
+    [
+     "Vault.getADCredSatus",
+     3467,
+     3493
+    ],
+    [
+     "Vault.createKVSecret",
+     3570,
+     3600
+    ],
+    [
+     "Vault.updateKVSecret",
+     3610,
+     3641
+    ],
+    [
+     "Vault.readKVSecret",
+     3650,
+     3675
+    ],
+    [
+     "Vault.deleteLatestVerKVSecret",
+     3683,
+     3707
+    ],
+    [
+     "Vault.deleteVersionsKVSecret",
+     3716,
+     3743
+    ],
+    [
+     "Vault.undeleteVersionsKVSecret",
+     3752,
+     3779
+    ],
+    [
+     "Vault.destroyVersionsKVSecret",
+     3788,
+     3815
+    ],
+    [
+     "Vault.eliminateKVSecret",
+     3823,
+     3847
+    ],
+    [
+     "Vault.listKVSecrets",
+     3855,
+     3885
+    ],
+    [
+     "Vault.readKVSecretMeta",
+     3893,
+     3920
+    ],
+    [
+     "Vault.createKVSecretMeta",
+     3929,
+     3957
+    ],
+    [
+     "Vault.createTOTPKey",
+     3989,
+     4042
+    ],
+    [
+     "Vault.readTOTPKey",
+     4050,
+     4078
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/Vault.js": "src/Vault.js"
+  }
+ },
+ {
+  "id": "GHSA-mhqm-9wj8-w7r4",
+  "cve": "CVE-2026-140244",
+  "package": "tar",
+  "repo": "isaacs/node-tar",
+  "fix": "23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d",
+  "parent": "606d111ddb98ebe2bed0c8d1a84522ab1001502d",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-59"
+  ],
+  "published": "2026-12-02",
+  "functions": {
+   "src/unpack.ts": [
+    [
+     "Unpack.[STRIPABSOLUTEPATH]",
+     250,
+     313
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/unpack.ts": "src/unpack.ts"
+  }
+ },
+ {
+  "id": "GHSA-jf25-7968-h2h5",
+  "cve": "CVE-2026-43567",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "635bb35b68d8faa5bfa2fda35feadd315122748a",
+  "parent": "1fede43b948df40ca8674511d4bd08d39f6c5837",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-863"
+  ],
+  "published": "2026-04-17",
+  "functions": {
+   "src/agents/openclaw-tools.ts": [
+    [
+     "createOpenClawTools",
+     50,
+     298
+    ]
+   ],
+   "src/agents/pi-tools.read.ts": [
+    [
+     "wrapToolWorkspaceRootGuardWithOptions.execute",
+     558,
+     570
+    ]
+   ],
+   "src/agents/pi-tools.ts": [
+    [
+     "createOpenClawCodingTools",
+     215,
+     661
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/agents/openclaw-tools.ts": "src/agents/openclaw-tools.ts",
+   "src/agents/pi-tools.read.ts": "src/agents/pi-tools.read.ts",
+   "src/agents/pi-tools.ts": "src/agents/pi-tools.ts"
+  }
+ },
+ {
+  "id": "GHSA-mv33-9f6j-pfmc",
+  "cve": "CVE-2025-55746",
+  "package": "directus",
+  "repo": "directus/directus",
+  "fix": "d84dcc36f75fc5c858d43746b8f9c426c38d696b",
+  "parent": "7532b2b8fc8dbb6eeaa9bdd72ec8eefa2eb2a95c",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-73"
+  ],
+  "published": "2025-08-20",
+  "functions": {
+   "api/src/services/files.ts": [
+    [
+     "FilesService.uploadOne",
+     36,
+     194
+    ]
+   ]
+  },
+  "new_paths": {
+   "api/src/services/files.ts": "api/src/services/files.ts"
+  }
+ },
+ {
+  "id": "GHSA-3wwj-8j6r-q339",
+  "cve": "CVE-2026-140250",
+  "package": "tar",
+  "repo": "isaacs/node-tar",
+  "fix": "23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d",
+  "parent": "606d111ddb98ebe2bed0c8d1a84522ab1001502d",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-59"
+  ],
+  "published": "2026-12-02",
+  "functions": {
+   "src/unpack.ts": [
+    [
+     "Unpack.[STRIPABSOLUTEPATH]",
+     250,
+     313
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/unpack.ts": "src/unpack.ts"
+  }
+ },
+ {
+  "id": "GHSA-xmv6-r34m-62p4",
+  "cve": "",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "496a76c03ba85e15ea715e5a583e498ae04d36e3",
+  "parent": "e56b0cf1a04f992ac6ebc775899f48ea31687640",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-59"
+  ],
+  "published": "2026-03-03",
+  "functions": {
+   "src/browser/paths.ts": [
+    [
+     "resolvePathWithinRoot",
+     11,
+     31
+    ],
+    [
+     "resolvePathsWithinRoot",
+     33,
+     51
+    ]
+   ],
+   "src/browser/routes/agent.act.ts": [
+    [
+     "resolveDownloadPathOrRespond",
+     24,
+     35
+    ],
+    [
+     "registerBrowserAgentActRoutes.<anonymous@456>.run",
+     468,
+     483
+    ],
+    [
+     "registerBrowserAgentActRoutes.<anonymous@487>.run",
+     506,
+     518
+    ]
+   ],
+   "src/browser/routes/agent.debug.ts": [
+    [
+     "registerBrowserAgentDebugRoutes.<anonymous@110>.run",
+     121,
+     146
+    ]
+   ],
+   "src/infra/tmp-openclaw-dir.ts": [
+    [
+     "resolvePreferredOpenClawTmpDir",
+     31,
+     117
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/browser/paths.ts": "src/browser/paths.ts",
+   "src/browser/routes/agent.act.ts": "src/browser/routes/agent.act.ts",
+   "src/browser/routes/agent.debug.ts": "src/browser/routes/agent.debug.ts",
+   "src/infra/tmp-openclaw-dir.ts": "src/infra/tmp-openclaw-dir.ts"
+  }
+ },
+ {
+  "id": "GHSA-83w8-p2f5-377r",
+  "cve": "CVE-2026-15074",
+  "package": "@fastify/static",
+  "repo": "fastify/fastify-static",
+  "fix": "db4276f846ba56b21f93768cd6636ee5e2fc58b1",
+  "parent": "c68224e3067e18ee4c676cc9db66aae6b30ffb02",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-07-24",
+  "functions": {
+   "index.js": [
+    [
+     "fastifyStatic.handler",
+     139,
+     148
+    ],
+    [
+     "getPathnameForSend",
+     725,
+     747
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-ffr4-mrhv-vfr2",
+  "cve": "",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "496a76c03ba85e15ea715e5a583e498ae04d36e3",
+  "parent": "e56b0cf1a04f992ac6ebc775899f48ea31687640",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-59"
+  ],
+  "published": "2026-03-21",
+  "functions": {
+   "src/browser/paths.ts": [
+    [
+     "resolvePathWithinRoot",
+     11,
+     31
+    ],
+    [
+     "resolvePathsWithinRoot",
+     33,
+     51
+    ]
+   ],
+   "src/browser/routes/agent.act.ts": [
+    [
+     "resolveDownloadPathOrRespond",
+     24,
+     35
+    ],
+    [
+     "registerBrowserAgentActRoutes.<anonymous@456>.run",
+     468,
+     483
+    ],
+    [
+     "registerBrowserAgentActRoutes.<anonymous@487>.run",
+     506,
+     518
+    ]
+   ],
+   "src/browser/routes/agent.debug.ts": [
+    [
+     "registerBrowserAgentDebugRoutes.<anonymous@110>.run",
+     121,
+     146
+    ]
+   ],
+   "src/infra/tmp-openclaw-dir.ts": [
+    [
+     "resolvePreferredOpenClawTmpDir",
+     31,
+     117
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/browser/paths.ts": "src/browser/paths.ts",
+   "src/browser/routes/agent.act.ts": "src/browser/routes/agent.act.ts",
+   "src/browser/routes/agent.debug.ts": "src/browser/routes/agent.debug.ts",
+   "src/infra/tmp-openclaw-dir.ts": "src/infra/tmp-openclaw-dir.ts"
+  }
+ },
+ {
+  "id": "GHSA-w7f9-wqc4-3wxr",
+  "cve": "CVE-2025-59049",
+  "package": "@mockoon/commons-server",
+  "repo": "mockoon/mockoon",
+  "fix": "c7f6e23e87dc3b8cc44e5802af046200a797bd2e",
+  "parent": "b36396cf4217d95618c492c2b51831147b791a2c",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-73"
+  ],
+  "published": "2025-03-11",
+  "functions": {
+   "packages/commons-server/src/libs/server/server.ts": [
+    [
+     "MockoonServer.deriveFinalResponseContentForWebSockets.templateParser",
+     876,
+     885
+    ],
+    [
+     "MockoonServer.deriveFinalResponseContentForWebSockets",
+     837,
+     922
+    ],
+    [
+     "MockoonServer.sendFileWithCallback",
+     1401,
+     1541
+    ],
+    [
+     "MockoonServer.sendFile",
+     1552,
+     1732
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/commons-server/src/libs/server/server.ts": "packages/commons-server/src/libs/server/server.ts",
+   "packages/commons/src/models/server.model.ts": "packages/commons/src/models/server.model.ts",
+   "packages/serverless/src/libs/serverless.ts": "packages/serverless/src/libs/serverless.ts"
+  }
+ },
+ {
+  "id": "GHSA-6q32-hq47-5qq3",
+  "cve": "CVE-2024-42471",
+  "package": "@actions/artifact",
+  "repo": "actions/toolkit",
+  "fix": "29885a805ef3e95a9862dcaa8431c30981960017",
+  "parent": "d82fd09f99a800c68968b055b2d6e75e0a5539c1",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2024-09-03",
+  "functions": {
+   "packages/artifact/src/internal/download/download-artifact.ts": [
+    [
+     "streamExtract",
+     43,
+     65
+    ],
+    [
+     "streamExtractExternal.<anonymous@81>",
+     81,
+     148
+    ],
+    [
+     "streamExtractExternal.<anonymous@81>.transform",
+     106,
+     138
+    ],
+    [
+     "streamExtractExternal.<anonymous@81>.transform.<anonymous@118>",
+     118,
+     121
+    ],
+    [
+     "streamExtractExternal.<anonymous@81>.<anonymous@141>",
+     141,
+     144
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/artifact/src/internal/download/download-artifact.ts": "packages/artifact/src/internal/download/download-artifact.ts"
+  }
+ },
+ {
+  "id": "GHSA-h9xm-j4qg-fvpg",
+  "cve": "CVE-2026-32007",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "6634030be31e1a1842967df046c2f2e47490e6bf",
+  "parent": "c070be1bc4d0d25f2be1c0d1ff0702fb5fc56efd",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-284",
+   "CWE-863"
+  ],
+  "published": "2026-03-03",
+  "functions": {
+   "src/agents/apply-patch.ts": [
+    [
+     "resolvePatchPath",
+     253,
+     284
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/agents/apply-patch.ts": "src/agents/apply-patch.ts"
+  }
+ },
+ {
+  "id": "GHSA-g8rx-f7m5-7794",
+  "cve": "CVE-2026-106486",
+  "package": "@backstage/plugin-scaffolder-backend-module-bitbucket-cloud",
+  "repo": "backstage/backstage",
+  "fix": "818528e112c36167d76187e9e63fb518399c4dd2",
+  "parent": "bf6bbf7326ada7d96d7b2c4ebc4a71546106f311",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22",
+   "CWE-59"
+  ],
+  "published": "2026-10-07",
+  "functions": {
+   "plugins/scaffolder-backend-module-bitbucket-cloud/src/actions/bitbucketCloudPullRequest.ts": [
+    [
+     "createPublishBitbucketCloudPullRequestAction.handler",
+     290,
+     428
+    ]
+   ],
+   "plugins/scaffolder-backend-module-bitbucket-server/src/actions/bitbucketServerPullRequest.ts": [
+    [
+     "createPublishBitbucketServerPullRequestAction.handler",
+     316,
+     491
+    ]
+   ]
+  },
+  "new_paths": {
+   "plugins/scaffolder-backend-module-bitbucket-cloud/src/actions/bitbucketCloudPullRequest.ts": "plugins/scaffolder-backend-module-bitbucket-cloud/src/actions/bitbucketCloudPullRequest.ts",
+   "plugins/scaffolder-backend-module-bitbucket-server/src/actions/bitbucketServerPullRequest.ts": "plugins/scaffolder-backend-module-bitbucket-server/src/actions/bitbucketServerPullRequest.ts"
+  }
+ },
+ {
+  "id": "GHSA-pvh8-4vwp-j58p",
+  "cve": "CVE-2026-86017",
+  "package": "isomorphic-git",
+  "repo": "isomorphic-git/isomorphic-git",
+  "fix": "4664c8e1147c3c7ba87c027e92093d28607ef4c0",
+  "parent": "e5dbec689fab148fd5b518f3d4958c9d728886f9",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2026-11-30",
+  "functions": {
+   "src/commands/checkout.js": [
+    [
+     "assertNoSymlinkInLeadingPath",
+     30,
+     43
+    ]
+   ],
+   "src/utils/walkerToTreeEntryMap.js": [
+    [
+     "applyTreeChanges.<anonymous@261>",
+     261,
+     296
+    ],
+    [
+     "applyTreeChanges.<anonymous@261>.<anonymous@277>",
+     277,
+     278
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/commands/checkout.js": "src/commands/checkout.js",
+   "src/utils/walkerToTreeEntryMap.js": "src/utils/walkerToTreeEntryMap.js"
+  }
+ },
+ {
+  "id": "GHSA-p6jq-8vc4-79f6",
+  "cve": "CVE-2025-59414",
+  "package": "nuxt",
+  "repo": "nuxt/nuxt",
+  "fix": "2566d2046bccb158d98fb13e42ce4b2c33fb2595",
+  "parent": "35c5f9f0a768db26c3bb34d5a96b620b3f1f7e96",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2025-09-17",
+  "functions": {
+   "packages/nuxt/src/app/plugins/revive-payload.server.ts": [
+    [
+     "<anonymous@20>",
+     20,
+     20
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/nuxt/src/app/plugins/revive-payload.server.ts": "packages/nuxt/src/app/plugins/revive-payload.server.ts"
+  }
+ },
+ {
+  "id": "GHSA-4j46-mp85-mv8c",
+  "cve": "CVE-2020-7684",
+  "package": "rollup-plugin-serve",
+  "repo": "thgh/rollup-plugin-serve",
+  "fix": "3d144f2f47e86fcba34f5a144968da94220e3969",
+  "parent": "71cc20d4fed8da9f9ab23603b7633b5c2ce49d5c",
+  "class": "path-traversal",
+  "cwes": [
+   "CWE-22"
+  ],
+  "published": "2021-05-18",
+  "functions": {
+   "src/index.js": [
+    [
+     "serve.requestListener",
+     27,
+     60
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/index.js": "src/index.js"
+  }
+ },
+ {
+  "id": "GHSA-mm4f-47ch-f7hx",
+  "cve": "CVE-2021-23363",
+  "package": "kill-by-port",
+  "repo": "GuyMograbi/kill-by-port",
+  "fix": "ea5b1f377e196a4492e05ff070eba8b30b7372c4",
+  "parent": "16dcbe264b6b4a5ecf409661b42836dd286fd43f",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-77"
+  ],
+  "published": "2021-04-13",
+  "functions": {
+   "index.js": [
+    [
+     "killByPort",
+     5,
+     16
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-587h-7wmj-h5pm",
+  "cve": "CVE-2026-112942",
+  "package": "vite-plus",
+  "repo": "vitejs/launch-editor",
+  "fix": "f13cd835d4b8e860b1d4d080ad8a490cc2463679",
+  "parent": "f6e6701bb1f16f2dd242b321374f1b6cca6eb6d4",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-77"
+  ],
+  "published": "2026-10-20",
+  "functions": {
+   "packages/launch-editor/index.js": [
+    [
+     "parseFile",
+     46,
+     61
+    ],
+    [
+     "launchEditor",
+     65,
+     136
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/launch-editor/index.js": "packages/launch-editor/index.js"
+  }
+ },
+ {
+  "id": "GHSA-5xpp-75jx-m839",
+  "cve": "CVE-2026-50289",
+  "package": "systeminformation",
+  "repo": "sebhildebrandt/systeminformation",
+  "fix": "bbfddde48672d0ee124fefdb3cb4442fd9dd4f03",
+  "parent": "da1cbf5eb09907cf5c3431f4c9ea441b7a227617",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-07-15",
+  "functions": {
+   "lib/network.js": [
+    [
+     "checkLinuxDCHPInterfaces",
+     548,
+     570
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/network.js": "lib/network.js"
+  }
+ },
+ {
+  "id": "GHSA-82gw-wqw6-r2cf",
+  "cve": "",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "dafe52e8cf1a041d898cfb304a485fa05e5f58fb",
+  "parent": "c45f3c5b004c8d63dc0e282e2176f8c9355d24f1",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-03-19",
+  "functions": {
+   "src/daemon/schtasks.ts": [
+    [
+     "readScheduledTaskCommand",
+     66,
+     116
+    ],
+    [
+     "buildTaskScript",
+     142,
+     166
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/daemon/schtasks.ts": "src/daemon/schtasks.ts"
+  }
+ },
+ {
+  "id": "GHSA-86hp-qxqp-w9wv",
+  "cve": "CVE-2026-7446",
+  "package": "mcp-server-semgrep",
+  "repo": "VetCoders/mcp-server-semgrep",
+  "fix": "141335da044e53c3f5b315e0386e01238405b771",
+  "parent": "2a80eaebcf725c87f21cc2ff401da00121e5de48",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-77"
+  ],
+  "published": "2026-04-30",
+  "functions": {
+   "src/index.ts": [
+    [
+     "SemgrepServer.constructor",
+     25,
+     45
+    ],
+    [
+     "SemgrepServer.checkSemgrepInstallation",
+     47,
+     54
+    ],
+    [
+     "SemgrepServer.installSemgrep",
+     56,
+     72
+    ],
+    [
+     "SemgrepServer.validateAbsolutePath",
+     81,
+     114
+    ],
+    [
+     "SemgrepServer.setupToolHandlers.<anonymous@117>",
+     117,
+     277
+    ],
+    [
+     "SemgrepServer.setupToolHandlers.<anonymous@279>",
+     279,
+     304
+    ],
+    [
+     "SemgrepServer.handleScanDirectory",
+     307,
+     358
+    ],
+    [
+     "SemgrepServer.handleListRules",
+     360,
+     410
+    ],
+    [
+     "SemgrepServer.handleAnalyzeResults",
+     412,
+     457
+    ],
+    [
+     "SemgrepServer.handleCreateRule",
+     459,
+     502
+    ],
+    [
+     "SemgrepServer.handleFilterResults",
+     504,
+     573
+    ],
+    [
+     "SemgrepServer.handleFilterResults.<anonymous@520>",
+     520,
+     520
+    ],
+    [
+     "SemgrepServer.handleFilterResults.<anonymous@542>",
+     542,
+     542
+    ],
+    [
+     "SemgrepServer.handleFilterResults.<anonymous@550>",
+     550,
+     550
+    ],
+    [
+     "SemgrepServer.handleExportResults",
+     575,
+     673
+    ],
+    [
+     "SemgrepServer.handleExportResults.<anonymous@605>",
+     605,
+     614
+    ],
+    [
+     "SemgrepServer.handleExportResults.<anonymous@617>",
+     617,
+     635
+    ],
+    [
+     "SemgrepServer.handleExportResults.<anonymous@643>",
+     643,
+     648
+    ],
+    [
+     "SemgrepServer.handleCompareResults",
+     675,
+     755
+    ],
+    [
+     "SemgrepServer.handleCompareResults.<anonymous@694>",
+     694,
+     695
+    ],
+    [
+     "SemgrepServer.handleCompareResults.<anonymous@707>",
+     707,
+     714
+    ],
+    [
+     "SemgrepServer.handleCompareResults.<anonymous@717>",
+     717,
+     725
+    ],
+    [
+     "SemgrepServer.handleCompareResults.<anonymous@717>.<anonymous@719>",
+     719,
+     720
+    ],
+    [
+     "SemgrepServer.run",
+     757,
+     769
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/config.ts": "src/config.ts",
+   "src/index.ts": "src/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-wxw2-rwmh-vr8f",
+  "cve": "CVE-2026-41500",
+  "package": "electerm",
+  "repo": "electerm/electerm",
+  "fix": "59708b38c8a52f5db59d7d4eff98e31d573128ee",
+  "parent": "9590d7933c4021bbc006c3a0ccd366091b008e09",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-77"
+  ],
+  "published": "2026-04-16",
+  "functions": {
+   "npm/install.js": [
+    [
+     "down",
+     16,
+     22
+    ],
+    [
+     "down.<anonymous@19>",
+     19,
+     21
+    ],
+    [
+     "getVer",
+     24,
+     30
+    ],
+    [
+     "getReleaseInfo",
+     32,
+     43
+    ],
+    [
+     "showFinalMessage",
+     45,
+     53
+    ],
+    [
+     "isWindows7OrEarlier",
+     56,
+     61
+    ],
+    [
+     "isMacOS10",
+     64,
+     69
+    ],
+    [
+     "isLinuxLegacy",
+     72,
+     91
+    ],
+    [
+     "getDownloadPattern",
+     94,
+     124
+    ],
+    [
+     "runLinux",
+     126,
+     139
+    ],
+    [
+     "runMac",
+     141,
+     151
+    ],
+    [
+     "runMac10",
+     154,
+     163
+    ],
+    [
+     "runMac10.<anonymous@155>",
+     155,
+     155
+    ],
+    [
+     "runWin",
+     165,
+     182
+    ],
+    [
+     "runWin7",
+     185,
+     201
+    ],
+    [
+     "runWin7.<anonymous@193>",
+     193,
+     193
+    ],
+    [
+     "main",
+     203,
+     262
+    ]
+   ]
+  },
+  "new_paths": {
+   "build/bin/prepublish.js": "build/bin/prepublish.js",
+   "npm/install.js": "npm/install.js"
+  }
+ },
+ {
+  "id": "GHSA-xgf2-vxv2-rrmg",
+  "cve": "CVE-2026-32056",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "c2c7114ed39a547ab6276e1e933029b9530ee906",
+  "parent": "ccc00d874c8feaa11ebdbf7873db15ed5672461d",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-15",
+   "CWE-78"
+  ],
+  "published": "2026-03-03",
+  "functions": {
+   "src/infra/host-env-security.ts": [
+    [
+     "sanitizeHostExecEnv",
+     46,
+     92
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/infra/host-env-security.ts": "src/infra/host-env-security.ts"
+  }
+ },
+ {
+  "id": "GHSA-6j27-pc5c-m8w8",
+  "cve": "CVE-2026-29607",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "24c954d972400f508814532dea0e4dcb38418bb0",
+  "parent": "4adfe800276f1eacd2e0af79db34af1267d6c7ec",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78",
+   "CWE-863"
+  ],
+  "published": "2026-03-02",
+  "functions": {
+   "src/infra/exec-approvals-allowlist.ts": [
+    [
+     "collectAllowAlwaysPatterns",
+     291,
+     333
+    ]
+   ],
+   "src/infra/exec-wrapper-resolution.ts": [
+    [
+     "unwrapDispatchWrappersForResolution",
+     125,
+     145
+    ],
+    [
+     "extractShellWrapperCommandInternal",
+     201,
+     235
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/infra/exec-approvals-allowlist.ts": "src/infra/exec-approvals-allowlist.ts",
+   "src/infra/exec-wrapper-resolution.ts": "src/infra/exec-wrapper-resolution.ts"
+  }
+ },
+ {
+  "id": "GHSA-5h2c-8v84-qpvr",
+  "cve": "",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "9363c320d8ffe29290906752fab92621da02c3f7",
+  "parent": "ab1840b8811c2b70c6c3dcb63e02ca09a71dc3be",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-15",
+   "CWE-78"
+  ],
+  "published": "2026-03-03",
+  "functions": {
+   "src/config/env-vars.ts": [
+    [
+     "collectConfigEnvVarsByTarget",
+     4,
+     46
+    ]
+   ],
+   "src/infra/shell-env.ts": [
+    [
+     "loadShellEnvFallback",
+     130,
+     176
+    ],
+    [
+     "getShellPathFromLoginShell",
+     198,
+     229
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/config/env-vars.ts": "src/config/env-vars.ts",
+   "src/infra/shell-env.ts": "src/infra/shell-env.ts"
+  }
+ },
+ {
+  "id": "GHSA-v5ff-xmfp-p245",
+  "cve": "CVE-2026-49255",
+  "package": "electerm",
+  "repo": "electerm/electerm",
+  "fix": "aa778818843b9c083bd711cd04644d102fcb5a42",
+  "parent": "fde153d677a170c5816368f6586647f3af4ef284",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-07-02",
+  "functions": {
+   "src/app/lib/fs.js": [
+    [
+     "rmrf",
+     114,
+     119
+    ],
+    [
+     "mv",
+     125,
+     130
+    ],
+    [
+     "cp",
+     136,
+     141
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/app/lib/fs.js": "src/app/lib/fs.js"
+  }
+ },
+ {
+  "id": "GHSA-qm28-7hqv-wg5j",
+  "cve": "CVE-2020-7735",
+  "package": "ng-packagr",
+  "repo": "ng-packagr/ng-packagr",
+  "fix": "bda0fff3443301f252930a73fdc8fb9502de596d",
+  "parent": "6484138a4fe24f09dd5b4a7d2b21d970139b60e0",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2021-05-07",
+  "functions": {
+   "integration/samples/scss-paths/specs/metadata.ts": [
+    [
+     "<anonymous@3>.<anonymous@4>.<anonymous@36>",
+     36,
+     39
+    ]
+   ],
+   "src/lib/styles/stylesheet-processor.ts": [
+    [
+     "StylesheetProcessor.process.<anonymous@53>",
+     53,
+     53
+    ],
+    [
+     "StylesheetProcessor.renderPreProcessor",
+     58,
+     103
+    ],
+    [
+     "StylesheetProcessor.createPostCssProcessor.<anonymous@129>",
+     129,
+     129
+    ]
+   ]
+  },
+  "new_paths": {
+   "integration/samples/scss-paths/specs/metadata.ts": "integration/samples/scss-paths/specs/metadata.ts",
+   "src/lib/styles/stylesheet-processor.ts": "src/lib/styles/stylesheet-processor.ts"
+  }
+ },
+ {
+  "id": "GHSA-m7x8-2w3w-pr42",
+  "cve": "CVE-2026-26323",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "a429380e337152746031d290432a4b93aa553d55",
+  "parent": "43f75e53b87b287583df9517e468548f0622d818",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-02-18",
+  "functions": {
+   "scripts/update-clawtributors.ts": [
+    [
+     "fetchUser",
+     309,
+     327
+    ],
+    [
+     "resolveLogin",
+     329,
+     379
+    ]
+   ]
+  },
+  "new_paths": {
+   "scripts/update-clawtributors.ts": "scripts/update-clawtributors.ts"
+  }
+ },
+ {
+  "id": "GHSA-m2fc-9h5m-29cm",
+  "cve": "CVE-2022-21186",
+  "package": "@acrontum/filesystem-template",
+  "repo": "acrontum/filesystem-template",
+  "fix": "baeb727b60991ad82d9e63ac660883793abc0acc",
+  "parent": "7883cb4e87c1bd2bf276f741fa8eeaa2af7565c7",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-77"
+  ],
+  "published": "2022-08-06",
+  "functions": {
+   "src/lib/file-utils.ts": [
+    [
+     "fetchSource",
+     146,
+     171
+    ],
+    [
+     "fetchRepo",
+     240,
+     284
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/lib/file-utils.ts": "src/lib/file-utils.ts"
+  }
+ },
+ {
+  "id": "GHSA-pfv5-rpcw-x34x",
+  "cve": "",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "24c954d972400f508814532dea0e4dcb38418bb0",
+  "parent": "4adfe800276f1eacd2e0af79db34af1267d6c7ec",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-03-19",
+  "functions": {
+   "src/infra/exec-approvals-allowlist.ts": [
+    [
+     "collectAllowAlwaysPatterns",
+     291,
+     333
+    ]
+   ],
+   "src/infra/exec-wrapper-resolution.ts": [
+    [
+     "unwrapDispatchWrappersForResolution",
+     125,
+     145
+    ],
+    [
+     "extractShellWrapperCommandInternal",
+     201,
+     235
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/infra/exec-approvals-allowlist.ts": "src/infra/exec-approvals-allowlist.ts",
+   "src/infra/exec-wrapper-resolution.ts": "src/infra/exec-wrapper-resolution.ts"
+  }
+ },
+ {
+  "id": "GHSA-3x93-p86w-5jvh",
+  "cve": "CVE-2026-16629",
+  "package": "danger",
+  "repo": "danger/danger-js",
+  "fix": "087a7290264cc6fb7154ea8c2552a7b2cb8b33a3",
+  "parent": "a9f198a96ac593c4b6968b91e4591d8931dc9861",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-77"
+  ],
+  "published": "2026-07-23",
+  "functions": {
+   "source/platforms/git/localGetFileAtSHA.ts": [
+    [
+     "localGetFileAtSHA.<anonymous@7>",
+     7,
+     20
+    ],
+    [
+     "localGetFileAtSHA.<anonymous@7>.<anonymous@11>",
+     11,
+     19
+    ]
+   ]
+  },
+  "new_paths": {
+   "source/platforms/git/localGetFileAtSHA.ts": "source/platforms/git/localGetFileAtSHA.ts"
+  }
+ },
+ {
+  "id": "GHSA-5vv4-hvf7-2h46",
+  "cve": "CVE-2026-26318",
+  "package": "systeminformation",
+  "repo": "sebhildebrandt/systeminformation",
+  "fix": "b67d3715eec881038ccbaace2f2711419ac3e107",
+  "parent": "612d97e8903cc949377d851d349d321864c7b87b",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-02-18",
+  "functions": {
+   "lib/filesystem.js": [
+    [
+     "diskLayout.<anonymous@1171>.<anonymous@1172>.<anonymous@1352>",
+     1352,
+     1567
+    ]
+   ],
+   "lib/osinfo.js": [
+    [
+     "versions.<anonymous@532>.<anonymous@533>.<anonymous@770>",
+     770,
+     794
+    ],
+    [
+     "versions.<anonymous@532>.<anonymous@533>.<anonymous@770>.<anonymous@774>",
+     774,
+     780
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/filesystem.js": "lib/filesystem.js",
+   "lib/osinfo.js": "lib/osinfo.js"
+  }
+ },
+ {
+  "id": "GHSA-3cvx-236h-m9fj",
+  "cve": "CVE-2026-32034",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "40a292619e1f2be3a3b1db663d7494c9c2dc0abf",
+  "parent": "fe3215092cf8a929a9808395cbfb5415c30e16c7",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78",
+   "CWE-285",
+   "CWE-319"
+  ],
+  "published": "2026-03-03",
+  "functions": {
+   "src/gateway/server/ws-connection/message-handler.ts": [
+    [
+     "attachGatewayWsMessageHandler.<anonymous@179>",
+     179,
+     1004
+    ]
+   ],
+   "src/security/audit.ts": [
+    [
+     "collectGatewayConfigFindings",
+     248,
+     454
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/gateway/server/ws-connection/message-handler.ts": "src/gateway/server/ws-connection/message-handler.ts",
+   "src/security/audit.ts": "src/security/audit.ts"
+  }
+ },
+ {
+  "id": "GHSA-xrgv-34cc-q765",
+  "cve": "",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "3f0b9dbb36c86e308267924c0d3d4a4e1fc4d1e9",
+  "parent": "7c109f5737f562383cd0c71c36ff349e6211ac6c",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-03-19",
+  "functions": {
+   "src/infra/exec-approvals-allowlist.ts": [
+    [
+     "normalizeSafeBins",
+     19,
+     27
+    ],
+    [
+     "evaluateShellAllowlist.analysisFailure",
+     370,
+     376
+    ],
+    [
+     "evaluateShellAllowlist",
+     358,
+     456
+    ]
+   ],
+   "src/node-host/exec-policy.ts": [
+    [
+     "evaluateSystemRunPolicy",
+     43,
+     116
+    ]
+   ],
+   "src/node-host/invoke-system-run.ts": [
+    [
+     "handleSystemRunInvoke",
+     37,
+     359
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/infra/exec-approvals-allowlist.ts": "src/infra/exec-approvals-allowlist.ts",
+   "src/infra/exec-approvals-analysis.ts": "src/infra/exec-approvals-analysis.ts",
+   "src/node-host/exec-policy.ts": "src/node-host/exec-policy.ts",
+   "src/node-host/invoke-system-run.ts": "src/node-host/invoke-system-run.ts"
+  }
+ },
+ {
+  "id": "GHSA-7437-7hg8-frrw",
+  "cve": "CVE-2026-42427",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "d7c3210cd6f5fdfdc1beff4c9541673e814354d5",
+  "parent": "b4034b32c365c69db0d5ad7ff649bc9920842f40",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78",
+   "CWE-184"
+  ],
+  "published": "2026-04-09",
+  "functions": {
+   "src/infra/net/fetch-guard.ts": [
+    [
+     "fetchWithSsrFGuard",
+     267,
+     401
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/infra/net/fetch-guard.ts": "src/infra/net/fetch-guard.ts"
+  }
+ },
+ {
+  "id": "GHSA-wfrj-qqc2-83cm",
+  "cve": "",
+  "package": "ghost",
+  "repo": "TryGhost/Ghost",
+  "fix": "93e4b2eafd18bc8e4c17924e0824e73617e7940c",
+  "parent": "61058fb0a4985f6276db30861f9a7e80e9564832",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-88"
+  ],
+  "published": "2021-09-20",
+  "functions": {
+   "core/server/services/mail/GhostMailer.js": [
+    [
+     "GhostMailer.constructor",
+     69,
+     79
+    ],
+    [
+     "GhostMailer.send",
+     93,
+     110
+    ],
+    [
+     "GhostMailer.sendMail",
+     112,
+     124
+    ],
+    [
+     "GhostMailer.sendMail.<anonymous@113>",
+     113,
+     123
+    ],
+    [
+     "GhostMailer.sendMail.<anonymous@113>.<anonymous@114>",
+     114,
+     122
+    ],
+    [
+     "GhostMailer.handleDirectTransportResponse.<anonymous@127>",
+     127,
+     151
+    ],
+    [
+     "GhostMailer.handleDirectTransportResponse.<anonymous@127>.<anonymous@128>",
+     128,
+     136
+    ],
+    [
+     "GhostMailer.handleDirectTransportResponse.<anonymous@127>.<anonymous@138>",
+     138,
+     146
+    ],
+    [
+     "GhostMailer.handleDirectTransportResponse.<anonymous@127>.<anonymous@148>",
+     148,
+     150
+    ]
+   ]
+  },
+  "new_paths": {
+   "core/server/services/mail/GhostMailer.js": "core/server/services/mail/GhostMailer.js"
+  }
+ },
+ {
+  "id": "GHSA-4x45-gxvp-6283",
+  "cve": "CVE-2026-59960",
+  "package": "@argos-ci/core",
+  "repo": "argos-ci/argos-javascript",
+  "fix": "8355f3af3be3f4fe361d58a688d21535cf672717",
+  "parent": "1787fe78cba46f408493e02114150f2d73f47fa4",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-09-10",
+  "functions": {
+   "packages/core/src/ci-environment/git.ts": [
+    [
+     "gitMergeBase",
+     65,
+     82
+    ],
+    [
+     "gitFetch",
+     87,
+     91
+    ],
+    [
+     "listShas",
+     152,
+     157
+    ],
+    [
+     "listParentCommits",
+     159,
+     169
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/core/src/ci-environment/git.ts": "packages/core/src/ci-environment/git.ts"
+  }
+ },
+ {
+  "id": "GHSA-4wcm-7hjf-6xw5",
+  "cve": "CVE-2025-59046",
+  "package": "interactive-git-checkout",
+  "repo": "ninofiliu/interactive-git-checkout",
+  "fix": "8dd832dd302af287a61611f4f85e157cd1c6bb41",
+  "parent": "4909d93947bb182a236d6efc5e4451feedf14d24",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-77"
+  ],
+  "published": "2025-09-10",
+  "functions": {
+   "src/checkout.js": [
+    [
+     "module.exports",
+     6,
+     10
+    ]
+   ],
+   "src/checkoutToNew.js": [
+    [
+     "module.exports",
+     6,
+     10
+    ]
+   ],
+   "src/getBranches.js": [
+    [
+     "module.exports",
+     7,
+     20
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/checkout.js": "src/checkout.js",
+   "src/checkoutToNew.js": "src/checkoutToNew.js",
+   "src/getBranches.js": "src/getBranches.js"
+  }
+ },
+ {
+  "id": "GHSA-9pw5-wx67-q964",
+  "cve": "CVE-2025-10619",
+  "package": "@sequa-ai/sequa-mcp",
+  "repo": "sequa-ai/sequa-mcp",
+  "fix": "e569815854166db5f71c2e722408f8957fb9e804",
+  "parent": "aa343a5013d274c88eca48be703531ea8d621195",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-77"
+  ],
+  "published": "2025-09-17",
+  "functions": {
+   "src/helpers/node-oauth-client-provider.ts": [
+    [
+     "NodeOauthClientProvider.redirectToAuthorization",
+     32,
+     34
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/helpers/node-oauth-client-provider.ts": "src/helpers/node-oauth-client-provider.ts"
+  }
+ },
+ {
+  "id": "GHSA-rphm-c8gw-3r38",
+  "cve": "CVE-2021-34078",
+  "package": "lifion-verify-deps",
+  "repo": "lifion/lifion-verify-deps",
+  "fix": "be1133d5b78e3caa0004fa60207013dca4e1bf38",
+  "parent": "846853726f4beeb8d9862c85a64cdb23b73a8338",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2022-06-03",
+  "functions": {
+   "lib/index.js": [
+    [
+     "getLatestVersions",
+     15,
+     22
+    ],
+    [
+     "getLatestTag",
+     24,
+     32
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/index.js": "lib/index.js"
+  }
+ },
+ {
+  "id": "GHSA-xc68-rrqc-qgq3",
+  "cve": "CVE-2026-3484",
+  "package": "mcp-nmap-server",
+  "repo": "PhialsBasement/nmap-mcp-server",
+  "fix": "30a6b9e1c7fa6146f51e28d6ab83a2568d9a3488",
+  "parent": "bee6d23547d57ae02460022f7c78ac0893092e38",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-74",
+   "CWE-77"
+  ],
+  "published": "2026-03-03",
+  "functions": {
+   "src/index.ts": [
+    [
+     "runNmapScan",
+     30,
+     72
+    ],
+    [
+     "<anonymous@125>",
+     125,
+     128
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/index.ts": "src/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-qj77-c3c8-9c3q",
+  "cve": "CVE-2026-28391",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "a7f4a53ce80c98ba1452eb90802d447fca9bf3d6",
+  "parent": "8f3bfbd1c4fb967a2ddb5b4b9a05784920814bcf",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-02-17",
+  "functions": {
+   "src/agents/bash-tools.exec.ts": [
+    [
+     "createExecTool.execute",
+     832,
+     1623
+    ]
+   ],
+   "src/infra/exec-approvals.ts": [
+    [
+     "evaluateShellAllowlist",
+     1185,
+     1269
+    ]
+   ],
+   "src/node-host/runner.ts": [
+    [
+     "handleInvoke",
+     644,
+     1171
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/agents/bash-tools.exec.ts": "src/agents/bash-tools.exec.ts",
+   "src/infra/exec-approvals.ts": "src/infra/exec-approvals.ts",
+   "src/node-host/runner.ts": "src/node-host/runner.ts"
+  }
+ },
+ {
+  "id": "GHSA-qqqw-gm93-qf6m",
+  "cve": "CVE-2024-48964",
+  "package": "snyk-gradle-plugin",
+  "repo": "snyk/snyk-gradle-plugin",
+  "fix": "2f5ee7579f00660282dd161a0b79690f4a9c865d",
+  "parent": "4a69447b3d1971fd9dc319c60e5577310ffdb7fc",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78",
+   "CWE-94"
+  ],
+  "published": "2024-10-23",
+  "functions": {
+   "lib/index.ts": [
+    [
+     "getGradleVersion",
+     396,
+     410
+    ],
+    [
+     "getAllDepsWithPlugin",
+     412,
+     449
+    ],
+    [
+     "getAllDeps",
+     463,
+     592
+    ],
+    [
+     "getCommand",
+     637,
+     656
+    ]
+   ],
+   "lib/sub-process.ts": [
+    [
+     "execute",
+     8,
+     78
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/index.ts": "lib/index.ts",
+   "lib/sub-process.ts": "lib/sub-process.ts"
+  }
+ },
+ {
+  "id": "GHSA-7r3h-m5j6-3q42",
+  "cve": "CVE-2022-35954",
+  "package": "@actions/core",
+  "repo": "actions/toolkit",
+  "fix": "4beda9cbc00ba6eefe387a937c21087ccb8ee9df",
+  "parent": "90be12a59c20a6ecc43b234c1885fc2852d3212d",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-74",
+   "CWE-77"
+  ],
+  "published": "2022-08-18",
+  "functions": {
+   "packages/core/src/core.ts": [
+    [
+     "exportVariable",
+     83,
+     95
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/core/src/core.ts": "packages/core/src/core.ts"
+  }
+ },
+ {
+  "id": "GHSA-3q9x-w53p-jg53",
+  "cve": "CVE-2020-7634",
+  "package": "heroku-addonpool",
+  "repo": "nodef/heroku-addonpool",
+  "fix": "b1a5b316473ac92d783f3d54ee048d54082da38d",
+  "parent": "7bd83e1650d8d6e6b8b436c5367c8cd27c4fcb3c",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2021-12-09",
+  "functions": {
+   "index.js": [
+    [
+     "HerokuAddonPool",
+     5,
+     117
+    ],
+    [
+     "HerokuAddonPool.log",
+     14,
+     16
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-8jx2-rhfh-q928",
+  "cve": "CVE-2026-25546",
+  "package": "@coding-solo/godot-mcp",
+  "repo": "Coding-Solo/godot-mcp",
+  "fix": "21c785d923cfdb471ea60323c13807d62dfecc5a",
+  "parent": "90b907a472e343eb3807a49cb13f82e4c7b12731",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-02-04",
+  "functions": {
+   "src/index.ts": [
+    [
+     "GodotServer.isValidGodotPath",
+     238,
+     266
+    ],
+    [
+     "GodotServer.executeOperation",
+     475,
+     543
+    ],
+    [
+     "GodotServer.handleGetGodotVersion",
+     1226,
+     1262
+    ],
+    [
+     "GodotServer.handleGetProjectInfo",
+     1381,
+     1477
+    ],
+    [
+     "GodotServer.handleGetUid",
+     1950,
+     2054
+    ],
+    [
+     "GodotServer.handleUpdateProjectUids",
+     2059,
+     2154
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/index.ts": "src/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-79qm-h35f-hr77",
+  "cve": "CVE-2019-10799",
+  "package": "compile-sass",
+  "repo": "eiskalteschatten/compile-sass",
+  "fix": "d9ada7797ff93875b6466dea7a78768e90a0f8d2",
+  "parent": "2dc7305ffa6e4230530d7fbbd37c4988df3c34b0",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2021-04-13",
+  "functions": {
+   "src/index.ts": [
+    [
+     "setupCleanupOnExit.<anonymous@144>.<anonymous@147>",
+     147,
+     154
+    ],
+    [
+     "setupCleanupOnExit",
+     142,
+     159
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/index.ts": "src/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-95rp-6gqp-6622",
+  "cve": "CVE-2023-40582",
+  "package": "find-exec",
+  "repo": "shime/find-exec",
+  "fix": "74fb108097c229b03d6dba4cce81e36aa364b51c",
+  "parent": "934ae934713bcb7bb9d6264030672d0c974cb541",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2023-08-30",
+  "functions": {
+   "index.js": [
+    [
+     "isExec",
+     18,
+     26
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-5q6m-3h65-w53x",
+  "cve": "CVE-2021-24033",
+  "package": "react-dev-utils",
+  "repo": "facebook/create-react-app",
+  "fix": "f5e415f3a5b66f07dcc60aba1b445fa7cda97268",
+  "parent": "22f46a8d5dfc46fe0f613cd7efbc82344823f461",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2021-03-11",
+  "functions": {
+   "packages/react-dev-utils/getProcessForPort.js": [
+    [
+     "getProcessIdOnPort",
+     27,
+     31
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/react-dev-utils/getProcessForPort.js": "packages/react-dev-utils/getProcessForPort.js"
+  }
+ },
+ {
+  "id": "GHSA-jmhp-5558-qxh5",
+  "cve": "CVE-2026-27728",
+  "package": "@oneuptime/common",
+  "repo": "OneUptime/oneuptime",
+  "fix": "f2cce35a04fac756cecc7a4c55e23758b99288c1",
+  "parent": "93cead93fd2c4f2c1b9fe4c2ba53d5ad7526c236",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-02-25",
+  "functions": {
+   "Probe/Utils/Monitors/MonitorTypes/NetworkPathMonitor.ts": [
+    [
+     "NetworkPathMonitor.performTraceroute",
+     149,
+     234
+    ]
+   ]
+  },
+  "new_paths": {
+   "Probe/Utils/Monitors/MonitorTypes/NetworkPathMonitor.ts": "Probe/Utils/Monitors/MonitorTypes/NetworkPathMonitor.ts"
+  }
+ },
+ {
+  "id": "GHSA-hm92-vgmw-qfmx",
+  "cve": "CVE-2023-26156",
+  "package": "chromedriver",
+  "repo": "giggio/node-chromedriver",
+  "fix": "de961e34e023afcf4fa5c0faeeec69aaa6c3c815",
+  "parent": "379046e6213932d6d63d532ccb63b223b07162a3",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2023-11-09",
+  "functions": {
+   "update.js": [
+    [
+     "writeUpdate",
+     29,
+     43
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/chromedriver.js": "lib/chromedriver.js",
+   "update.js": "update.js"
+  }
+ },
+ {
+  "id": "GHSA-g87j-gm7p-6vw2",
+  "cve": "",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "dded569626b0d8e7bdab10b5e7528b6caf73a0f1",
+  "parent": "104d32bb64cdf19d5e77f70553a511a2ae90ad1c",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-88"
+  ],
+  "published": "2026-03-19",
+  "functions": {
+   "src/node-host/invoke-system-run-plan.ts": [
+    [
+     "hardenApprovedExecutionPaths",
+     56,
+     130
+    ],
+    [
+     "buildSystemRunApprovalPlan",
+     132,
+     168
+    ]
+   ],
+   "src/node-host/invoke-system-run.ts": [
+    [
+     "evaluateSystemRunPolicyPhase",
+     228,
+     340
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/node-host/invoke-system-run-plan.ts": "src/node-host/invoke-system-run-plan.ts",
+   "src/node-host/invoke-system-run.ts": "src/node-host/invoke-system-run.ts"
+  }
+ },
+ {
+  "id": "GHSA-8px5-2gfr-7ph6",
+  "cve": "",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "ba7be018da354ea9f803ed356d20464df0437916",
+  "parent": "947e11c33a41936424a9dd640920692607a5e103",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2026-03-19",
+  "functions": {
+   "extensions/lobster/src/lobster-tool.ts": [
+    [
+     "isWindowsSpawnErrorThatCanUseShell",
+     87,
+     97
+    ],
+    [
+     "runLobsterSubprocessOnce",
+     99,
+     175
+    ],
+    [
+     "runLobsterSubprocessOnce.<anonymous@119>",
+     119,
+     174
+    ],
+    [
+     "runLobsterSubprocess",
+     177,
+     192
+    ]
+   ]
+  },
+  "new_paths": {
+   "extensions/lobster/src/lobster-tool.ts": "extensions/lobster/src/lobster-tool.ts"
+  }
+ },
+ {
+  "id": "GHSA-vm67-7vmg-66vm",
+  "cve": "CVE-2021-23348",
+  "package": "portprocesses",
+  "repo": "rrainn/PortProcesses",
+  "fix": "86811216c9b97b01b5722f879f8c88a7aa4214e1",
+  "parent": "fffceb09aff7180afbd0bd172e820404b33c8299",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-77",
+   "CWE-78"
+  ],
+  "published": "2021-04-06",
+  "functions": {
+   "cli.js": [
+    [
+     "task",
+     3,
+     20
+    ]
+   ],
+   "index.js": [
+    [
+     "listProcessesOnPort",
+     2,
+     20
+    ],
+    [
+     "killProcess",
+     21,
+     28
+    ]
+   ]
+  },
+  "new_paths": {
+   "cli.js": "cli.js",
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-vmqq-7qvx-68qx",
+  "cve": "CVE-2019-10791",
+  "package": "promise-probe",
+  "repo": "dottgonzo/node-promise-probe",
+  "fix": "0d9affb67fc1ad985903536d35372cf55efe5a45",
+  "parent": "c1a9367c4ef86e18052ff67175f53e7ff34584b3",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-78"
+  ],
+  "published": "2022-05-24",
+  "functions": {
+   "index.js": [
+    [
+     "ffprobe.<anonymous@5>.<anonymous@8>",
+     8,
+     31
+    ]
+   ],
+   "index.ts": [
+    [
+     "ffprobe.<anonymous@115>.<anonymous@118>",
+     118,
+     140
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js",
+   "index.ts": "index.ts"
+  }
+ },
+ {
+  "id": "GHSA-h526-wf6g-67jv",
+  "cve": "CVE-2026-23947",
+  "package": "@orval/core",
+  "repo": "orval-labs/orval",
+  "fix": "9e5d93533904936678ba93b5d20f6bca176a4e1e",
+  "parent": "d47e831637a1dd717ae8441ca1a88d40477057ea",
+  "class": "command-injection",
+  "cwes": [
+   "CWE-77",
+   "CWE-94"
+  ],
+  "published": "2026-01-21",
+  "functions": {
+   "packages/core/src/getters/enum.ts": [
+    [
+     "getEnumNames",
+     10,
+     16
+    ],
+    [
+     "getEnumDescriptions",
+     18,
+     26
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/core/src/getters/enum.ts": "packages/core/src/getters/enum.ts"
+  }
+ },
+ {
+  "id": "GHSA-f5c9-x9j6-87qp",
+  "cve": "CVE-2021-25912",
+  "package": "dotty",
+  "repo": "deoxxa/dotty",
+  "fix": "cd997d37917186c131be71501a698803f2b7ebdb",
+  "parent": "8e157c2cd0508874c29cc80166ff4bd8ac5c46df",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2021-02-05",
+  "functions": {
+   "lib/index.js": [
+    [
+     "exists",
+     16,
+     38
+    ],
+    [
+     "get",
+     50,
+     74
+    ],
+    [
+     "search",
+     88,
+     124
+    ],
+    [
+     "search.<anonymous@114>",
+     114,
+     120
+    ],
+    [
+     "search.<anonymous@122>",
+     122,
+     122
+    ],
+    [
+     "removeSearch",
+     131,
+     136
+    ],
+    [
+     "removeSearch.<anonymous@132>",
+     132,
+     134
+    ],
+    [
+     "put",
+     150,
+     180
+    ],
+    [
+     "remove",
+     189,
+     217
+    ],
+    [
+     "deepKeys",
+     234,
+     262
+    ],
+    [
+     "deepKeys.<anonymous@258>",
+     258,
+     258
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/index.js": "lib/index.js"
+  }
+ },
+ {
+  "id": "GHSA-rr4x-crhf-8886",
+  "cve": "CVE-2025-27097",
+  "package": "@graphql-mesh/runtime",
+  "repo": "Urigo/graphql-mesh",
+  "fix": "482d813a9f75935024aa77872125d197f5fca3d0",
+  "parent": "181f0e4e52c84fd84d4619fcbc20ecd8a6a38dff",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-401"
+  ],
+  "published": "2023-10-10",
+  "functions": {
+   "packages/handlers/grpc/src/index.ts": [
+    [
+     "GrpcHandler.processDirectives",
+     383,
+     465
+    ],
+    [
+     "GrpcHandler.visit.type",
+     602,
+     617
+    ],
+    [
+     "GrpcHandler.visit",
+     467,
+     685
+    ]
+   ],
+   "packages/runtime/src/get-mesh.ts": [
+    [
+     "<anonymous@79>",
+     79,
+     85
+    ],
+    [
+     "wrapFetchWithPlugins.wrappedFetchFn",
+     94,
+     145
+    ],
+    [
+     "getMesh",
+     166,
+     442
+    ],
+    [
+     "getMesh.createExecutor.meshExecutor",
+     372,
+     402
+    ]
+   ],
+   "packages/runtime/src/useSubschema.ts": [
+    [
+     "getExecuteFn",
+     56,
+     201
+    ],
+    [
+     "getExecuteFn.subschemaExecute",
+     65,
+     200
+    ],
+    [
+     "getExecuteFn.subschemaExecute.handleResult.<anonymous@178>",
+     178,
+     184
+    ],
+    [
+     "getExecuteFn.subschemaExecute.handleResult",
+     176,
+     194
+    ]
+   ],
+   "packages/transforms/federation/src/index.ts": [
+    [
+     "FederationTransform.transformSchema.[MapperKind.COMPOSITE_FIELD]",
+     259,
+     277
+    ],
+    [
+     "FederationTransform.transformSchema",
+     54,
+     279
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/handlers/grpc/src/index.ts": "packages/handlers/grpc/src/index.ts",
+   "packages/runtime/src/get-mesh.ts": "packages/runtime/src/get-mesh.ts",
+   "packages/runtime/src/useSubschema.ts": "packages/runtime/src/useSubschema.ts",
+   "packages/transforms/federation/src/index.ts": "packages/transforms/federation/src/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-39q4-p535-c852",
+  "cve": "CVE-2021-23392",
+  "package": "locutus",
+  "repo": "locutusjs/locutus",
+  "fix": "eb863321990e7e5514aa14f68b8d9978ece9e65e",
+  "parent": "243b723896c3c82f5496b6008f9aa1be52741899",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2021-06-10",
+  "functions": {
+   "src/php/net-gopher/gopher_parsedir.js": [
+    [
+     "gopher_parsedir",
+     1,
+     80
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/php/net-gopher/gopher_parsedir.js": "src/php/net-gopher/gopher_parsedir.js"
+  }
+ },
+ {
+  "id": "GHSA-4r62-v4vq-hr96",
+  "cve": "CVE-2021-21306",
+  "package": "marked",
+  "repo": "markedjs/marked",
+  "fix": "7293251c438e3ee968970f7609f1a27f9007bccd",
+  "parent": "f848e7703956a6c37871432a7e128f51b1700aa0",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2021-02-08",
+  "functions": {
+   "lib/marked.esm.js": [
+    [
+     "Tokenizer.strong",
+     842,
+     863
+    ],
+    [
+     "Tokenizer.em",
+     865,
+     886
+    ],
+    [
+     "Lexer.inlineTokens",
+     1683,
+     1839
+    ]
+   ],
+   "lib/marked.js": [
+    [
+     "<anonymous@16>.<anonymous@467>.strong",
+     940,
+     965
+    ],
+    [
+     "<anonymous@16>.<anonymous@467>.em",
+     967,
+     992
+    ],
+    [
+     "<anonymous@16>",
+     16,
+     2762
+    ],
+    [
+     "<anonymous@16>.<anonymous@1387>.inlineTokens",
+     1690,
+     1868
+    ]
+   ],
+   "src/Lexer.js": [
+    [
+     "Lexer.inlineTokens",
+     334,
+     490
+    ]
+   ],
+   "src/Tokenizer.js": [
+    [
+     "Tokenizer.strong",
+     530,
+     551
+    ],
+    [
+     "Tokenizer.em",
+     553,
+     574
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/marked.esm.js": "lib/marked.esm.js",
+   "lib/marked.js": "lib/marked.js",
+   "src/Lexer.js": "src/Lexer.js",
+   "src/Tokenizer.js": "src/Tokenizer.js",
+   "src/rules.js": "src/rules.js"
+  }
+ },
+ {
+  "id": "GHSA-qgmg-gppg-76g5",
+  "cve": "CVE-2021-3765",
+  "package": "validator",
+  "repo": "validatorjs/validator.js",
+  "fix": "496fc8b2a7f5997acaaec33cc44d0b8dba5fb5e1",
+  "parent": "45901ec4f1276d192da6d0eb10a60b64722356c1",
+  "class": "redos",
+  "cwes": [
+   "CWE-1333"
+  ],
+  "published": "2021-11-03",
+  "functions": {
+   "src/lib/rtrim.js": [
+    [
+     "rtrim",
+     3,
+     8
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/lib/rtrim.js": "src/lib/rtrim.js"
+  }
+ },
+ {
+  "id": "GHSA-j9m2-h2pv-wvph",
+  "cve": "CVE-2021-43306",
+  "package": "jquery-validation",
+  "repo": "jquery-validation/jquery-validation",
+  "fix": "69cb17ed774b427f7e2ffcdf197968231725c30e",
+  "parent": "aa5bcdcc51549160a90b7966871a8b63849ee4b5",
+  "class": "redos",
+  "cwes": [
+   "CWE-1333"
+  ],
+  "published": "2022-06-03",
+  "functions": {
+   "src/additional/url2.js": [
+    [
+     "<anonymous@2>",
+     2,
+     4
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/additional/url2.js": "src/additional/url2.js"
+  }
+ },
+ {
+  "id": "GHSA-9h6g-pr28-7cqp",
+  "cve": "",
+  "package": "nodemailer",
+  "repo": "nodemailer/nodemailer",
+  "fix": "dd8f5e8a4ddc99992e31df76bcff9c590035cd4a",
+  "parent": "2c2b46ae4c0d29d76c2b0e7758b03ea10345831e",
+  "class": "redos",
+  "cwes": [
+   "CWE-1333"
+  ],
+  "published": "2024-01-31",
+  "functions": {
+   "lib/mail-composer/index.js": [
+    [
+     "MailComposer._processDataUrl",
+     539,
+     562
+    ]
+   ],
+   "lib/mailer/index.js": [
+    [
+     "Mail._convertDataImages.<anonymous@393>.<anonymous@398>",
+     398,
+     412
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/mail-composer/index.js": "lib/mail-composer/index.js",
+   "lib/mailer/index.js": "lib/mailer/index.js"
+  }
+ },
+ {
+  "id": "GHSA-hpmr-g4pq-jhgp",
+  "cve": "CVE-2021-23371",
+  "package": "chrono-node",
+  "repo": "wanasit/chrono",
+  "fix": "98815b57622443b5c498a427210ebd603d705f4c",
+  "parent": "3f294e00954e1bc6e4126b89d5875d9cc8fe3ee2",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2021-05-06",
+  "functions": {
+   "src/utils/pattern.ts": [
+    [
+     "patternWithWordBreak",
+     3,
+     5
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/locales/de/constants.ts": "src/locales/de/constants.ts",
+   "src/locales/en/constants.ts": "src/locales/en/constants.ts",
+   "src/locales/fr/constants.ts": "src/locales/fr/constants.ts",
+   "src/locales/nl/constants.ts": "src/locales/nl/constants.ts",
+   "src/utils/pattern.ts": "src/utils/pattern.ts"
+  }
+ },
+ {
+  "id": "GHSA-f44p-c7w9-7xr7",
+  "cve": "CVE-2026-41399",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "cb5f7e201f3f86ad70e199ef850e636b4cc457ba",
+  "parent": "76411b2afc4ae721e36c12e0ea24fd23e2fed61e",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-770"
+  ],
+  "published": "2026-03-31",
+  "functions": {
+   "src/gateway/server-http.ts": [
+    [
+     "attachGatewayUpgradeHandler",
+     1006,
+     1060
+    ],
+    [
+     "attachGatewayUpgradeHandler.<anonymous@1016>.<anonymous@1017>",
+     1017,
+     1056
+    ],
+    [
+     "attachGatewayUpgradeHandler.<anonymous@1016>.<anonymous@1017>.<anonymous@1053>",
+     1053,
+     1055
+    ]
+   ],
+   "src/gateway/server-runtime-state.ts": [
+    [
+     "createGatewayRuntimeState",
+     50,
+     273
+    ]
+   ],
+   "src/gateway/server-ws-runtime.ts": [
+    [
+     "attachGatewayWsHandlers",
+     24,
+     44
+    ]
+   ],
+   "src/gateway/server.impl.ts": [
+    [
+     "startGatewayServer",
+     365,
+     1447
+    ]
+   ],
+   "src/gateway/server/ws-connection.ts": [
+    [
+     "attachGatewayWsConnectionHandler",
+     93,
+     319
+    ],
+    [
+     "attachGatewayWsConnectionHandler.<anonymous@115>",
+     115,
+     318
+    ],
+    [
+     "attachGatewayWsConnectionHandler.<anonymous@115>.headerValue",
+     122,
+     123
+    ],
+    [
+     "attachGatewayWsConnectionHandler.<anonymous@115>.setCloseCause",
+     149,
+     156
+    ],
+    [
+     "attachGatewayWsConnectionHandler.<anonymous@115>.setLastFrameMeta",
+     158,
+     164
+    ],
+    [
+     "attachGatewayWsConnectionHandler.<anonymous@115>.close",
+     181,
+     195
+    ],
+    [
+     "attachGatewayWsConnectionHandler.<anonymous@115>.clearHandshakeTimer",
+     302,
+     302
+    ],
+    [
+     "attachGatewayWsConnectionHandler.<anonymous@115>.getClient",
+     303,
+     303
+    ],
+    [
+     "attachGatewayWsConnectionHandler.<anonymous@115>.setClient",
+     304,
+     307
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/gateway/server-http.ts": "src/gateway/server-http.ts",
+   "src/gateway/server-runtime-state.ts": "src/gateway/server-runtime-state.ts",
+   "src/gateway/server-ws-runtime.ts": "src/gateway/server-ws-runtime.ts",
+   "src/gateway/server.impl.ts": "src/gateway/server.impl.ts",
+   "src/gateway/server/ws-connection.ts": "src/gateway/server/ws-connection.ts"
+  }
+ },
+ {
+  "id": "GHSA-j7r2-xppq-m353",
+  "cve": "CVE-2026-140000",
+  "package": "websocket-driver",
+  "repo": "faye/websocket-driver-node",
+  "fix": "93c3c5fc43e40726eaa3c25d13d200f0ec12cfed",
+  "parent": "ef3d0083698d045165225ecff26559c8f856131e",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-770"
+  ],
+  "published": "2026-12-03",
+  "functions": {
+   "lib/websocket/driver/stream_reader.js": [
+    [
+     "StreamReader.prototype.read",
+     18,
+     50
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/websocket/driver/stream_reader.js": "lib/websocket/driver/stream_reader.js"
+  }
+ },
+ {
+  "id": "GHSA-f5x3-32g6-xq36",
+  "cve": "CVE-2024-28863",
+  "package": "tar",
+  "repo": "isaacs/node-tar",
+  "fix": "fe8cd57da5686f8695415414bda49206a545f7f7",
+  "parent": "fe7ebfdcede1f8a2e65db12e19ecc4b3a9934648",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2024-03-22",
+  "functions": {
+   "lib/unpack.js": [
+    [
+     "Unpack.[CHECKPATH]",
+     240,
+     319
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/unpack.js": "lib/unpack.js"
+  }
+ },
+ {
+  "id": "GHSA-rvfr-cqwq-rc4j",
+  "cve": "CVE-2026-110789",
+  "package": "@libp2p/crypto",
+  "repo": "libp2p/js-libp2p",
+  "fix": "ef6e1851cb00511a4793a5e68948e0cdad385332",
+  "parent": "423335b45798368f33260c6bd4b4112408991023",
+  "class": "redos",
+  "cwes": [
+   "CWE-130",
+   "CWE-400"
+  ],
+  "published": "2026-11-17",
+  "functions": {
+   "packages/crypto/src/keys/rsa/der.ts": [
+    [
+     "readLength",
+     39,
+     59
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/crypto/src/keys/rsa/der.ts": "packages/crypto/src/keys/rsa/der.ts"
+  }
+ },
+ {
+  "id": "GHSA-j8xg-fqg3-53r7",
+  "cve": "CVE-2023-26115",
+  "package": "word-wrap",
+  "repo": "jonschlinkert/word-wrap",
+  "fix": "420dce9a2412b21881202b73a3c34f0edc53cb2e",
+  "parent": "786ebf1494354af16f23eda8231588928cf6f6a9",
+  "class": "redos",
+  "cwes": [
+   "CWE-1333"
+  ],
+  "published": "2023-06-22",
+  "functions": {
+   "index.js": [
+    [
+     "module.exports",
+     8,
+     42
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-x55w-vjjp-222r",
+  "cve": "CVE-2021-3820",
+  "package": "i",
+  "repo": "pksunkara/inflect",
+  "fix": "a9a0a8e9561c3487854c7cae42565d9652ec858b",
+  "parent": "c025e153df847bbb2873ae75b1a7bd77b0526745",
+  "class": "redos",
+  "cwes": [
+   "CWE-1333"
+  ],
+  "published": "2021-09-29",
+  "functions": {
+   "lib/methods.js": [
+    [
+     "inflect.underscore",
+     61,
+     68
+    ],
+    [
+     "inflect.classify",
+     232,
+     234
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/methods.js": "lib/methods.js"
+  }
+ },
+ {
+  "id": "GHSA-95fx-jjr5-f39c",
+  "cve": "CVE-2026-24133",
+  "package": "jspdf",
+  "repo": "parallax/jsPDF",
+  "fix": "ae4b93f76d8fc1baa5614bd5fdb5d174c3b85f0d",
+  "parent": "2863e5c26afef211a545e8c174ab4d5fce3b8c0e",
+  "class": "redos",
+  "cwes": [
+   "CWE-20",
+   "CWE-400",
+   "CWE-770"
+  ],
+  "published": "2026-02-02",
+  "functions": {
+   "src/libs/BMPDecoder.js": [
+    [
+     "BmpDecoder.prototype.parseBGR",
+     80,
+     91
+    ]
+   ],
+   "src/modules/addimage.js": [
+    [
+     "<anonymous@38>",
+     38,
+     1005
+    ],
+    [
+     "<anonymous@38>.jsPDFAPI.addImage",
+     786,
+     851
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/libs/BMPDecoder.js": "src/libs/BMPDecoder.js",
+   "src/modules/addimage.js": "src/modules/addimage.js"
+  }
+ },
+ {
+  "id": "GHSA-f94x-6692-553q",
+  "cve": "CVE-2026-107391",
+  "package": "music-metadata",
+  "repo": "Borewit/music-metadata",
+  "fix": "90a7d52c69e921a0b019592d887acd97b1c8b8a5",
+  "parent": "b033db675b913a9dba1d29135ec3c10eae7095a7",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-835"
+  ],
+  "published": "2026-10-08",
+  "functions": {
+   "lib/mp4/AtomToken.ts": [
+    [
+     "StsdAtom.get",
+     621,
+     640
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/mp4/AtomToken.ts": "lib/mp4/AtomToken.ts"
+  }
+ },
+ {
+  "id": "GHSA-q674-xm3x-2926",
+  "cve": "CVE-2021-23490",
+  "package": "parse-link-header",
+  "repo": "thlorenz/parse-link-header",
+  "fix": "72f05c717b3f129c5331a07bf300ed8886eb8ae1",
+  "parent": "8521bd7a1256c1c3875e13d88be9dbfa7640663e",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2022-01-06",
+  "functions": {
+   "index.js": [
+    [
+     "module.exports",
+     49,
+     56
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-3g82-77xr-68x5",
+  "cve": "CVE-2026-63386",
+  "package": "js-toml",
+  "repo": "sunnyadn/js-toml",
+  "fix": "4e10acf1f99ff3cb443c58b8f0a57664e41e87c6",
+  "parent": "fd899788d110d5cd79c86faf12d5ab39cff4f350",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-674"
+  ],
+  "published": "2026-11-20",
+  "functions": {
+   "src/load/exception.ts": [
+    [
+     "InterpreterError.constructor",
+     29,
+     31
+    ]
+   ],
+   "src/load/load.ts": [
+    [
+     "load",
+     6,
+     21
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/index.ts": "src/index.ts",
+   "src/load/exception.ts": "src/load/exception.ts",
+   "src/load/index.ts": "src/load/index.ts",
+   "src/load/interpreter.ts": "src/load/interpreter.ts",
+   "src/load/load.ts": "src/load/load.ts"
+  }
+ },
+ {
+  "id": "GHSA-hqmv-qgp3-jx75",
+  "cve": "CVE-2026-140007",
+  "package": "minimatch",
+  "repo": "isaacs/minimatch",
+  "fix": "d70a7bbc73140bd771daf5c30869b28dbc48929c",
+  "parent": "9880b42628158305340c2bbe2602261206027984",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2026-12-01",
+  "functions": {
+   "src/index.ts": [
+    [
+     "cachedMinimatch",
+     280,
+     297
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/index.ts": "src/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-vp56-6g26-6827",
+  "cve": "CVE-2022-2596",
+  "package": "node-fetch",
+  "repo": "node-fetch/node-fetch",
+  "fix": "28802387292baee467e042e168d92597b5bbbe3d",
+  "parent": "e87b093fd678a9ea39c5b17b2a1bdfc4691eedc7",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-1333"
+  ],
+  "published": "2022-08-02",
+  "functions": {
+   "src/utils/referrer.js": [
+    [
+     "isOriginPotentiallyTrustworthy",
+     95,
+     139
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/utils/referrer.js": "src/utils/referrer.js"
+  }
+ },
+ {
+  "id": "GHSA-fpm5-vv97-jfwg",
+  "cve": "CVE-2020-7765",
+  "package": "@firebase/util",
+  "repo": "firebase/firebase-js-sdk",
+  "fix": "9cf727fcc3d049551b16ae0698ac33dc2fe45ada",
+  "parent": "ab0f643571cef59a8f916be0cade1f312fd83bee",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2021-05-18",
+  "functions": {
+   "packages/util/src/deepCopy.ts": [
+    [
+     "deepExtend",
+     37,
+     75
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/util/src/deepCopy.ts": "packages/util/src/deepCopy.ts"
+  }
+ },
+ {
+  "id": "GHSA-57f3-gghm-9mhc",
+  "cve": "CVE-2021-23353",
+  "package": "jspdf",
+  "repo": "MrRio/jsPDF",
+  "fix": "d8bb3b39efcd129994f7a3b01b632164144ec43e",
+  "parent": "c91995de97c598deaf6fda7109ea886a50f50109",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2021-03-12",
+  "functions": {
+   "src/modules/addimage.js": [
+    [
+     "<anonymous@38>.jsPDFAPI.__addimage__.extractImageFromDataUrl",
+     625,
+     645
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/modules/addimage.js": "src/modules/addimage.js"
+  }
+ },
+ {
+  "id": "GHSA-7q7g-4xm8-89cq",
+  "cve": "CVE-2024-21539",
+  "package": "@eslint/plugin-kit",
+  "repo": "eslint/rewrite",
+  "fix": "071be842f0bd58de4863cdf2ab86d60f49912abf",
+  "parent": "e73b1dc40fef68819969fdbe9060a47dcc4cae1b",
+  "class": "redos",
+  "cwes": [
+   "CWE-770",
+   "CWE-1333"
+  ],
+  "published": "2024-11-15",
+  "functions": {
+   "packages/plugin-kit/src/config-comment-parser.js": [
+    [
+     "ConfigCommentParser.parseStringConfig",
+     98,
+     116
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/plugin-kit/src/config-comment-parser.js": "packages/plugin-kit/src/config-comment-parser.js"
+  }
+ },
+ {
+  "id": "GHSA-pfrm-4rjw-g9q5",
+  "cve": "CVE-2021-4299",
+  "package": "string-kit",
+  "repo": "cronvel/string-kit",
+  "fix": "9cac4c298ee92c1695b0695951f1488884a7ca73",
+  "parent": "694f6979066a0145168ae99ea163d339973a9ecb",
+  "class": "redos",
+  "cwes": [
+   "CWE-1333"
+  ],
+  "published": "2023-01-02",
+  "functions": {
+   "lib/naturalSort.js": [
+    [
+     "module.exports",
+     35,
+     83
+    ],
+    [
+     "module.exports.i",
+     42,
+     44
+    ],
+    [
+     "module.exports.normChunk",
+     58,
+     61
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/naturalSort.js": "lib/naturalSort.js",
+   "lib/string.js": "lib/string.js"
+  }
+ },
+ {
+  "id": "GHSA-p536-vvpp-9mc8",
+  "cve": "CVE-2026-28394",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "166cf6a3e04c7df42bea70a7ad5ce2b9df46d147",
+  "parent": "fd3d452f1f622aa23e64384e9367624553eda066",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2026-02-19",
+  "functions": {
+   "src/agents/tools/web-fetch-utils.ts": [
+    [
+     "truncateText",
+     100,
+     108
+    ],
+    [
+     "extractReadableContent",
+     110,
+     146
+    ],
+    [
+     "extractReadableContent.fallback",
+     115,
+     122
+    ]
+   ],
+   "src/agents/tools/web-fetch.ts": [
+    [
+     "runWebFetch",
+     412,
+     624
+    ]
+   ],
+   "src/agents/tools/web-search.ts": [
+    [
+     "runPerplexitySearch",
+     449,
+     498
+    ],
+    [
+     "runGrokSearch",
+     500,
+     550
+    ],
+    [
+     "runWebSearch",
+     552,
+     703
+    ]
+   ],
+   "src/agents/tools/web-shared.ts": [
+    [
+     "readResponseText",
+     89,
+     95
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/agents/tools/web-fetch-utils.ts": "src/agents/tools/web-fetch-utils.ts",
+   "src/agents/tools/web-fetch.ts": "src/agents/tools/web-fetch.ts",
+   "src/agents/tools/web-search.ts": "src/agents/tools/web-search.ts",
+   "src/agents/tools/web-shared.ts": "src/agents/tools/web-shared.ts"
+  }
+ },
+ {
+  "id": "GHSA-6mj3-qw4j-hgrw",
+  "cve": "CVE-2026-83612",
+  "package": "@xmldom/xmldom",
+  "repo": "xmldom/xmldom",
+  "fix": "7ced40c06c28d151e996a97045018c3559ae4707",
+  "parent": "cfb09b5dbeb035fdfedc9f01e2bbaf226bf47cf3",
+  "class": "redos",
+  "cwes": [
+   "CWE-178",
+   "CWE-400"
+  ],
+  "published": "2026-09-08",
+  "functions": {
+   "lib/sax.js": [
+    [
+     "parseHtmlSpecialContent",
+     572,
+     589
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/sax.js": "lib/sax.js"
+  }
+ },
+ {
+  "id": "GHSA-6cv4-p8m7-4r25",
+  "cve": "CVE-2026-125333",
+  "package": "node-forge",
+  "repo": "digitalbazaar/forge",
+  "fix": "326a4d0903ee46358bc849a5c3fd96d9c21489bd",
+  "parent": "2cfaeb516cb3d4aff1c0569d39394df41c5cb17c",
+  "class": "redos",
+  "cwes": [
+   "CWE-1333"
+  ],
+  "published": "2026-11-10",
+  "functions": {
+   "lib/http.js": [
+    [
+     "_trimString",
+     818,
+     820
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/http.js": "lib/http.js"
+  }
+ },
+ {
+  "id": "GHSA-8xx9-69p8-7jp3",
+  "cve": "CVE-2026-44645",
+  "package": "liquidjs",
+  "repo": "harttle/liquidjs",
+  "fix": "5b9c3469085e01c79e2d0af28e2a13f730e1793d",
+  "parent": "dbbf6288030591bf6da28d8c1cce5a17bca97bb6",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2026-05-27",
+  "functions": {
+   "src/render/render.ts": [
+    [
+     "Render.renderTemplates",
+     14,
+     37
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/render/render.ts": "src/render/render.ts"
+  }
+ },
+ {
+  "id": "GHSA-9qmh-m7c6-f92p",
+  "cve": "CVE-2026-114144",
+  "package": "toml",
+  "repo": "BinaryMuse/toml-node",
+  "fix": "9d52e384f6030932174d1afb0d910154dd62dead",
+  "parent": "609c873fffea0a27ebe5b4dd098eed2b3daf3606",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-770"
+  ],
+  "published": "2026-10-22",
+  "functions": {
+   "lib/parser.js": [
+    [
+     "peg$parse.peg$f42",
+     326,
+     326
+    ],
+    [
+     "peg$parse.peg$f43",
+     327,
+     327
+    ],
+    [
+     "peg$parse.peg$f44",
+     328,
+     328
+    ],
+    [
+     "peg$parse.peg$f45",
+     329,
+     329
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/parser.js": "lib/parser.js"
+  }
+ },
+ {
+  "id": "GHSA-3x4c-7xq6-9pq8",
+  "cve": "CVE-2026-27980",
+  "package": "next",
+  "repo": "vercel/next.js",
+  "fix": "39eb8e0ac498b48855a0430fbf4c22276a73b4bd",
+  "parent": "75df0bb46934fd936e82c728a319b4145873a7bd",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2026-03-17",
+  "functions": {
+   "packages/next/src/server/config-schema.ts": [
+    [
+     "<anonymous@391>",
+     391,
+     761
+    ]
+   ],
+   "packages/next/src/server/image-optimizer.ts": [
+    [
+     "writeToCacheDir",
+     141,
+     160
+    ],
+    [
+     "ImageOptimizerCache.get",
+     512,
+     589
+    ],
+    [
+     "ImageOptimizerCache.set",
+     590,
+     655
+    ]
+   ],
+   "packages/next/src/server/lib/lru-cache.ts": [
+    [
+     "LRUCache.set",
+     126,
+     161
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/next/src/server/config-schema.ts": "packages/next/src/server/config-schema.ts",
+   "packages/next/src/server/image-optimizer.ts": "packages/next/src/server/image-optimizer.ts",
+   "packages/next/src/server/lib/lru-cache.ts": "packages/next/src/server/lib/lru-cache.ts",
+   "packages/next/src/shared/lib/image-config.ts": "packages/next/src/shared/lib/image-config.ts"
+  }
+ },
+ {
+  "id": "GHSA-mx3x-ghqm-r43h",
+  "cve": "CVE-2020-28280",
+  "package": "predefine",
+  "repo": "bigpipe/predefine",
+  "fix": "1a86a013c0b37c9d6ca078ba34017052af38b7fc",
+  "parent": "238137e3d1b8288ff5d7529c3cbcdd371888c26b",
+  "class": "redos",
+  "cwes": [
+   "CWE-1333"
+  ],
+  "published": "2021-10-12",
+  "functions": {
+   "index.js": [
+    [
+     "merge.objectForEach",
+     282,
+     288
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-prgh-xp8r-p3m5",
+  "cve": "CVE-2026-90776",
+  "package": "nodemailer",
+  "repo": "nodemailer/nodemailer",
+  "fix": "c07f17518d25aca8ab2ad66968dcbca538c24b89",
+  "parent": "ad54add4c71c3e1745189764bdab2218b9f1b91b",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-407"
+  ],
+  "published": "2026-09-30",
+  "functions": {
+   "src/addressparser/index.ts": [
+    [
+     "_handleAddress",
+     194,
+     374
+    ]
+   ]
+  },
+  "new_paths": {
+   "src/addressparser/index.ts": "src/addressparser/index.ts"
+  }
+ },
+ {
+  "id": "GHSA-535w-7cp7-47q4",
+  "cve": "CVE-2026-82333",
+  "package": "multer",
+  "repo": "expressjs/multer",
+  "fix": "73c1759fa93b87366bc6dbd7abe1b80ddff7d27c",
+  "parent": "ece673508367c775207ac19b3114b80dff0485d0",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2026-09-08",
+  "functions": {
+   "lib/make-middleware.js": [
+    [
+     "drainStream",
+     11,
+     15
+    ],
+    [
+     "drainStream.<anonymous@12>",
+     12,
+     14
+    ],
+    [
+     "makeMiddleware.multerMiddleware.<anonymous@188>",
+     188,
+     203
+    ],
+    [
+     "makeMiddleware.multerMiddleware",
+     35,
+     304
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/make-middleware.js": "lib/make-middleware.js",
+   "lib/multer-error.js": "lib/multer-error.js"
+  }
+ },
+ {
+  "id": "GHSA-7487-9gcw-9w8w",
+  "cve": "CVE-2026-140001",
+  "package": "websocket-driver",
+  "repo": "faye/websocket-driver-node",
+  "fix": "b1dc2c7d70965bff9349351b856168eeec63b280",
+  "parent": "ac97fae245aede5ca35f18f96fd30e795efb566c",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-770"
+  ],
+  "published": "2026-12-01",
+  "functions": {
+   "lib/websocket/driver/hybi/message.js": [
+    [
+     "Message",
+     5,
+     12
+    ],
+    [
+     "pushFrame",
+     19,
+     28
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/websocket/driver/hybi/message.js": "lib/websocket/driver/hybi/message.js"
+  }
+ },
+ {
+  "id": "GHSA-x4vp-4235-65hg",
+  "cve": "CVE-2026-32011",
+  "package": "openclaw",
+  "repo": "openclaw/openclaw",
+  "fix": "d3e8b17aa6432536806b4853edc7939d891d0f25",
+  "parent": "dded569626b0d8e7bdab10b5e7528b6caf73a0f1",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-770"
+  ],
+  "published": "2026-03-03",
+  "functions": {
+   "extensions/bluebubbles/src/monitor.ts": [
+    [
+     "readBlueBubblesWebhookBody",
+     292,
+     320
+    ],
+    [
+     "handleBlueBubblesWebhookRequest",
+     360,
+     501
+    ],
+    [
+     "handleBlueBubblesWebhookRequest.<anonymous@441>",
+     441,
+     444
+    ],
+    [
+     "handleBlueBubblesWebhookRequest.<anonymous@465>",
+     465,
+     469
+    ],
+    [
+     "handleBlueBubblesWebhookRequest.<anonymous@474>",
+     474,
+     478
+    ]
+   ],
+   "extensions/googlechat/src/monitor.ts": [
+    [
+     "handleGoogleChatWebhookRequest",
+     140,
+     274
+    ],
+    [
+     "handleGoogleChatWebhookRequest.<anonymous@239>",
+     239,
+     248
+    ],
+    [
+     "handleGoogleChatWebhookRequest.<anonymous@264>",
+     264,
+     268
+    ]
+   ],
+   "src/line/webhook-node.ts": [
+    [
+     "readLineWebhookRequestBody",
+     17,
+     25
+    ],
+    [
+     "createLineNodeWebhookHandler.<anonymous@39>",
+     39,
+     139
+    ]
+   ],
+   "src/plugin-sdk/webhook-request-guards.ts": [
+    [
+     "readJsonWebhookBodyOrReject",
+     54,
+     81
+    ]
+   ]
+  },
+  "new_paths": {
+   "extensions/bluebubbles/src/monitor.ts": "extensions/bluebubbles/src/monitor.ts",
+   "extensions/googlechat/src/monitor.ts": "extensions/googlechat/src/monitor.ts",
+   "src/line/webhook-node.ts": "src/line/webhook-node.ts",
+   "src/plugin-sdk/index.ts": "src/plugin-sdk/index.ts",
+   "src/plugin-sdk/webhook-request-guards.ts": "src/plugin-sdk/webhook-request-guards.ts"
+  }
+ },
+ {
+  "id": "GHSA-57xq-rjx2-v5xh",
+  "cve": "CVE-2026-111751",
+  "package": "@angular/router",
+  "repo": "angular/angular",
+  "fix": "319a3c4f3268f4f96ac4acdbb118737d2261e0be",
+  "parent": "deade10d4d11b767e0aca629510006168a1bab2f",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-770"
+  ],
+  "published": "2026-10-20",
+  "functions": {
+   "packages/router/src/directives/router_link.ts": [
+    [
+     "RouterLink.<anonymous@193>",
+     193,
+     199
+    ],
+    [
+     "RouterLink.constructor",
+     376,
+     419
+    ],
+    [
+     "RouterLink.onClick",
+     479,
+     522
+    ],
+    [
+     "RouterLink.<anonymous@539>",
+     539,
+     570
+    ],
+    [
+     "RouterLink.<anonymous@539>.shouldTrackParams",
+     545,
+     546
+    ],
+    [
+     "RouterLink.equal",
+     571,
+     571
+    ],
+    [
+     "RouterLink.urlTree",
+     574,
+     576
+    ]
+   ]
+  },
+  "new_paths": {
+   "packages/router/src/directives/router_link.ts": "packages/router/src/directives/router_link.ts"
+  }
+ },
+ {
+  "id": "GHSA-w9mr-4mfr-499f",
+  "cve": "CVE-2017-20162",
+  "package": "ms",
+  "repo": "vercel/ms",
+  "fix": "caae2988ba2a37765d055c4eee63d383320ee662",
+  "parent": "b83b36d7266fb1bd779fd19a2f98bab17a04d999",
+  "class": "redos",
+  "cwes": [
+   "CWE-1333"
+  ],
+  "published": "2023-01-05",
+  "functions": {
+   "index.js": [
+    [
+     "parse",
+     47,
+     98
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ },
+ {
+  "id": "GHSA-4gw3-8f77-f72c",
+  "cve": "CVE-2020-7760",
+  "package": "codemirror",
+  "repo": "codemirror/CodeMirror",
+  "fix": "55d0333907117c9231ffdf555ae8824705993bbb",
+  "parent": "cdb228ac736369c685865b122b736cd0d397836c",
+  "class": "redos",
+  "cwes": [
+   "CWE-400"
+  ],
+  "published": "2021-05-10",
+  "functions": {
+   "mode/javascript/javascript.js": [
+    [
+     "<anonymous@11>.<anonymous@14>.tokenBase",
+     65,
+     134
+    ]
+   ]
+  },
+  "new_paths": {
+   "mode/javascript/javascript.js": "mode/javascript/javascript.js"
+  }
+ },
+ {
+  "id": "GHSA-qfvm-cv95-jqjf",
+  "cve": "CVE-2026-77037",
+  "package": "multer",
+  "repo": "expressjs/multer",
+  "fix": "eef74440b491ef0f976f3d25895e8089ae495df0",
+  "parent": "25ec9bb55d0cd39990003305c902042ee1415487",
+  "class": "redos",
+  "cwes": [
+   "CWE-400",
+   "CWE-459"
+  ],
+  "published": "2026-09-08",
+  "functions": {
+   "lib/make-middleware.js": [
+    [
+     "makeMiddleware.multerMiddleware.<anonymous@234>.<anonymous@237>",
+     237,
+     242
+    ],
+    [
+     "makeMiddleware.multerMiddleware.<anonymous@234>.<anonymous@263>.<anonymous@296>",
+     296,
+     318
+    ]
+   ],
+   "storage/disk.js": [
+    [
+     "_handleFile.<anonymous@30>.<anonymous@33>",
+     33,
+     54
+    ],
+    [
+     "_handleFile.<anonymous@30>.<anonymous@33>.<anonymous@46>",
+     46,
+     53
+    ],
+    [
+     "_removeFile",
+     58,
+     66
+    ]
+   ]
+  },
+  "new_paths": {
+   "lib/make-middleware.js": "lib/make-middleware.js",
+   "lib/multer-error.js": "lib/multer-error.js",
+   "storage/disk.js": "storage/disk.js"
+  }
+ },
+ {
+  "id": "GHSA-cgfm-xwp7-2cvr",
+  "cve": "CVE-2022-25887",
+  "package": "sanitize-html",
+  "repo": "apostrophecms/sanitize-html",
+  "fix": "b4682c12fd30e12e82fa2d9b766de91d7d2cd23c",
+  "parent": "994f9627206f0fc0a34bcb7bac755ff5d64a3d78",
+  "class": "redos",
+  "cwes": [
+   "CWE-1333"
+  ],
+  "published": "2022-08-31",
+  "functions": {
+   "index.js": [
+    [
+     "sanitizeHtml.naughtyHref",
+     606,
+     636
+    ]
+   ]
+  },
+  "new_paths": {
+   "index.js": "index.js"
+  }
+ }
+]

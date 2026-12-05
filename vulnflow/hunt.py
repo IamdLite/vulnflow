@@ -82,9 +82,13 @@ def make_adapters(names: list[str], semgrep_configs: list[str] | None = None,
             out.append(TrivyAdapter())
         elif n == "gitleaks":
             out.append(GitleaksAdapter())
+        elif n == "pysa":
+            from .adapters.pysa import PysaAdapter
+            out.append(PysaAdapter())
         elif n == "certain":
+            from typing import cast
             from .certain import CertainAdapter
-            out.append(CertainAdapter())
+            out.append(cast(Adapter, CertainAdapter()))     # built lazily: z3 is imported only when it runs
         elif n == "variants":
             from .variants import VariantsAdapter
             out.append(VariantsAdapter())
@@ -193,6 +197,11 @@ def run(target: str, root: Path, home: Path, store, tools: list[str] | None = No
     kpool.shutdown(wait=False)
 
     ev.stage("merge", "categorising and deduplicating")
+    for f in raw:                     # a proof that starts at a route/view/CLI entry point the code map knows
+        if f.tool == "certain" and f.flow and not f.flow.get("entrypoint") and f.flow.get("entry_lines"):
+            ep = cmap.entry_at(f.flow.get("entry_rel", ""), f.flow["entry_lines"][0], window=4)
+            if ep is not None:
+                f.flow["entrypoint"] = {"kind": ep.kind, "name": ep.text, "detail": ep.detail, "file": ep.file, "line": ep.line}
     flow_found = normalize.flow_findings(target, cmap)
     res.tools["codemap"] = {"raw": len(flow_found), "seconds": 0, "status": "ok", "detail": "flows"}
     ev.stage("codemap-findings", str(len(flow_found)))
@@ -213,6 +222,11 @@ def run(target: str, root: Path, home: Path, store, tools: list[str] | None = No
             ev.stage("reach-done", f"{c['called']}|{c['imported']}|{c['not-imported']}")
         except Exception as exc:
             ev.stage("reach-failed", f"{type(exc).__name__}: {str(exc)[:120]}")
+    try:                                  # checks that past fixes added, already present around a finding
+        from . import guards
+        guards.annotate(merged, root)
+    except Exception as exc:  # noqa: BLE001 -- an annotation must never stop a hunt
+        ev.stage("guards-failed", f"{type(exc).__name__}: {str(exc)[:120]}")
     ranked = triage.rank(merged, root)
     if "prove" in (tools or []):
         ranked = _prove(target, root, ranked, out, res, ev)

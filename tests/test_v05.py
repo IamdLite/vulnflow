@@ -21,6 +21,9 @@ def _f(path="a.py", line=1, cwe="CWE-79", rule="python/xss/response", tool="modu
 # ------------------------------------------------------------------------------------------ modules
 @pytest.mark.parametrize("name", sorted(modules.load_all()))
 def test_every_module_passes_its_own_examples(name):
+    from vulnflow import jsmap
+    if name.startswith("js/") and not jsmap.available():
+        pytest.skip("tree-sitter grammars are not installed (extra: js)")
     d = modules.load_all()[name]
     assert modules.selftest([d]) == []
     assert d.cwe.startswith("CWE-") and d.description and d.kind in ("sink", "guard") and d.good

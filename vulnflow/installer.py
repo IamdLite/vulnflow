@@ -53,7 +53,8 @@ def _image_present(image: str) -> bool:
 
 def method(spec: tools.ToolSpec) -> str:
     return {"docker": f"docker pull {spec.image}" if spec.image else "docker (no image given)",
-            "pip": f"pip install {spec.pip}", "codeql": "CodeQL bundle (GitHub release, resumable)",
+            "pip": f"pip install {spec.pip}", "venv": f"own virtualenv: {spec.pip}",
+            "codeql": "CodeQL bundle (GitHub release, resumable)",
             "sonarqube": "2 images + local server on 127.0.0.1:9000 + token",
             "builtin": "built in", "manual": f"by hand: {spec.homepage or spec.binary}"}.get(spec.install, spec.install)
 
@@ -119,6 +120,8 @@ def install(spec: tools.ToolSpec, log: Log, progress=None, sonar_start: bool = T
         return "built in"
     if spec.install == "pip":
         return pip_install(spec)
+    if spec.install == "venv":
+        return venv_install(spec)
     if spec.install == "codeql":
         return install_codeql(progress=progress, log=log)
     if spec.install == "sonarqube":
@@ -136,6 +139,19 @@ def docker_pull(image: str) -> str:
     if r.returncode:
         raise RuntimeError(r.stderr.strip()[:200] or f"docker pull {image} failed")
     return image
+
+
+def venv_install(spec: tools.ToolSpec) -> str:
+    """A tool with pinned dependencies of its own: a separate virtual environment under the tool cache."""
+    d = tools.CACHE / "tools" / spec.name
+    uv = shutil.which("uv")
+    steps = ([[uv, "venv", "-q", "-p", "3.12", str(d)], [uv, "pip", "install", "-q", "--python", str(d / "bin" / "python"), spec.pip]]
+             if uv else [[sys.executable, "-m", "venv", str(d)], [str(d / "bin" / "python"), "-m", "pip", "install", "-q", spec.pip]])
+    for cmd in steps:
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError((r.stderr.strip().splitlines() or [f"{cmd[0]} failed"])[-1][:200])
+    return f"{spec.pip} in {d}"
 
 
 def pip_install(spec: tools.ToolSpec) -> str:

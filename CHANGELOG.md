@@ -22,6 +22,36 @@ Making the output usable by a team; scanning and ranking are unchanged, so bench
 * Dogfooding: VulnFlow's own findings (160, reviewed) are accepted in its `.vulnflow-baseline.json`; the CI self-scan
   fails on any new high-severity finding.
 
+Proofs instead of suspicions (new analysis; benchmark numbers for the new parts are tuning-set numbers until a fourth
+sealed set is drawn):
+
+* **Certain mode** (`vulnflow certain TARGET`, `hunt -t certain`, extra `certain` = z3-solver): under-approximate
+  symbolic execution of the target's Python code with Z3 strings. Each finding carries a *witness*, concrete inputs
+  that pass every check on the path (regular expressions, `replace()` sanitisers, prefix and containment checks,
+  `commonpath`, `realpath`) and reach the sink in a dangerous form. Code it cannot model ends the path, so it stays
+  silent instead of guessing. Classes: path traversal (including archive members and `extractall` without a filter),
+  shell and argument injection, SQL, code, template, SSRF, open redirect, XSS, deserialisation.
+* **Witness replay**: `certain` (and `hunt -t certain,prove`) runs every witness against the real function in the
+  no-network sandbox. Signals `witness confirmed` / `witness held`.
+* **Patch verification**: `vulnflow fixcheck COMMIT_URL` rebuilds the code before and after a fix (changed files plus
+  the project modules they import) and runs certain mode on the functions the fix changed. Verdicts: *bypass*, where a
+  witness still reaches the sink after the fix; *holds*, where the bug is proven before and no witness exists after;
+  *unmodelled*.
+* **`vulnflow watch`**: new advisories (of in-scope targets, or `--feed` every GitHub-reviewed PyPI advisory) →
+  patch verification of each fix, bypasses first, one JSON report per day. Reads public data only, never runs the
+  code, never sends anything.
+* **Guards learned from fixes** (`data/fix_guards.json`, `scripts/mine_guards.py`): the checks that security patches of
+  the tuning set added, counted per bug class across projects. Findings whose function already holds such a check get
+  the signal `learned guard present` and a note. Measured leave-one-repository-out, the signal does not improve the
+  learned ranking (cross-validated top 10: 44.6 % with and without), so it explains findings but does not reorder them.
+* **Pysa** adapter (`vulnflow tools install pysa`, `-t pysa`, opt-in): Meta's interprocedural taint analyser in its own
+  virtual environment, with VulnFlow's Flask / Django models. The stock models describe library versions that no
+  longer exist, so they are not used.
+* **JavaScript / TypeScript detector modules** (tree-sitter): recursive merges and path setters without a `__proto__`
+  check, `startsWith` containment without a separator, ReDoS regex literals, `child_process.exec` with a built string;
+  measured on npm fixes with `scripts/js_modules_eval.py` (`bench/npm-modules.json`).
+* Certain-mode findings keep the entry point (route, CLI) that the code map found for them.
+
 ## 0.7.0 (2026-12-03)
 
 `vulnflow prove`: experiments in a no-network sandbox with eleven oracles; evidence feeds two ranking features.

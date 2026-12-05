@@ -62,6 +62,10 @@ def main(argv=None) -> int:
         except Exception as exc:          # noqa: BLE001 -- one broken case must not stop the measurement
             print(f"{c['id']}: {type(exc).__name__}: {exc}", flush=True)
             continue
+        import pickle
+        dump = Path.home() / ".cache/vulnflow/bench-dev/certain"
+        dump.mkdir(parents=True, exist_ok=True)
+        (dump / f"{c['id']}.pkl").write_bytes(pickle.dumps(fs))      # read by scripts/tune.py --certain
         flags = [in_fix(c, f) for f in fs]
         found = any(fn and same for fn, same in flags)
         row = {"id": c["id"], "class": c["class"], "findings": len(fs), "found": found,

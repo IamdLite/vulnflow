@@ -94,6 +94,33 @@ def unpack_checked(archive, dest):
             if m.name.startswith("/") or ".." in m.name:
                 continue
             tar.extract(m, dest)
+
+def unpack_patched(archive, dest):
+    with tarfile.open(archive) as tar:
+        orig = tar._extract_member
+        def guarded(ti, tp, *a, **k):
+            if not os.path.realpath(tp).startswith(dest + "/"):
+                return
+            orig(ti, tp, *a, **k)
+        tar._extract_member = guarded
+        tar.extractall(dest)
+
+def unpack_loop_checked(archive, dest):
+    with tarfile.open(archive) as tar:
+        for m in tar.getmembers():
+            if not os.path.realpath(os.path.join(dest, m.name)).startswith(dest + "/"):
+                raise ValueError("outside")
+        tar.extractall(path=dest)
+
+def unpack_wrapped(archive, dest):
+    with tarfile.open(archive) as tar:
+        def add_w(func):
+            def inner(*args, **kwargs):
+                args[0].mode |= 0o200
+                func(*args, **kwargs)
+            return inner
+        tar._extract_member = add_w(tar._extract_member)
+        tar.extractall(dest)
 '''
 
 
@@ -124,7 +151,7 @@ def test_path_traversal_and_the_replace_bypass_are_proven(found):
 def test_real_checks_keep_it_silent(found):
     fs, _ = found
     for fn in ("read_guard", "read_regex", "read_basename", "ping", "find_user_int", "find_user_bound", "go_safe",
-               "unpack_checked", "run_tool"):
+               "unpack_checked", "run_tool", "unpack_patched", "unpack_loop_checked"):
         assert fn not in fs, fs.get(fn) and fs[fn].message
 
 
@@ -150,6 +177,7 @@ def test_open_redirect_past_a_leading_slash_check_from_request_data(found):
 
 def test_archive_member_names_are_attacker_data(found):
     fs, _ = found
+    assert "unpack_wrapped" in fs           # a pass-through wrapper on _extract_member checks nothing
     f = fs["unpack"]
     assert f.confidence == "high" and any(k.startswith("archive:") for k in f.flow["witness"])
     assert escapes(os.path.join(BASE, next(iter(f.flow["witness"].values()))))

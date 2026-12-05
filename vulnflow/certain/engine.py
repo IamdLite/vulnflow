@@ -206,7 +206,8 @@ NON_PRODUCT = __import__("re").compile(
 
 def source_rank(taint) -> int:
     """2: request or archive data; 1: a parameter."""
-    return 2 if any(t.startswith(("request:", "archive:", "decoded(request", "decoded(archive")) for t in taint) else 1
+    return 2 if any(t.startswith(("request:", "archive:", "network:", "decoded(request", "decoded(archive", "decoded(network"))
+                    for t in taint) else 1
 
 
 def is_param(v: Val) -> bool:
@@ -291,8 +292,9 @@ WEB_DECOS = {"route", "get", "post", "put", "patch", "delete", "api_view", "webs
 
 
 class Engine:
-    def __init__(self, project: Project, budget_s: float = FUNC_BUDGET_S):
+    def __init__(self, project: Project, budget_s: float = FUNC_BUDGET_S, focus: dict[str, set[str]] | None = None):
         self.p = project
+        self.focus = focus          # rel -> function names ("f" or "Cls.f"): analyse these and their direct callers
         self.budget_s = budget_s
         self.reports: dict[tuple, Report] = {}
         self.deadline = 0.0
@@ -341,7 +343,17 @@ class Engine:
                         break
             if not changed:
                 break
-        return [fnmap[k] for k, v in reach.items() if v]
+        out = [fnmap[k] for k, v in reach.items() if v]
+        if self.focus is not None:
+            def named(mod, fn, cls):
+                names = self.focus.get(mod.rel, set())
+                return fn.name in names or (cls is not None and f"{cls}.{fn.name}" in names)
+            focused = {id(fn) for mod, fn, cls in allf if named(mod, fn, cls)}
+            callers = {id(fn) for mod, fn, cls in allf
+                       if any(id(t) in focused for m, (name, c) in calls[id(fn)]
+                              if (t := self._static_target(m, name, c)) is not None)}
+            out = [x for x in out if id(x[1]) in focused or id(x[1]) in callers]
+        return out
 
     def _static_target(self, mod: Module, name: str, cls: str | None):
         if name.startswith("self.") and cls and name.count(".") == 1:
@@ -366,6 +378,23 @@ class Engine:
             self.analyse(mod, fn, cls)
         return list(self.reports.values())
 
+    def init_attrs(self, mod: Module, cls: str) -> dict:
+        """self.X = <parameter of __init__> (unchanged): the attribute carries that parameter's data."""
+        init = self._method(mod, cls, "__init__")
+        if init is None:
+            return {}
+        names = {a.arg for a in init.args.posonlyargs + init.args.args + init.args.kwonlyargs} - {"self", "cls"}
+        out: dict = {}
+        for n in ast.walk(init):
+            if isinstance(n, ast.Assign) and isinstance(n.value, ast.Name) and n.value.id in names:
+                for t in n.targets:
+                    if isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "self":
+                        ann = next((a.annotation for a in init.args.args if a.arg == n.value.id), None)
+                        if ann is not None and M.dotted(ann) in ("int", "float", "bool"):
+                            continue
+                        out[t.attr] = source(f"param:{n.value.id}")
+        return out
+
     def is_web(self, fn) -> bool:
         for d in fn.decorator_list:
             n = d.func if isinstance(d, ast.Call) else d
@@ -388,7 +417,7 @@ class Engine:
         self._entry_lines = (fn.lineno, getattr(fn, "end_lineno", fn.lineno) or fn.lineno)
         for i, p in enumerate(params):
             if i == 0 and cls and p.arg in ("self", "cls"):
-                env[p.arg] = Val("obj", name=f"self:{cls}", attrs={})
+                env[p.arg] = Val("obj", name=f"self:{cls}", attrs=self.init_attrs(mod, cls) if fn.name != "__init__" else {})
                 continue
             if p.arg == "request" or (web and i == 0 and p.arg in ("req", "r")):
                 env[p.arg] = Val("obj", name="request")
@@ -517,7 +546,7 @@ class Engine:
         if isinstance(n, (ast.Pass, ast.Global, ast.Nonlocal, ast.Import, ast.ImportFrom, ast.ClassDef)):
             return [s]
         if isinstance(n, getattr(ast, "Match", ())):
-            raise Stop()
+            raise Stop("match statement")
         return [s]
 
     def assign(self, t, v: Val, s: State, fr: Frame) -> None:
@@ -535,6 +564,9 @@ class Engine:
             base = self.ev(t.value, s, fr)
             if base.kind == "obj":
                 base.attrs[t.attr] = v
+                if base.name in ("tar", "zip") and self._may_guard(t, fr):
+                    # extraction customised (tar._extract_member = guarded, tar.extraction_filter = ...)
+                    base.attrs["__patched__"] = conc(t.attr)
             key = M.dotted(t)
             if key:
                 s.env[key] = v
@@ -545,6 +577,42 @@ class Engine:
                 base.attrs[k.conc] = v
         elif isinstance(t, ast.Starred):
             self.assign(t.value, unknown(v.taint), s, fr)
+
+    def _members_checked(self, call, fr: Frame) -> bool:
+        """A loop over the archive's members that raises on a bad one, before this extractall(): every member
+        that reaches extractall() passed the loop's checks (which the engine does not relate to it)."""
+        recv = call.func.value if isinstance(call.func, ast.Attribute) else None
+        name = M.dotted(recv) if recv is not None else ""
+        member_vars = {t.id for n in ast.walk(fr.func) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call)
+                       and isinstance(n.value.func, ast.Attribute) and n.value.func.attr in ("getmembers", "infolist", "namelist")
+                       and M.dotted(n.value.func.value) == name for t in n.targets if isinstance(t, ast.Name)}
+        for n in ast.walk(fr.func):
+            if not isinstance(n, ast.For) or getattr(n, "lineno", 0) >= call.lineno:
+                continue
+            it = n.iter
+            over = (isinstance(it, ast.Name) and it.id in member_vars) or (
+                isinstance(it, ast.Call) and isinstance(it.func, ast.Attribute)
+                and it.func.attr in ("getmembers", "infolist", "namelist") and M.dotted(it.func.value) == name)
+            if over and any(isinstance(b, ast.Raise) for b in ast.walk(n)):
+                return True
+        return False
+
+    def _may_guard(self, target, fr: Frame) -> bool:
+        """Does the value assigned to an archive object's attribute contain a check? A wrapper defined in this
+        function (or in a module function it calls) with no condition, raise or try only passes calls through."""
+        stmt = next((n for n in ast.walk(fr.func) if isinstance(n, ast.Assign) and target in n.targets), None)
+        if stmt is None:
+            return True
+        defs = {n.name: n for n in ast.walk(fr.func) if isinstance(n, M.FUNC) and n is not fr.func}
+        defs.update({k: v for k, v in fr.mod.funcs.items() if k not in defs})
+        used = [n.id for n in ast.walk(stmt.value) if isinstance(n, ast.Name)]
+        if isinstance(stmt.value, ast.Lambda):
+            return any(isinstance(n, (ast.IfExp, ast.Compare, ast.BoolOp)) for n in ast.walk(stmt.value))
+        bodies = [defs[u] for u in used if u in defs]
+        if not bodies:
+            return True                      # an object we cannot see: assume it may check
+        return any(isinstance(n, (ast.If, ast.IfExp, ast.Raise, ast.Assert, ast.Try, ast.While))
+                   for b in bodies for n in ast.walk(b))
 
     def branch(self, test, body, orelse, s: State, fr: Frame) -> list[State]:
         c = self.cond(test, s, fr)
@@ -611,7 +679,7 @@ class Engine:
                     done.append(st)
                     continue
                 if c is None:
-                    raise Stop()
+                    raise Stop("while condition not modelled: " + ast.unparse(n.test)[:60])
                 if c is not True and not isinstance(c, str):
                     exit_ = st.fork()
                     exit_.cons.append(z3.Not(c))
@@ -664,7 +732,9 @@ class Engine:
             return True
         if v.kind == "unknown":
             if v.tainted:
-                return None
+                # derived from attacker data through code the engine does not model (getattr, a parser, ...): which
+                # way it goes is not proven, so both ways are explored and the outcome is stated as an assumption
+                return ("(input-dependent) " + ast.unparse(test)[:60]) if test is not None else None
             return (ast.unparse(test)[:60] if test is not None else "a condition")
         return None
 
@@ -720,7 +790,7 @@ class Engine:
             if c is None or isinstance(c, str):
                 # environment choice: under-approximate by taking the attacker-relevant side
                 if c is None:
-                    raise Stop()
+                    raise Stop("conditional expression not modelled: " + ast.unparse(n.test)[:60])
                 pick = a if a.tainted else b
                 s.assume.append(f"line {n.lineno}: {c} chooses the branch carrying the input")
                 return pick
@@ -803,6 +873,18 @@ class Engine:
                 return unknown()
             if base.name.startswith("tdict:"):
                 return unknown(frozenset({base.name[6:]}))
+            if base.name == "httpresp":
+                if attr in ("text", "content", "body", "data", "raw"):
+                    return source("network:body")
+                if attr in ("headers",):
+                    return Val("obj", name="tdict:network:headers")
+                if attr in ("url",):
+                    return source("network:url")
+                if attr in ("status_code", "status", "code"):
+                    return Val("int", z=z3.Int(f"env:status:{getattr(node, 'lineno', 0)}"))
+                if attr in ("ok",):
+                    return Val("bool", z=z3.Bool(f"env:ok:{getattr(node, 'lineno', 0)}"))
+                return unknown()
             if base.name in ("tarmember", "zipinfo"):
                 if attr in ("name", "path", "linkname", "filename", "orig_filename"):
                     return source(f"archive:{base.name}.{attr}")
@@ -850,7 +932,7 @@ class Engine:
             try:
                 return base.items[k.conc]
             except IndexError:
-                raise Stop() from None
+                raise Stop("index out of range") from None
         if base.kind == "list" and base.elem is not None:
             return base.elem
         if base.kind == "str" and base.tainted and k.kind == "int" and k.z is None and zstr(base) is not None:
@@ -971,6 +1053,18 @@ class Engine:
         return Val("bool", z=z3.And(*zs) if len(zs) > 1 else zs[0], taint=taint)
 
     def cmp1(self, op, a: Val, b: Val):
+        for x, y in ((a, b), (b, a)):
+            if x.kind == "obj" and x.name in ("commonprefix", "commonpath") and isinstance(op, (ast.Eq, ast.NotEq)) and y.kind == "str":
+                p, q = x.items
+                zp, zq, zy = zstr(p), zstr(q), zstr(y)
+                if zy is None:
+                    return None
+                if x.name == "commonprefix":
+                    r = z3.Or(z3.And(zy == zp, z3.PrefixOf(zp, zq)), z3.And(zy == zq, z3.PrefixOf(zq, zp)))
+                else:                       # commonpath compares whole components
+                    r = z3.Or(z3.And(zy == zp, z3.Or(zq == zp, z3.PrefixOf(z3.Concat(zp, z3.StringVal("/")), zq))),
+                              z3.And(zy == zq, z3.Or(zp == zq, z3.PrefixOf(z3.Concat(zq, z3.StringVal("/")), zp))))
+                return r if isinstance(op, ast.Eq) else z3.Not(r)
         if isinstance(op, (ast.Is, ast.IsNot)):
             if b.kind == "none" or a.kind == "none":
                 other = a if b.kind == "none" else b
@@ -978,9 +1072,7 @@ class Engine:
                     r = True
                 elif other.kind in ("str", "int", "list", "obj", "dict", "func"):
                     r = False                      # attacker text is never None (the witness is a string)
-                elif other.tainted:
-                    return None
-                else:
+                else:          # an opaque value (attacker-derived or not) may or may not be None: an assumption
                     return "env"
                 return r if isinstance(op, ast.Is) else not r
             return "env"
@@ -1117,13 +1209,13 @@ class Engine:
             r = self.str_method(recv, meth, pos, kw, s, n, fr)
             if r is not None:
                 return r
-        # 2. objects with known behaviour (request, archives)
+        # 2. sinks
+        self.sinks(canon, meth, recv, pos, kw, s, fr, n)
+        # 3. objects with known behaviour (request, archives, HTTP responses)
         if recv is not None and recv.kind == "obj":
             r = self.obj_method(recv, meth, pos, kw, s, n, fr)
             if r is not None:
                 return r
-        # 3. sinks
-        self.sinks(canon, meth, recv, pos, kw, s, fr, n)
         # 4. library models
         if canon:
             r = self.library(canon, pos, kw, s, n, fr)
@@ -1227,7 +1319,7 @@ class Engine:
         frame = Frame(mod, node, cls, fr.depth + 1, fr.stack + (id(node),))
         outs = self.block(node.body, [sub], frame)
         if not outs:
-            raise Stop()                    # every path raises: the call never returns to the caller
+            raise Stop("call to " + getattr(node, "name", "?") + ": " + (self.stops[-1][2] if self.stops else "every path raises"))                    # every path raises: the call never returns to the caller
         alts = []
         for o in outs:
             extra = o.cons[base:]
@@ -1251,12 +1343,18 @@ class Engine:
         z = zstr(v)
         arg0 = pos[0] if pos else None
         if v.pathlike and m in ("resolve", "absolute", "expanduser"):
+            r = self.library("os.path.realpath", [v], {}, s, n, fr)
+            if r is not None and r.kind == "str":
+                r.pathlike = True
+                return r
             return Val("str", taint=v.taint, opaque=True, esc=v.esc, pathlike=True)
+        if m in ENV_METHODS:
+            return Val("bool", z=z3.Bool(f"env:{m}:{n.lineno}:{n.col_offset}"))
         if v.pathlike and m == "joinpath":
             return self.join([v] + pos, s, pathlike=True)
         if v.pathlike and m in ("is_relative_to", "relative_to", "samefile"):
             if v.tainted:
-                raise Stop()
+                raise Stop(f"Path.{m}() on attacker data")
             return unknown()
         if m in PATH_METHODS and v.pathlike:
             self.check_path(v, s, fr, n, f"Path.{m}()")
@@ -1264,7 +1362,7 @@ class Engine:
         if z is None:
             if v.opaque and m in ("startswith", "endswith", "find", "index", "count"):
                 if v.tainted:
-                    raise Stop()
+                    raise Stop(f"{m}() on a resolved path")
             return unknown(v.taint) if v.tainted else None
         t = v.taint
 
@@ -1278,7 +1376,7 @@ class Engine:
             zs = [cz(a) for a in alts]
             if any(x is None for x in zs) or len(pos) > 1:
                 if v.tainted:
-                    raise Stop()
+                    raise Stop(f"{m}() with an argument that is not modelled")
                 return unknown()
             if v.z is None and all(a.z is None for a in alts):
                 return conc(any((v.conc.startswith if m == "startswith" else v.conc.endswith)(a.conc) for a in alts))
@@ -1287,7 +1385,7 @@ class Engine:
             za = cz(arg0)
             if za is None or len(pos) > 1:
                 if v.tainted:
-                    raise Stop()
+                    raise Stop(f"{m}() with an argument that is not modelled")
                 return unknown()
             if m.startswith("r"):
                 return Val("int", z=z3.LastIndexOf(z, za), taint=t)
@@ -1308,7 +1406,7 @@ class Engine:
             cs = WS if not pos or pos[0].kind == "none" else (pos[0].conc if pos[0].z is None and isinstance(pos[0].conc, str) else None)
             if cs is None:
                 if v.tainted:
-                    raise Stop()
+                    raise Stop(f"{m}() with characters that are not modelled")
                 return unknown()
             for ch in cs:
                 if m in ("strip", "lstrip"):
@@ -1374,7 +1472,7 @@ class Engine:
             return conc(True)
         if m in ("islower", "isupper", "isspace", "istitle", "isprintable"):
             if v.tainted:
-                raise Stop()
+                raise Stop(f"str.{m}() on attacker data")
             return unknown()
         if m in ("encode", "decode"):
             return v
@@ -1394,7 +1492,7 @@ class Engine:
             return out
         if m in ("count",):
             if v.tainted:
-                raise Stop()
+                raise Stop("str.count() on attacker data")
             return unknown()
         if m in ("zfill", "ljust", "rjust", "center", "expandtabs", "swapcase", "title", "capitalize", "translate"):
             return unknown(t)
@@ -1466,7 +1564,9 @@ class Engine:
                                                                z3.Concat(za, slash, zb))))
             esc = acc.esc if acc.esc is not None else z3.BoolVal(False)
             if b.tainted and not acc.tainted:
-                esc = z3.Or(esc, z3.PrefixOf(slash, zb), z3.PrefixOf(z3.StringVal("../"), zb))
+                # an absolute name replaces the base: outside unless it happens to point into the base itself
+                outside = z3.And(z3.PrefixOf(slash, zb), z3.Not(z3.PrefixOf(z3.Concat(za, slash), zb)), zb != za)
+                esc = z3.Or(esc, outside, z3.PrefixOf(z3.StringVal("../"), zb))
             elif b.tainted:
                 esc = z3.Or(esc, z3.PrefixOf(z3.StringVal("../"), zb))
             parts = (acc.parts or (("e", None),)) + (("c", "/"),) + (b.parts or (("e", None),))
@@ -1501,15 +1601,24 @@ class Engine:
                 k = pos[0] if pos else None
                 return source(f"request:{m}.{k.conc if k is not None and k.z is None else '?'}")
             return None
+        if o.name in ("tar", "zip") and m.startswith("extract") and "__patched__" in o.attrs:
+            raise Stop(f"archive extraction customised: {o.attrs['__patched__'].conc} replaced on the archive object")
         if o.name == "tar":
             if m in ("getmembers",):
                 return Val("list", elem=Val("obj", name="tarmember"), taint=frozenset({"archive"}))
             if m in ("getnames",):
                 return Val("list", elem=source("archive:tarmember.name"), taint=frozenset({"archive"}))
             if m == "extractall":
-                dest = pos[0] if pos else kw.get("path")
+                if "filter" not in kw and "members" not in kw and len(pos) < 2 and self._members_checked(n, fr):
+                    raise Stop("archive members checked one by one (raise on a bad one) before extractall()")
+                dest = pos[0] if pos else kw.get("path", conc("."))
                 if dest is not None and dest.kind == "str":
                     self.check_path(dest, s, fr, n, "TarFile.extractall(path=...)")
+                if "filter" not in kw and "members" not in kw and len(pos) < 2:
+                    # no filter: member names are used as they are (the default before Python 3.14)
+                    member = source("archive:tarmember.name")
+                    self.check_path(self.join([dest if dest is not None and dest.kind == "str" and not dest.tainted
+                                               else fresh_env("dest"), member], s), s, fr, n, "TarFile.extractall() without a filter")
                 return unknown()
             if m == "extract":
                 mem = pos[0] if pos else kw.get("member")
@@ -1536,6 +1645,20 @@ class Engine:
                 if dest is not None and dest.kind == "str":
                     self.check_path(dest, s, fr, n, f"ZipFile.{m}(path=...)")
             return unknown()
+        if o.name == "httpclient":
+            if m in SSRF_METHODS:
+                return Val("obj", name="httpresp")
+            return unknown()
+        if o.name == "httpresp":
+            if m in ("json",):
+                return Val("obj", name="tdict:network:json")
+            if m in ("read", "iter_content", "iter_lines", "text", "decode", "getvalue"):
+                return source("network:body")
+            if m in ("raise_for_status", "close", "release_conn"):
+                return conc(None)
+            if m in ("getheader", "get"):
+                return source("network:header")
+            return unknown()
         if o.name in ("tarmember", "zipinfo"):
             if m in ("isfile", "isdir", "issym", "islnk", "is_dir", "isreg"):
                 return Val("bool", z=z3.Bool(f"env:{m}:{n.lineno}"))
@@ -1561,7 +1684,30 @@ class Engine:
                 return a0 if canon in ("os.fspath", "os.path.normcase") else fresh_env("resolved")
             if canon in ("os.fspath", "os.path.normcase"):
                 return a0
-            return Val("str", taint=a0.taint, opaque=True, esc=a0.esc)
+            z = zstr(a0)
+            if z is None:
+                return Val("str", taint=a0.taint, opaque=True, esc=a0.esc)
+            # under-approximation: the path is already normal (no //, /./, /../, no trailing slash), so it is unchanged
+            norm = [z3.Not(z3.Contains(z, z3.StringVal(x))) for x in ("//", "/./", "/../")] + [
+                z3.Not(z3.SuffixOf(z3.StringVal(x), z)) for x in ("/", "/.", "/..")] + [
+                z3.Not(z3.PrefixOf(z3.StringVal(x), z)) for x in ("./", "../")] + [z != z3.StringVal(".."), z != z3.StringVal(".")]
+            if canon != "os.path.normpath" and canon != "posixpath.normpath":
+                norm.append(z3.PrefixOf(z3.StringVal("/"), z))
+            s.cons.extend(norm)
+            out = Val(**{**a0.__dict__})
+            if out.esc is not None:          # with no ../ left, only an absolute name can leave the base
+                out.esc = z3.And(out.esc, z3.Not(z3.Contains(z, z3.StringVal(".."))))
+            return out
+        if canon in ("os.path.isabs", "posixpath.isabs") and a0 is not None and a0.kind == "str" and zstr(a0) is not None:
+            if a0.z is None:
+                return conc(a0.conc.startswith("/"))
+            return Val("bool", z=z3.PrefixOf(z3.StringVal("/"), zstr(a0)), taint=a0.taint)
+        if canon in ("os.path.commonprefix",) and a0 is not None and a0.kind == "list" and a0.items is not None \
+                and len(a0.items) == 2 and all(zstr(x) is not None for x in a0.items):
+            return Val("obj", name="commonprefix", items=a0.items, taint=a0.items[0].taint | a0.items[1].taint)
+        if canon in ("os.path.commonpath",) and a0 is not None and a0.kind == "list" and a0.items is not None \
+                and len(a0.items) == 2 and all(zstr(x) is not None for x in a0.items):
+            return Val("obj", name="commonpath", items=a0.items, taint=a0.items[0].taint | a0.items[1].taint)
         if canon in ("os.path.dirname", "posixpath.dirname"):
             return unknown(a0.taint if a0 is not None else frozenset()) if a0 is not None and a0.tainted else fresh_env("dir")
         if canon in ("os.path.splitext",):
@@ -1638,9 +1784,17 @@ class Engine:
             if a0 is not None and a0.tainted and a0.kind == "str":
                 return self._decoded(a0)
             return unknown(a0.taint if a0 is not None else frozenset())
+        if canon in SSRF_FUNCS:
+            return Val("obj", name="httpresp")
         if canon in ("requests.Session", "requests.session", "httpx.Client", "httpx.AsyncClient", "urllib3.PoolManager",
                      "aiohttp.ClientSession", "requests.sessions.Session"):
             return Val("obj", name="httpclient")
+        if canon in ("shutil.unpack_archive",) and "filter" not in kw:
+            dest = pos[1] if len(pos) > 1 else kw.get("extract_dir", conc("."))
+            member = source("archive:tarmember.name")
+            self.check_path(self.join([dest if dest.kind == "str" and not dest.tainted else fresh_env("dest"), member], s),
+                            s, fr, n, "shutil.unpack_archive() without a filter")
+            return unknown()
         if canon in ("tarfile.open", "tarfile.TarFile", "tarfile.TarFile.open"):
             return Val("obj", name="tar", taint=frozenset({"archive"}))
         if canon in ("zipfile.ZipFile",):
@@ -1650,7 +1804,7 @@ class Engine:
                 flags = _flags(fr.mod.ctx, n.args[2] if len(n.args) > 2 else fr.mod.ctx.kw(n, "flags"))
                 return self._re(pos[0].conc, flags or 0, canon.rsplit(".", 1)[-1], pos[1])
             if len(pos) >= 2 and pos[1].tainted:
-                raise Stop()
+                raise Stop("regular expression that is not a literal")
             return unknown()
         if canon in ("re.sub", "regex.sub"):
             if len(pos) >= 3 and pos[2].tainted:
@@ -1711,7 +1865,7 @@ class Engine:
         z = zstr(target) if target.kind == "str" else None
         if z is None:
             if target.tainted:
-                raise Stop()
+                raise Stop("regular expression on an unmodelled value")
             return unknown()
         if target.z is None:
             import re
@@ -1722,7 +1876,7 @@ class Engine:
         b = rx.matches(z, pattern, flags, how)
         if b is None:
             if target.tainted:
-                raise Stop()
+                raise Stop("regular expression syntax that is not modelled")
             return unknown()
         return Val("bool", z=b, taint=target.taint)
 
@@ -1823,8 +1977,12 @@ class Engine:
         old = self.reports.get(key)
         if old is not None and (source_rank(old.sources), -len(old.trace)) >= (source_rank(v.taint), -len(s.trace)):
             return
-        self.stats["solver_calls"] += 1
-        model = solve(s.cons + [prop])
+        model = None
+        for alt in _disjuncts(prop):        # one way of escaping at a time: smaller formulas, fewer timeouts
+            self.stats["solver_calls"] += 1
+            model = solve(s.cons + [alt])
+            if model is not None:
+                break
         if model is None:
             return
         srcs = sorted(x for x in v.taint if ":" in x)
@@ -1835,6 +1993,16 @@ class Engine:
         func = getattr(fr.func, "name", "?")
         self.reports[key] = Report(sink, fr.mod.rel, line, func, self._entry, srcs, witness, model.env,
                                    list(s.assume), checks, list(s.trace), how, self._entry_rel, self._entry_lines)
+
+
+def _disjuncts(e) -> list:
+    """The alternatives of a top-level Or (flattened, False dropped); [e] otherwise."""
+    if z3.is_or(e):
+        out = []
+        for c in e.children():
+            out += _disjuncts(c)
+        return [c for c in out if not z3.is_false(c)] or [e]
+    return [e]
 
 
 def _decls(e):

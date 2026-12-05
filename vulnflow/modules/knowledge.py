@@ -30,6 +30,9 @@ QUESTIONS = {
     "guard": ("What does the check accept that the code after it interprets differently?", "Is the value normalised (decoded, resolved, lower-cased) before or after the check?",
               "Which caller reaches the dangerous operation without passing the check?", "Were earlier advisories fixed by changing exactly this check? Then look for what the fix forgot."),
     "template": ("Does the variable contain text a user controls?", "Is it already sanitised in the view?"),
+    "prototype-pollution": ("Do the keys come from outside (JSON.parse, a query string, a config file, a dotted path)?",
+                            "Are __proto__, constructor and prototype refused at every level, or is the target created with Object.create(null)?",
+                            "Which property on Object.prototype would change the program (isAdmin, shell, env, template options)?"),
 }
 
 

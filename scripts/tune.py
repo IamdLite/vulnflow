@@ -1,6 +1,6 @@
 """Fast tuning loop: external analysers are cached per case; modules + codemap + merge + rank are re-run.
 
-usage: python scripts/tune.py [--v] [--dump] [--prove] [--tools=bandit,semgrep,modules,codemap]
+usage: python scripts/tune.py [--v] [--dump] [--prove] [--certain] [--guards] [--tools=bandit,semgrep,modules,codemap]
 Tuning cases only. --dump writes features.pkl for scripts/train_ranker.py. --prove attaches cached experiment results (scripts/prove_cache.py). Never point it at a sealed set."""
 import sys,json,pickle,time,concurrent.futures as cf
 from pathlib import Path
@@ -25,17 +25,27 @@ def ext(case):
             except Exception as e: out[a.name]=[]; print(case['id'],a.name,type(e).__name__,str(e)[:120],file=sys.stderr)
     p.write_bytes(pickle.dumps(out)); return out
 PROVE='--prove' in sys.argv; PD=W/'prove'
+CERTAIN='--certain' in sys.argv; GUARDS='--guards' in sys.argv
 def merged(case, tools=('bandit','semgrep','modules','codemap')):
     """Findings of one case after merging, before ranking (the hunt pipeline without the external services)."""
     root=W/'src'/case['id']; raw=ext(case); every=[]
     for t in ('bandit','semgrep'):
         if t in tools: every+=raw[t]
     if 'modules' in tools: every+=modules.scan('t',root)
+    if CERTAIN and (W/'certain'/(case['id']+'.pkl')).exists():      # scripts/certain_eval.py caches them
+        for f in pickle.loads((W/'certain'/(case['id']+'.pkl')).read_bytes()):
+            f.target='t'; every.append(f)
     cmap=cm.build(root) if 'codemap' in tools else None
     if cmap: every+=normalize.flow_findings('t',cmap)
     if cmap: normalize.categorise(every,cmap)
     m=normalize.normalise(every)
     normalize.categorise(m,cmap)
+    if GUARDS:
+        from vulnflow import guards
+        lib=guards.library_without(case['repo'])     # this project's own fix must not count as evidence
+        for f in m:
+            got=guards.present(f,root,lib)
+            if got: f.signals=sorted({*f.signals,'learned guard present'})
     return m, root
 def one(case, tools=('bandit','semgrep','modules','codemap')):
     t0=time.time(); m,root=merged(case,tools)
@@ -63,7 +73,7 @@ if __name__=='__main__':
     args=[a for a in sys.argv[1:] if not a.startswith('--')]
     tools=next((a[8:].split(',') for a in sys.argv if a.startswith('--tools=')),('bandit','semgrep','modules','codemap'))
     cases=[c for f in args for c in bench.load_dataset(Path(f))] if args else bench.load_set('tuning')
-    with cf.ProcessPoolExecutor(4) as ex: rs=list(ex.map(one,cases,[tools]*len(cases)))
+    with cf.ProcessPoolExecutor(3) as ex: rs=list(ex.map(one,cases,[tools]*len(cases)))
     if '--v' in sys.argv:
         for r in rs:
             b=r.best; print(f"{r.cls:18}{r.cve:18}{r.repo:45}{r.findings:5} {r.seconds:4.0f}s ", r.ranks,(b.level,b.same_class,b.tools,b.location) if b else 'MISS')

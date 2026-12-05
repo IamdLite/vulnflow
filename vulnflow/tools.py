@@ -27,7 +27,7 @@ class ToolSpec:
     default: bool = True     # part of `vulnflow hunt` by default
     download_mb: int = 0     # approximate download size (shown by `vulnflow setup`)
     size_note: str = ""      # what the size covers
-    install: str = "docker"  # docker | pip | codeql | sonarqube | builtin | manual
+    install: str = "docker"  # docker | pip | venv | codeql | sonarqube | builtin | manual
     pip: str = ""            # pip requirement when install == "pip"
     origin: str = "built-in" # built-in | plugin file path
 
@@ -38,7 +38,10 @@ class ToolSpec:
         if found:
             return found
         bundled = CACHE / "tools" / self.binary / self.binary
-        return str(bundled) if bundled.exists() else None
+        if bundled.exists():
+            return str(bundled)
+        venv = CACHE / "tools" / self.name / "bin" / self.binary      # install == "venv": the tool's own environment
+        return str(venv) if venv.exists() else None
 
     def image_present(self) -> bool:
         if not self.image or not shutil.which("docker"):
@@ -71,6 +74,10 @@ TOOLS: dict[str, ToolSpec] = {t.name: t for t in [
     ToolSpec("bandit", "SAST", "Python AST security linter (PyCQA)", binary="bandit",
              homepage="https://github.com/PyCQA/bandit", languages="python", download_mb=1, size_note="pip package",
              install="pip", pip="bandit>=1.7.9"),
+    ToolSpec("pysa", "taint", "Meta's interprocedural taint analyser for Python (pyre-check), with VulnFlow's "
+             "framework models", binary="pyre", homepage="https://pyre-check.org/docs/pysa-basics/", languages="python",
+             needs="~1 GB RAM for a mid-sized project", default=False, download_mb=190,
+             size_note="own virtual environment (pyre-check 0.9.25)", install="venv", pip="pyre-check==0.9.25"),
     ToolSpec("osv-scanner", "SCA", "known vulnerabilities in every lockfile/requirements file (OSV.dev)",
              binary="osv-scanner", image="ghcr.io/google/osv-scanner:v1.9.2", homepage="https://google.github.io/osv-scanner/",
              download_mb=143, size_note="Docker image"),

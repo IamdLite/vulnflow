@@ -411,7 +411,7 @@ def hit(node_or_line, message: str = "", confidence: str = "", cwe: str = "", se
 
 # --------------------------------------------------------------------------- running
 def load_all(user_dir: Path | None = None) -> dict[str, Detector]:
-    from . import python_sinks, python_guards, python_dos, python_logic, python_paths, templates        # noqa: F401  (registration)
+    from . import python_sinks, python_guards, python_dos, python_logic, python_paths, templates, js  # noqa: F401  (registration)
     d = user_dir if user_dir is not None else USER_DIR
     if d.is_dir():
         for p in sorted(d.glob("*.py")):

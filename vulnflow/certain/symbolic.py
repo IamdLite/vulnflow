@@ -196,6 +196,10 @@ def solve(constraints: list, timeout_ms: int = TIMEOUT_MS) -> Model | None:
     """A witness: printable, short inputs first (64 characters), then any length."""
     vs = inputs(constraints)
     tidy = [z3.InRe(v, z3.Star(PRINTABLE)) for v in vs]
+    # a deployment's directories and hosts are ordinary: non-empty, no "..", no doubled or trailing slash
+    tidy += [z3.And(z3.Length(v) > 0, z3.Not(z3.Contains(v, z3.StringVal(".."))), z3.Not(z3.Contains(v, z3.StringVal("//"))),
+                    z3.Not(z3.SuffixOf(z3.StringVal("/"), v)))
+             for v in vs if v.decl().name().startswith("env:")]
     for extra in ([z3.Length(v) <= 64 for v in vs], []):
         s = z3.Solver()
         s.set(timeout=timeout_ms)

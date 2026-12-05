@@ -31,10 +31,13 @@ def _confidence(srcs: list[str]) -> str:
     return "medium"
 
 
-def scan(target: str, root: Path, budget_s: float = 4.0, stats: dict | None = None, total_s: float = 300.0) -> list[Finding]:
+def scan(target: str, root: Path, budget_s: float = 4.0, stats: dict | None = None, total_s: float = 300.0,
+         focus: dict[str, set[str]] | None = None) -> list[Finding]:
+    """Certain findings for the Python code under root. ``focus`` (rel -> function names) limits the analysis to
+    those functions and their direct callers (patch verification)."""
     from .engine import Engine, Project
     t0 = time.perf_counter()
-    eng = Engine(Project(root), budget_s=budget_s)
+    eng = Engine(Project(root), budget_s=budget_s, focus=focus)
     reports = eng.run(total_s)
     lines_cache: dict[str, list[str]] = {}
     out = []

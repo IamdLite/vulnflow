@@ -32,7 +32,7 @@ packages = ["vulnflow", "vulnflow.adapters", "vulnflow.exporters", "vulnflow.mod
 "share/vulnflow/examples/tools" = ["docs/examples/tools/ruff-security.yml", "docs/examples/tools/bandit-json.yml"]
 
 [tool.setuptools.package-data]
-vulnflow = ["templates/*.j2", "schemas/*.json", "data/*.json"]
+vulnflow = ["templates/*.j2", "schemas/*.json", "data/*.json", "data/pysa/models/*.pysa", "data/pysa/stubs/**/*.pyi"]
 
 [tool.ruff]
 target-version = "py311"
@@ -67,7 +67,8 @@ files = [
   "vulnflow/models.py", "vulnflow/store.py", "vulnflow/scope.py", "vulnflow/ranker.py", "vulnflow/normalize.py",
   "vulnflow/triage.py", "vulnflow/baseline.py", "vulnflow/hunt.py", "vulnflow/known.py", "vulnflow/advisory.py",
   "vulnflow/disclosure.py", "vulnflow/verify.py", "vulnflow/workflow.py", "vulnflow/cvss_util.py",
-  "vulnflow/precommit.py", "vulnflow/adapters", "vulnflow/exporters",
+  "vulnflow/precommit.py", "vulnflow/adapters", "vulnflow/exporters", "vulnflow/fixcheck.py", "vulnflow/guards.py",
+  "vulnflow/certain/__init__.py", "vulnflow/certain/replay.py",
 ]
 
 [tool.coverage.run]

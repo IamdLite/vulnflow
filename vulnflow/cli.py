@@ -897,6 +897,149 @@ def variants(ctx: typer.Context, target: str = typer.Argument(..., help="in-scop
                                   (f"semgrep --config {path} DIR", "reuse the rules anywhere")))
 
 
+@app.command("certain")
+def certain_cmd(ctx: typer.Context, target: str = typer.Argument(..., help="in-scope target"),
+                replay: bool = typer.Option(True, "--replay/--no-replay", help="run every witness in the no-network sandbox"),
+                budget: float = typer.Option(4.0, "--budget", help="seconds per function"),
+                total: float = typer.Option(300.0, "--total", help="seconds for the whole project"),
+                show: int = typer.Option(20, help="findings to list"),
+                as_json: bool = typer.Option(False, "--json")):
+    """Proven findings only: each comes with an input that passes every check and reaches the sink (Z3)."""
+    from . import certain
+    from .certain import replay as rp
+    w = ws(ctx)
+    if not certain.available():
+        raise click.UsageError("certain mode needs z3-solver: pip install 'vulnflow[certain]'")
+    root = w.root(target, "certain")
+    stats: dict = {}
+    with ui.console.status(f"symbolic execution of {target}", spinner="dots"):
+        fs = certain.scan(target, root, budget_s=budget, stats=stats, total_s=total)
+    counts = {}
+    if replay and fs:
+        with ui.console.status(f"replaying {len(fs)} witnesses in the sandbox", spinner="dots"):
+            counts = rp.confirm(root, fs)
+    for f in fs:
+        w.store.save(f)
+    w.scope.audit("certain", target, findings=len(fs), **counts)
+    if as_json:
+        print(json.dumps({"findings": [f.to_dict() for f in fs], "stats": {k: v for k, v in stats.items() if k != "stops"},
+                          "replay": counts}, indent=2))
+        return
+    ui.console.print(ui.findings_table(fs, show, title=f"{target}: {len(fs)} proven findings"))
+    ui.console.print(ui.Text(f"{stats.get('functions', 0)} functions, {stats.get('solver_calls', 0)} solver calls, "
+                             f"{stats.get('stopped', 0)} paths stopped at unmodelled checks, {stats.get('seconds', 0)} s"
+                             + (f" · replay: {counts['confirmed']} confirmed, {counts['held']} held, "
+                                f"{counts['inconclusive']} inconclusive" if counts else ""), style="dim"))
+    if fs:
+        ui.console.print(ui.next_hint((f"vulnflow show {fs[0].id}", "witness, path conditions and assumptions"),
+                                      (f"vulnflow hunt {target} -t certain", "merge with the other analysers, ranked")))
+
+
+def _verdict_table(verdicts, title: str):
+    from rich import box
+    from rich.table import Table
+    t = Table(box=box.SIMPLE_HEAD, title=title, title_justify="left", expand=True)
+    for col, kw in (("advisory", {"style": "id", "no_wrap": True}), ("fix", {"no_wrap": True}), ("verdict", {"no_wrap": True}),
+                    ("evidence", {"ratio": 1})):
+        t.add_column(col, **kw)
+    style = {"bypass": "bold red", "bypass-param": "yellow", "holds": "green", "unmodelled": "dim", "no-python": "dim",
+             "unreadable": "warn"}
+    for v in verdicts:
+        ev = v.note
+        if v.after:
+            a = v.after[0]
+            wit = ", ".join(f"{k.split(':', 1)[-1]}={val!r}" for k, val in a["witness"].items())
+            ev += f" · {a['file']}:{a['line']} in {a['function']} with {wit}"
+        if v.learned:
+            ev += " · the fix adds " + ", ".join(v.learned[:3])
+        t.add_row(v.advisory or "—", f"{v.repo}@{v.sha[:8]}", ui.Text(v.status, style=style.get(v.status, "")), ev)
+    return t
+
+
+@app.command()
+def fixcheck(ctx: typer.Context, urls: List[str] = typer.Argument(..., help="GitHub fix commit URLs"),
+             cwe: Optional[List[str]] = typer.Option(None, "--cwe", help="CWE the fix is for (limits the check to its class)"),
+             total: float = typer.Option(120.0, "--total", help="seconds per fix"),
+             as_json: bool = typer.Option(False, "--json")):
+    """Is a security fix complete? Certain mode on the code before and after it: bypass witness, holds, or unmodelled."""
+    from . import fixcheck as fx
+    if installer.offline():
+        raise click.UsageError("VULNFLOW_OFFLINE is set; the fix is read from GitHub")
+    out = []
+    for url in urls:
+        with ui.console.status(f"checking {url}", spinner="dots"):
+            out.append(fx.check(url, list(cwe or []), total_s=total))
+    if as_json:
+        print(json.dumps([v.to_dict() for v in out], indent=2))
+        return
+    ui.console.print(_verdict_table(out, "patch verification"))
+    if any(v.status == "bypass" for v in out):
+        ui.console.print(ui.Text("A bypass is a lead: check the witness by hand, then report privately through the "
+                                 "project's security policy (vulnflow case open). Never open a public issue.", style="warn"))
+
+
+@app.command()
+def watch(ctx: typer.Context,
+          feed: bool = typer.Option(False, "--feed", help="every new GitHub-reviewed PyPI advisory, not only in-scope targets"),
+          days: int = typer.Option(14, "--days", help="advisories published in the last N days"),
+          cls: Optional[List[str]] = typer.Option(None, "--class", "-c", help="bug classes (default: all)"),
+          limit: int = typer.Option(25, "--limit", "-n", help="fixes to check per run"),
+          every_fix: bool = typer.Option(False, "--all", help="re-check fixes already checked in earlier runs"),
+          as_json: bool = typer.Option(False, "--json")):
+    """New advisories → verify each fix: proven bypasses (incomplete fixes) first. Run it daily (cron)."""
+    from datetime import timedelta
+    from . import discover as dc
+    from . import fixcheck as fx
+    w = ws(ctx)
+    if installer.offline():
+        raise click.UsageError("VULNFLOW_OFFLINE is set; watch reads advisories from GitHub / OSV.dev")
+    since = (date.today() - timedelta(days=days)).isoformat()
+    wanted = set().union(*(dc.CLASSES[c] for c in cls)) if cls else None
+    items: list[dict] = []
+    with ui.console.status("reading new advisories", spinner="dots"):
+        if feed:
+            items = fx.feed(since, cwes=wanted)
+        else:
+            for t in (w.scope.targets if w.scope_path.exists() else []):
+                rep = kn.lookup(t, w.root(t, "watch"))
+                for a in rep.advisories:
+                    if a.published >= since and (not wanted or set(a.cwes) & wanted):
+                        items.append({"id": a.cve or a.id, "cwes": a.cwes, "fixes": a.fixes, "published": a.published,
+                                      "packages": [t]})
+    seen_path = w.home / "watch" / "checked.json"
+    seen = set() if every_fix else fx.load_seen(seen_path)
+    jobs = [(a, u) for a in items for u in a["fixes"][:3] if "/commit/" in u and u not in seen][:limit]
+    verdicts = []
+    for i, (a, url) in enumerate(jobs, 1):
+        with ui.console.status(f"[{i}/{len(jobs)}] {a['id']}: verifying {url}", spinner="dots"):
+            verdicts.append(fx.check(url, a["cwes"], a["id"]))
+        seen.add(url)
+        fx.save_seen(seen_path, seen | fx.load_seen(seen_path))
+    order = {"bypass": 0, "bypass-param": 1, "holds": 2, "unmodelled": 3}
+    verdicts.sort(key=lambda v: (order.get(v.status, 3), not v.before))
+    report = w.home / "watch" / f"{date.today().isoformat()}.json"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(json.dumps({"since": since, "feed": feed, "advisories": len(items),
+                                  "verdicts": [v.to_dict() for v in verdicts]}, indent=1))
+    try:
+        if w.scope_path.exists():
+            w.scope.audit("watch", "feed" if feed else "scope", advisories=len(items), fixes=len(verdicts),
+                          bypass=sum(v.status == "bypass" for v in verdicts))
+    except ScopeError:
+        if not feed:
+            raise
+    if as_json:
+        print(report.read_text())
+        return
+    ui.console.print(f"[bold]{len(items)}[/] advisories since {since}, {len(jobs)} new fixes checked → {report}")
+    if verdicts:
+        ui.console.print(_verdict_table(verdicts, "fix verification (bypass = witness against the fixed code)"))
+    if any(v.status == "bypass" for v in verdicts):
+        ui.console.print(ui.next_hint(("vulnflow targets add PKG", "bring the project into scope"),
+                                      ("vulnflow certain PKG", "re-prove on the release and replay the witness in the sandbox")))
+
+
+
 @app.command()
 def explore(ctx: typer.Context, target: Optional[str] = typer.Argument(None)):
     """Full-screen explorer: flows, sinks, sources, entry points, dependencies, secrets -- act on a finding."""

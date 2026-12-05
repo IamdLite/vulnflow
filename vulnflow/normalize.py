@@ -89,7 +89,9 @@ def _merge(cluster: list[Finding]) -> Finding:
     flows = sorted((f.flow for f in cluster if f.flow),
                    key=lambda fl: (fl.get("kind") != "certain", rank.get(fl.get("confidence") or "", 3)))
     if flows:
-        best.flow = flows[0]
+        best.flow = dict(flows[0])
+        if not best.flow.get("entrypoint"):  # a proof keeps the entry point the code map found for the same sink
+            best.flow["entrypoint"] = next((fl["entrypoint"] for fl in flows if fl.get("entrypoint")), None)
     for f in cluster:                       # a proof with its witness is worth keeping next to any other wording
         if f.tool == "certain" and f is not best and f.message not in best.notes:
             best.notes = [*best.notes, f.message]
