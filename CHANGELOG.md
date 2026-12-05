@@ -19,8 +19,12 @@ Making the output usable by a team; scanning and ranking are unchanged, so bench
   docs/THREAT_MODEL.md.
 * Engineering: `uv.lock`, ruff (pyflakes, bugbear, security rules) and mypy on the core modules in CI, a
   Python 3.11-3.13 test matrix with coverage, a wheel build check.
+* Dogfooding: VulnFlow's own findings (160, reviewed) are accepted in its `.vulnflow-baseline.json`; the CI self-scan
+  fails on any new high-severity finding.
 
 ## 0.7.0 (2026-12-03)
 
 `vulnflow prove`: experiments in a no-network sandbox with eleven oracles; evidence feeds two ranking features.
+On the third sealed set (68 CVEs): function recall 64.7 % with and without experiments, top 10 35.3 % without and
+36.8 % with them; no difference is significant (McNemar p = 1 against 0.6 and between the two).
 Earlier versions are described in the report (docs/report/report.tex) and the README's results section.
