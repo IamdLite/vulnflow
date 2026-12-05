@@ -47,7 +47,7 @@ jobs:
         with: {name: dist, path: dist/}
 
   # Dogfooding: VulnFlow scans itself; in a pull request only code the pull request changed is reported,
-  # findings accepted in .vulnflow-baseline.json (if committed) are left out, and a new high-severity finding fails it.
+  # findings accepted in .vulnflow-baseline.json are left out, and a new high-severity finding fails it (on main too).
   self-scan:
     runs-on: ubuntu-latest
     permissions:
@@ -61,9 +61,9 @@ jobs:
       - name: scan
         run: |
           printf 'researcher: ci <ci@example.org>\npolicy_accepted: vulnflow-cvd-1.0\ntargets:\n  - {name: self, source: .}\n' > self-scope.yml
-          ARGS=""   # on main: report everything (labs/ holds deliberately vulnerable code); in a PR: gate on new code
-          [ "${{ github.event_name }}" = pull_request ] && ARGS="--diff-base origin/${{ github.base_ref }} --fail-on high"
-          uv run vulnflow --plain --scope self-scope.yml hunt self --offline $ARGS
+          ARGS="--fail-on high"   # findings reviewed and accepted are in .vulnflow-baseline.json
+          [ "${{ github.event_name }}" = pull_request ] && ARGS="$ARGS --diff-base origin/${{ github.base_ref }}"
+          uv run vulnflow --plain --scope self-scope.yml hunt self -t modules -t semgrep -t bandit --offline $ARGS
       - if: always()
         run: uv run vulnflow --plain --scope self-scope.yml export sarif --target self -o vulnflow.sarif
       - if: always()

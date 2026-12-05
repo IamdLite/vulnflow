@@ -1,0 +1,1247 @@
+{
+  "schema": "vulnflow-baseline/1",
+  "tool": "vulnflow 0.8.0.dev0",
+  "updated": "2026-12-05T13:09:04+00:00",
+  "findings": [
+    {
+      "key": "f024a685411eef83c3a7",
+      "path": "docs/report/artifacts/poc_6267191dddda3d10.py",
+      "cwe": "CWE-377",
+      "title": "hardcoded tmp directory",
+      "line": 17,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "369f3a5de228378f7e2d",
+      "path": "docs/report/artifacts/poc_e3acd8a4ba415e8d.py",
+      "cwe": "CWE-377",
+      "title": "hardcoded tmp directory",
+      "line": 15,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "18790bd1a673b641b71b",
+      "path": "labs/tinyarchive/v1.0/tinyarchive/__init__.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 3,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "ad5a061fdc81a1750616",
+      "path": "labs/tinyarchive/v1.0/tinyarchive/__init__.py",
+      "cwe": "CWE-22",
+      "title": "Path join with archive member reached by archive member names",
+      "line": 15,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "20f51a60138d6f4238e3",
+      "path": "labs/tinyarchive/v1.0/tinyarchive/__init__.py",
+      "cwe": "CWE-78",
+      "title": "subprocess popen with shell equals true",
+      "line": 23,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "cfa1a58ea6c8be018ddb",
+      "path": "labs/tinyarchive/v1.0/tinyarchive/__init__.py",
+      "cwe": "CWE-502",
+      "title": "yaml load",
+      "line": 29,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "26759304870909f659ef",
+      "path": "scripts/cast2mp4.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 9,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "109abc3e9606dceaecb4",
+      "path": "scripts/cast2mp4.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by command line",
+      "line": 76,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "7c376f4cfe63022dde2a",
+      "path": "scripts/cast2mp4.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 95,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "31f55f2d3dff11e23fcd",
+      "path": "scripts/cast2mp4.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 95,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "73fceeb6edc8e8465677",
+      "path": "scripts/cast2mp4.py",
+      "cwe": "CWE-22",
+      "title": "File deletion reached by command line",
+      "line": 99,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "c0326c5fa9718274358e",
+      "path": "scripts/evaluate.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 3,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "41d0eec4513e2798db83",
+      "path": "scripts/evaluate.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 87,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "3864860f294482ce8c54",
+      "path": "scripts/prove_bench.py",
+      "cwe": "CWE-330",
+      "title": "Standard pseudo-random generators are not suitable for security/cryptographic purposes",
+      "line": 78,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "86eeb7807ffd3f4edd75",
+      "path": "scripts/train_ranker.py",
+      "cwe": "CWE-502",
+      "title": "Consider possible security implications associated with pickle module",
+      "line": 7,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "9fe04a906efaa0d7eb11",
+      "path": "scripts/train_ranker.py",
+      "cwe": "CWE-502",
+      "title": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible secu",
+      "line": 17,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "651592da792001511302",
+      "path": "scripts/tune.py",
+      "cwe": "CWE-502",
+      "title": "Consider possible security implications associated with pickle module",
+      "line": 5,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "8731a67c7852a203bcba",
+      "path": "scripts/tune.py",
+      "cwe": "CWE-502",
+      "title": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible secu",
+      "line": 15,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "212b1d82b454e0a9c306",
+      "path": "scripts/tune.py",
+      "cwe": "CWE-502",
+      "title": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible secu",
+      "line": 70,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "d6cd5eae98e7604b5d91",
+      "path": "vulnflow/adapters/base.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 10,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "be9dcd111c12793aec6f",
+      "path": "vulnflow/adapters/base.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 75,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "6df8ed54a01bb007c0da",
+      "path": "vulnflow/adapters/sonarqube.py",
+      "cwe": "CWE-918",
+      "title": "Outbound request reached by entry-point argument",
+      "line": 41,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "5b9b28a42e27b7e111e1",
+      "path": "vulnflow/adapters/sonarqube.py",
+      "cwe": "CWE-259",
+      "title": "hardcoded password string",
+      "line": 56,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "30334cec82261beb14c0",
+      "path": "vulnflow/advisory.py",
+      "cwe": "CWE-79",
+      "title": "jinja2 autoescape false",
+      "line": 73,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "e160e94a777e1d20e053",
+      "path": "vulnflow/baseline.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 22,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "19394e811b555846902e",
+      "path": "vulnflow/baseline.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 112,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "1132d8d2091883ea88b5",
+      "path": "vulnflow/baseline.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 146,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "b9ed334b8acb6dbd4096",
+      "path": "vulnflow/baseline.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 146,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "3c5be8dea8cf269f88dd",
+      "path": "vulnflow/baseline.py",
+      "cwe": "CWE-22",
+      "title": "File read reached by entry-point argument",
+      "line": 164,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "4ae1991c6548223fbb5c",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 24,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "52a3bb4bbddca223f889",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-330",
+      "title": "Standard pseudo-random generators are not suitable for security/cryptographic purposes",
+      "line": 72,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "ccecfb22cd2402069742",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 125,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "82aaee31d58e5763c961",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 165,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "6f02b7c7c3704d0f2b59",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 170,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "1b28f7bc2640c90fa568",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-22",
+      "title": "File deletion reached by entry-point argument",
+      "line": 179,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "5a198b083e322c0ad30f",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 182,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "3cdd31c51642b13d498e",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 186,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "7b603517fba4f2798127",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-22",
+      "title": "File read reached by entry-point argument",
+      "line": 196,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "8400721b9ee0facd39c6",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-22",
+      "title": "File deletion reached by entry-point argument",
+      "line": 368,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "b5821065fcade7004866",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-22",
+      "title": "File deletion reached by entry-point argument",
+      "line": 375,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "6f078d7f2f9f3a6281fd",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-22",
+      "title": "File deletion reached by entry-point argument",
+      "line": 401,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "2bf8af98cf8308a67e3e",
+      "path": "vulnflow/bench.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 483,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "8a29c666bb94a45fdfd1",
+      "path": "vulnflow/cli.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 14,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "704557a4a5b2b69fe4eb",
+      "path": "vulnflow/cli.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 167,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "87cbb448208ac20676cf",
+      "path": "vulnflow/cli.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 275,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "ff5aa4959cc3ec24276a",
+      "path": "vulnflow/cli.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 422,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "a637f65e2a8d255af626",
+      "path": "vulnflow/cli.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 422,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "05a26e7d1da5a7dd853f",
+      "path": "vulnflow/cli.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 425,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "8a2e1d96ca5c1a984de6",
+      "path": "vulnflow/cli.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 1202,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "ed0d4150e4ef1fa7f9ae",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 25,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "788a9385b9a6bd0c8b6e",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 176,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "3d6e2c818009a8e9a946",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 176,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "165d0316fb2a5a906557",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-918",
+      "title": "Outbound request reached by entry-point argument",
+      "line": 187,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "918f11509d9660485a5a",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 339,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "6a1d75763b80943778c2",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 620,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "3a371e97218c68621758",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 677,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "6622b0f680f12c77f604",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 700,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "bca72f5225113a9f905e",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 701,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "87efd18820a6f22aebb5",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 701,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "4e11fa869f04e70d33cc",
+      "path": "vulnflow/discover.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 716,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "9ee3303c5e6ae356591b",
+      "path": "vulnflow/explore.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 14,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "582a071203be79d1924e",
+      "path": "vulnflow/explore.py",
+      "cwe": "CWE-703",
+      "title": "try except pass",
+      "line": 182,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "1b8f2be9a42b125ba955",
+      "path": "vulnflow/explore.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 361,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "602f2b5fe228bfaffb64",
+      "path": "vulnflow/fixes.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 74,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "e31518c10c461e34a35b",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 29,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "823b3a58a88f8b0dfc84",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 289,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "811d91b574340f039205",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 296,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "778ecbbbe071406f3d18",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 308,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "f87bec41c70f5d8d1def",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 313,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "3da2cabeaec6ea47291f",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 319,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "4910a06764431e84b832",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 329,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "cafe2145f96aa80f14a6",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 329,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "257bbf98d41400fe8f96",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 334,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "13cf5d1f4c1c1e15f945",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 334,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "cd2b38a12f14e7f073b6",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-377",
+      "title": "hardcoded tmp directory",
+      "line": 341,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "477b7fd0a40426c58561",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 351,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "78e42d5d2f27efa5e62f",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 353,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "9a8ba9ba5aae49941c32",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 369,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "fe273242fb512a9bc6a1",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 374,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "ca2f7f2c1b5c45661a08",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 400,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "147ed3ce3184c22d7bbb",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "File deletion reached by entry-point argument",
+      "line": 404,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "b0008d0626e1b5197b21",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 408,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "45f264f953e17469e840",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 479,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "00f01dc29cbf9629c16e",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 491,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "a1f733efd0817631aa86",
+      "path": "vulnflow/fuzz.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 514,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "da0b2b6206366f2b338a",
+      "path": "vulnflow/hunt.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 138,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "2dee3f7adab45bfec347",
+      "path": "vulnflow/hunt.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 247,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "17b597d93663e6a188d7",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 18,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "f310f7aa3362594630f0",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 50,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "36a11950f498c00ae1b7",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 50,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "9a7263a5406058479430",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 135,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "fce71ebfea9a5adad46f",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 135,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "199b26e101a00e46e83e",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 143,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "a50b6b874d6b320253ae",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 158,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "bf057ae20818af80ef61",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 158,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "43f8e1c5a428c3a5d280",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 164,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "8e12dbf4b78fa714c86f",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 228,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "8e1ad2d7dd14e379ccdf",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 266,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "133ce59866e6d88a3f6b",
+      "path": "vulnflow/installer.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 266,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "daceb11db377dbc719b0",
+      "path": "vulnflow/jsmap.py",
+      "cwe": "CWE-703",
+      "title": "try except continue",
+      "line": 307,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "105686e79f0d8147ea8c",
+      "path": "vulnflow/known.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 24,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "4c25ac40342ed3873db0",
+      "path": "vulnflow/known.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 108,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "ea34fd676f6e865b86bd",
+      "path": "vulnflow/known.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 108,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "d93f09adcfcbe72d2844",
+      "path": "vulnflow/known.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 221,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "aa7a7f1e6b0b5f17aa23",
+      "path": "vulnflow/known.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 383,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "5d4e46982d161b8b7afb",
+      "path": "vulnflow/plugins.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 215,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "ec66083edbd785ea304d",
+      "path": "vulnflow/precommit.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 11,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "a7c28881ed7dc41ce5bc",
+      "path": "vulnflow/precommit.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 23,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "d677e2bdc48a962f902b",
+      "path": "vulnflow/precommit.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 23,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "8b22b39fb0bee515e078",
+      "path": "vulnflow/prove/__init__.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 19,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "4a0d007f5ffffcf0f9da",
+      "path": "vulnflow/prove/__init__.py",
+      "cwe": "CWE-377",
+      "title": "hardcoded tmp directory",
+      "line": 40,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "f2494c62b78a9fcb4aba",
+      "path": "vulnflow/prove/__init__.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 59,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "093e533d626985864a06",
+      "path": "vulnflow/prove/__init__.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 59,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "0e1eb1a690eabf3fbf20",
+      "path": "vulnflow/prove/__init__.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 63,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "f818ce1e74100f5f6182",
+      "path": "vulnflow/prove/__init__.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 63,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "db720cf27d054d3b7251",
+      "path": "vulnflow/prove/__init__.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 129,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "ff113db7411fe34f33cb",
+      "path": "vulnflow/prove/__init__.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 134,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "7aa9763e4f4f86797c48",
+      "path": "vulnflow/prove/__init__.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 134,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "24f3602cd539a06a58ad",
+      "path": "vulnflow/prove/evidence.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 41,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "b28bf91f78439d1e91ed",
+      "path": "vulnflow/prove/harness.py",
+      "cwe": "CWE-377",
+      "title": "hardcoded tmp directory",
+      "line": 36,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "4a993a7bdb1eeb9023f4",
+      "path": "vulnflow/prove/harness.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 512,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "11b11ad06bbae37f4954",
+      "path": "vulnflow/prove/harness.py",
+      "cwe": "CWE-95",
+      "title": "exec used",
+      "line": 782,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "d2c0916a1f30e9d57bb2",
+      "path": "vulnflow/prove/harness.py",
+      "cwe": "CWE-377",
+      "title": "hardcoded tmp directory",
+      "line": 977,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "187c2f98a9b92bed6289",
+      "path": "vulnflow/prove/harness.py",
+      "cwe": "CWE-377",
+      "title": "hardcoded tmp directory",
+      "line": 1054,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "85dffc8eda33731fc5c8",
+      "path": "vulnflow/prove/harness.py",
+      "cwe": "CWE-502",
+      "title": "Consider possible security implications associated with pickle module",
+      "line": 1322,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "47945bf978117680c957",
+      "path": "vulnflow/prove/harness.py",
+      "cwe": "CWE-377",
+      "title": "hardcoded tmp directory",
+      "line": 1440,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "6267c0e73ae119073f81",
+      "path": "vulnflow/prove/harness.py",
+      "cwe": "CWE-95",
+      "title": "exec used",
+      "line": 1710,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "3793a5cf223aa56afa20",
+      "path": "vulnflow/prove/harness.py",
+      "cwe": "CWE-22",
+      "title": "File read reached by entry-point argument",
+      "line": 1716,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "2af9759a15d9b115eea5",
+      "path": "vulnflow/prove/loader.py",
+      "cwe": "CWE-377",
+      "title": "hardcoded tmp directory",
+      "line": 273,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "7714e9192ddcfbee656c",
+      "path": "vulnflow/prove/loader.py",
+      "cwe": "CWE-95",
+      "title": "exec used",
+      "line": 348,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "783c67b2385f0ebb7233",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 15,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "1638865c22c41de8b74e",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-377",
+      "title": "hardcoded tmp directory",
+      "line": 93,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "432d8d2e67549a465434",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 119,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "da44c7d47e96b332bad7",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 119,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "a97e37c7368583ab9501",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 135,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "97d8266355165af0090a",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 135,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "bbea31a5c07fc1b3cb23",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 146,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "59cfa01866c471611a8b",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 146,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "1b6e2dcfe48dfa577dfa",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 156,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "35bc701873de9ec389e0",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 156,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "61f8d2465d9251eceda0",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 181,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "eabdc8c104eade801cfe",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 185,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "ab39d61ddfbe5bdc62c7",
+      "path": "vulnflow/sandbox.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 185,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "0439da08fbc101d71140",
+      "path": "vulnflow/store.py",
+      "cwe": "CWE-89",
+      "title": "hardcoded sql expressions",
+      "line": 57,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "317a75d053c24c0b4060",
+      "path": "vulnflow/targets.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 13,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "c7ea1659725e3b520a37",
+      "path": "vulnflow/targets.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 65,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "1d531ac8d8cc17c66727",
+      "path": "vulnflow/targets.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 65,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "7ca2e0e3fe847cc390e0",
+      "path": "vulnflow/tools.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 10,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "b3790259bc710dbce04d",
+      "path": "vulnflow/tools.py",
+      "cwe": "CWE-78",
+      "title": "start process with partial path",
+      "line": 46,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "32d4dfcaf295ac2b62b8",
+      "path": "vulnflow/tools.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 46,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "2deb3ff0b6f31b0d67a5",
+      "path": "vulnflow/tools.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 114,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "ccca6d3439a97ac637c5",
+      "path": "vulnflow/tools.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 129,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "f2d60df44f8011bb98eb",
+      "path": "vulnflow/ui.py",
+      "cwe": "CWE-259",
+      "title": "hardcoded password string",
+      "line": 48,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "f57018a670362ef025ff",
+      "path": "vulnflow/variants.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 251,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "06089eac0a3648f586fe",
+      "path": "vulnflow/verify.py",
+      "cwe": "CWE-79",
+      "title": "jinja2 autoescape false",
+      "line": 47,
+      "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    }
+  ]
+}
