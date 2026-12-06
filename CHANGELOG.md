@@ -61,6 +61,7 @@ Fourth sealed set (`bench/heldout4.json`, 66 projects, measured once): function 
 (95 % CI 50-73), file 71.2 %, top 10 30.3 %, the right finding first in 2 of 66. A harder draw than
 set 3 (more code injection and XSS); function recall holds, the top ranks are lower. By class:
 deserialisation 100 %, open redirect 75 %, path 69 %, command 57 %, code/redos/SSRF/XSS 50 %.
+Certain mode left recall unchanged on this set (top 10 30.3 % → 31.8 %).
 
 Less to review:
 

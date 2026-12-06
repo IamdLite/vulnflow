@@ -428,7 +428,8 @@ How to read this:
   code injection (16 cases, 50%) and XSS (8, 50%) — but ranks worse: top 10 30.3%, the right finding
   first in only 2 of 66. By class: deserialisation 100% (6), open redirect 75% (4), path 69% (16),
   command 57% (7), code / redos / SSRF / XSS 50%. The review queue (priority ≥ 3.0) shows a median of
-  160 of the 240 findings and folds none that were found.
+  160 of the 240 findings and folds none that were found. Adding certain mode changes nothing material
+  (function recall unchanged at 62.1%, top 10 30.3% → 31.8%, one more bug ranked first).
 * **Ranking is the weak point.** The first finding is right in one project out of ten. Sixteen more
   features, gradient boosting, extremely randomised trees and ranking whole functions were tried: none
   moved the cross-validated top 10 by more than 1.5 points. What is left needs reading the code.
