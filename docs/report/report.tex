@@ -986,6 +986,102 @@ the isolation of the experiment container (no network, read-only, unprivileged) 
 The sandbox tests are skipped when Docker is missing.
 
 %=====================================================================================
+\section{VulnFlow 0.8: proofs instead of suspicions, and less to review}\label{sec:v08}
+A ranked finding, even one with sandbox evidence, is still a claim about one run. Version~0.8 adds analysis that
+either \emph{proves} a concrete input reaches a dangerous sink or stays silent, and a review queue that hides the
+findings the learned ranker scores lowest. Scanning and ranking are otherwise unchanged, so the earlier benchmark
+numbers stay comparable.
+
+\subsection{Certain mode: under-approximate symbolic execution}
+\texttt{vulnflow certain} (also \texttt{hunt -t certain}) executes the target's Python symbolically with the Z3
+string solver. It is deliberately \emph{under}-approximate: a path is explored only while every condition on it can
+be modelled, and code it cannot model (an opaque call, a C extension) ends the path rather than being guessed. Each
+surviving finding carries a \emph{witness} --- concrete bytes that satisfy every check on the path (regular
+expressions, \texttt{replace()} sanitisers, prefix and containment tests, \texttt{commonpath}, \texttt{realpath}) and
+still reach the sink in a dangerous form. Input-dependent conditions the solver cannot decide are forked both ways, at
+most three per path, so a single unknown branch cannot stall the search. The classes covered are path traversal
+(including archive members and \texttt{extractall} without a filter), shell and argument injection, SQL, code,
+template, SSRF, open redirect, deserialisation and XSS; the XSS case includes functions that build HTML --- renderers,
+template tags, widgets --- and return attacker text inside markup without escaping.
+
+On the tuning set the CVE is proven in the fixed function for 25 of 293 cases, with 585 findings in all (2.0 per
+project); adding the renderer-returns-markup sink also proves the mistune XSS case (XSS 1 of 43). Precision is highest
+where a sink is unambiguous: SQL 5 of 13, deserialisation 5 of 19, path traversal 9 of 66. The classes it cannot help
+with --- command injection (1 of 19) and SSRF (0 of 20) --- fail for a consistent reason: the dangerous value comes
+from a configuration file, a downloaded archive or a remote API that the engine does not see, or the bug \emph{is} a
+flawed URL validator whose logic the model treats as correct. Those are left to the static modules.
+
+\textbf{Witness replay.} \texttt{certain} then runs each witness against the real function in the no-network sandbox
+and reports \emph{witness confirmed} or \emph{witness held}, so a proof is checked against the actual code and not only
+the model.
+
+\subsection{Patch verification and an advisory watch}
+\texttt{vulnflow fixcheck COMMIT\_URL} rebuilds a project immediately before and after a security fix --- the changed
+files plus the project modules they import, fetched through the GitHub tree and raw-file APIs --- and runs certain mode
+on the functions the fix touched. The verdicts are \emph{bypass} (a witness still reaches the sink after the fix),
+\emph{bypass-param} (the witness enters as a parameter, so a caller may still guard it), \emph{holds} (proven before,
+no witness after) and \emph{unmodelled}. On 66 path-traversal fixes it returned 8 \emph{holds}, 2 \emph{bypass-param}
+(the callers split and validate the path) and no false bypass. \texttt{vulnflow watch} applies this to new advisories:
+with \texttt{--feed} it reads every GitHub-reviewed PyPI advisory, verifies each fix, and writes one JSON report per
+day with any bypass first. It reads public data only, never runs the code and never sends anything.
+
+\subsection{Learned guards, Pysa and JavaScript}
+Three smaller additions came from the same set of misses. \emph{Learned guards} (\texttt{scripts/mine\_guards.py})
+record, per weakness class and across projects, the checks that security patches of the tuning set added; a finding
+whose function already contains such a check is annotated, but measured leave-one-repository-out the signal does not
+reorder results (cross-validated top 10 unchanged at 44.6\,\%). A \textbf{Pysa} adapter runs Meta's interprocedural
+taint analyser in its own virtual environment with VulnFlow's own Flask and Django models, the stock models having been
+written for library versions that no longer exist. Four \textbf{JavaScript/TypeScript} detector modules (tree-sitter)
+cover recursive merges and path setters without a \texttt{\_\_proto\_\_} check, \texttt{startsWith} containment without
+a separator, ReDoS literals and \texttt{child\_process.exec} with a built string; on 160 npm fixes, tuned on one half
+and measured on the other, they find 38 bugs with 25 ranked above the project's other findings.
+
+\subsection{A review queue}
+The weakest point throughout has been the length of the queue, not recall: the right finding is first in about one
+project in ten. Version~0.8 folds, by default, every code finding the learned ranker scores below a fixed floor
+(priority~3.0); \texttt{findings --all} and the JSON and SARIF output still contain everything. The floor was chosen on
+the tuning set with repository-level cross-validation: it cuts the median shown from 64.5 to 35.5 findings per project
+(mean 199 to 56), and of the 191 CVEs that VulnFlow finds, 190 stay above the floor in-sample and all 191 under
+cross-validation. Two features tried at the same time did not move the cross-validated ranking and were not adopted: a
+prior from the bug classes a project's own description suggests (top 10 $44.9 \to 45.2$\,\%), and per-file git-history
+churn over the 300 commits before the fix (top 1 $22.1 \to 20.7$\,\%).
+
+\subsection{Fourth sealed set}
+A fourth set of 66 projects (\texttt{bench/heldout4.json}), occurring in no other set and in no tuning data, was drawn
+and then measured once with the frozen 0.8 code (Table~\ref{tab:sealed4}). It is a harder draw than set~3 --- more code
+injection (16 cases) and XSS (8) --- and function recall holds at 62.1\,\% while the top ranks fall: the bug is in the
+top 10 for 30.3\,\% of projects and ranked first for 2 of 66. By class, recall at function level is deserialisation
+100\,\% (6 cases), open redirect 75\,\% (4), path 69\,\% (16), command 57\,\% (7), and code, ReDoS, SSRF and XSS 50\,\%
+each. The review queue shows a median of 160 of the 240 findings and folds none that were found. Adding certain mode
+changes recall by nothing material (top 10 $30.3 \to 31.8$\,\%, one more bug ranked first).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+set 4 (66) & function & file & top 10 & chance & first & findings \\
+\midrule
+v0.8 & \textbf{62.1\,\%} & \textbf{71.2\,\%} & \textbf{30.3\,\%} & 6.4\,\% & 3.0\,\% & 240 \\
+v0.8 with certain mode & 62.1\,\% & 71.2\,\% & 31.8\,\% & 6.4\,\% & 4.5\,\% & 240 \\
+\bottomrule
+\end{tabular}
+\caption{Fourth sealed set, same definitions as Table~\ref{tab:sealed}. Intervals for v0.8: function 50--73\,\%,
+top 10 21--42\,\%. Measured once with the frozen 0.8 code.}\label{tab:sealed4}
+\end{table}
+
+A first hunt with these additions, over six high-traffic PyPI projects shortlisted by \texttt{discover}, found no
+exploitable new bug: the mature targets were already hardened exactly where the scanner pointed (one archive extractor
+omits a \texttt{..} check but pins every download to a bundled SHA-256, so a tampered archive is rejected before
+extraction). Re-finding known bugs is measured; the discovery rate for \emph{new} bugs remains unmeasured, and
+\texttt{watch --feed} catching an incomplete fix is the more promising route to the first.
+
+\subsection{Tests added in 0.8}
+43 more tests (242 in total, all passing, offline): the symbolic engine on each weakness class including archive
+members, patched and wrapper guards, and renderers that return unescaped markup; patch verification with web, parameter
+and import-resolution cases; the Pysa adapter on toy flows; the JavaScript modules; and the review queue (the floor
+folds low-priority findings and keeps everything reachable through \texttt{--all}).
+
+
+%=====================================================================================
 \section{Difficulties faced and new skills}
 
 \subsection{Difficulties}
@@ -1033,7 +1129,7 @@ value lies in the parts no single tool covers:
 \item a common finding model;
 \item CWE harmonisation and deduplication across tools;
 \item separating known vulnerabilities from potential discoveries;
-\item verification that is reproducible and safe;
+\item verification that is reproducible and safe, up to a symbolic proof with a replayable witness;
 \item a disclosure process that is hard to get wrong.
 \end{itemize}
 On ground truth it was complete (3/3). On a realistic application it cut the queue a researcher has to read by 77\%.
@@ -1044,7 +1140,8 @@ candidates have a priority below 8. Human triage remains essential, and VulnFlow
 unnecessary. PoC generation is template-based and limited to three weakness classes. The CVSS vector is a
 suggestion, because attack vector and user interaction depend on how a library is used. The prototype targets
 Python only. On deliberately vulnerable code it is complete, but on historical CVEs of real projects it re-finds between 37\,\% and 65\,\%
-at function level (Section~\ref{sec:v05}). Its discovery rate for \emph{new} bugs remains unmeasured. That measurement is
+at function level across four sealed sets (Sections~\ref{sec:v05} and~\ref{sec:v08}). Its discovery rate for \emph{new} bugs
+remains unmeasured --- a first hunt of six real projects found none (Section~\ref{sec:v08}). That measurement is
 the honest next step, followed by disclosure through the tracker.
 
 \textbf{Future work.} The following would extend the tool:
