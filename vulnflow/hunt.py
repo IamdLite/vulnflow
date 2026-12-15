@@ -257,7 +257,10 @@ def run(target: str, root: Path, home: Path, store, tools: list[str] | None = No
             ev.stage("recheck-done", f"{counts['known']}|{counts['variant']}|{counts['related']}")
     store.upsert_findings(ranked)
     store.put_codemap(target, cmap.to_dict())
-    res.findings = store.findings(target)
+    # this run's findings (with the stored triage status): findings of earlier hunts whose code has changed or
+    # been fixed stay in the store for history, but must not be reported or fail --fail-on again
+    current = {f.id for f in ranked}
+    res.findings = [f for f in store.findings(target) if f.id in current]
     code = [f for f in res.findings if f.category not in ("dependency",)]
     res.funnel = {
         "raw": len(everything), "unique": len(merged),

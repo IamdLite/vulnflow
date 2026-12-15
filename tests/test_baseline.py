@@ -137,6 +137,22 @@ def test_cli_baseline_then_only_new_findings_fail_the_build(workspace, capsys):
     assert run(workspace, *hunt, "--fail-on", "nonsense") == 2
 
 
+def test_cli_fixed_finding_no_longer_fails_a_reused_workspace(workspace):
+    """A hunt reports what the code has now: a finding removed by a fix stays in the store, not in the gate."""
+    hunt = ("hunt", "tinyarchive", "-t", "modules", "--offline", "--fail-on", "low")
+    pkg = workspace / "labs/tinyarchive/v1.0/tinyarchive"
+    original = (pkg / "__init__.py").read_text()
+    assert run(workspace, "hunt", "tinyarchive", "-t", "modules", "--offline") == 0
+    assert run(workspace, "baseline", "create", "tinyarchive", "--reason", "seeded on purpose") == 0
+    (pkg / "__init__.py").write_text(original + "\n\ndef added(cmd):\n    import os\n    os.system('tar ' + cmd)\n")
+    assert run(workspace, *hunt) == 1                                     # the new sink fails
+    (pkg / "__init__.py").write_text(original)                            # ... and is fixed
+    assert run(workspace, *hunt) == 0                                     # same workspace: no stale failure
+    db = Store(workspace / ".vulnflow" / "vulnflow.db")
+    assert any("os.system('tar '" in (f.location.snippet or "") or f.location.start_line > original.count("\n")
+               for f in db.findings("tinyarchive")), "the earlier finding is kept for history"
+
+
 def test_cli_diff_base_needs_git(workspace, capsys):
     assert run(workspace, "hunt", "tinyarchive", "-t", "modules", "--offline", "--diff-base", "main") == 2
     assert "--diff-base main" in capsys.readouterr().err
