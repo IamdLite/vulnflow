@@ -1,7 +1,7 @@
 {
   "schema": "vulnflow-baseline/1",
   "tool": "vulnflow 0.8.0.dev0",
-  "updated": "2026-12-05T13:09:04+00:00",
+  "updated": "2026-12-15T22:33:54+00:00",
   "findings": [
     {
       "key": "f024a685411eef83c3a7",
@@ -92,6 +92,30 @@
       "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
     },
     {
+      "key": "c78b0d527ec65f883da6",
+      "path": "scripts/certain_eval.py",
+      "cwe": "CWE-502",
+      "title": "Consider possible security implications associated with pickle module",
+      "line": 65,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "fa74059ccd1352f3f22e",
+      "path": "scripts/certain_eval.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by command line",
+      "line": 68,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "9460c5e9176922742b6a",
+      "path": "scripts/certain_eval.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by command line",
+      "line": 87,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
       "key": "c0326c5fa9718274358e",
       "path": "scripts/evaluate.py",
       "cwe": "CWE-78",
@@ -106,6 +130,62 @@
       "title": "subprocess without shell equals true",
       "line": 87,
       "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "12fa15f73ee7642465d1",
+      "path": "scripts/fixcheck_eval.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by command line",
+      "line": 47,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "6fb9191bc36cdb11ad6e",
+      "path": "scripts/js_modules_eval.py",
+      "cwe": "CWE-330",
+      "title": "Standard pseudo-random generators are not suitable for security/cryptographic purposes",
+      "line": 46,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "0aa0b30289df251299bc",
+      "path": "scripts/js_modules_eval.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by command line",
+      "line": 130,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "965445b09105c00389f8",
+      "path": "scripts/mine_guards.py",
+      "cwe": "CWE-918",
+      "title": "Audit url open for permitted schemes",
+      "line": 39,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "2d72ef80a78c19594ae7",
+      "path": "scripts/mine_guards.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by command line",
+      "line": 43,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "540026f45f7d1a03f3c3",
+      "path": "scripts/mine_guards.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by command line",
+      "line": 48,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "6ace71d42624d45d1ab1",
+      "path": "scripts/mine_guards.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by command line",
+      "line": 98,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
     },
     {
       "key": "3864860f294482ce8c54",
@@ -148,6 +228,14 @@
       "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
     },
     {
+      "key": "1bbe1f48e74939acb1b5",
+      "path": "scripts/tune.py",
+      "cwe": "CWE-502",
+      "title": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible secu",
+      "line": 36,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
       "key": "212b1d82b454e0a9c306",
       "path": "scripts/tune.py",
       "cwe": "CWE-502",
@@ -170,6 +258,22 @@
       "title": "subprocess without shell equals true",
       "line": 75,
       "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "b279fc17ea2c4cd01def",
+      "path": "vulnflow/adapters/pysa.py",
+      "cwe": "CWE-78",
+      "title": "Consider possible security implications associated with the subprocess module",
+      "line": 15,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "3a950c8641055922709f",
+      "path": "vulnflow/adapters/pysa.py",
+      "cwe": "CWE-88",
+      "title": "subprocess without shell equals true",
+      "line": 70,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
     },
     {
       "key": "6df8ed54a01bb007c0da",
@@ -388,12 +492,28 @@
       "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
     },
     {
+      "key": "19b67a7f900513de0315",
+      "path": "vulnflow/cli.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 1025,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
       "key": "8a2e1d96ca5c1a984de6",
       "path": "vulnflow/cli.py",
       "cwe": "CWE-22",
       "title": "File write reached by entry-point argument",
       "line": 1202,
       "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "834493324199ef1407a7",
+      "path": "vulnflow/cli.py",
+      "cwe": "CWE-22",
+      "title": "File write reached by entry-point argument",
+      "line": 1358,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
     },
     {
       "key": "ed0d4150e4ef1fa7f9ae",
@@ -506,6 +626,30 @@
       "title": "subprocess without shell equals true",
       "line": 361,
       "reason": "reviewed 2026-12-05: paths come from the operator of a CLI or from the benchmark's own case list; templates render Markdown or validated Python; harness exec runs only in the sandbox; labs/ is deliberately vulnerable"
+    },
+    {
+      "key": "17df9e514cf43dc57978",
+      "path": "vulnflow/fixcheck.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by command line",
+      "line": 144,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "ea7b6547baec96082996",
+      "path": "vulnflow/fixcheck.py",
+      "cwe": "CWE-918",
+      "title": "Outbound request reached by command line",
+      "line": 255,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
+    },
+    {
+      "key": "cd739c06be1e2e94e667",
+      "path": "vulnflow/fixcheck.py",
+      "cwe": "CWE-22",
+      "title": "Directory creation reached by entry-point argument",
+      "line": 285,
+      "reason": "reviewed 2026-12-16: CLI output paths chosen by the user, fixed GitHub hosts, VulnFlow's own cache"
     },
     {
       "key": "602f2b5fe228bfaffb64",

@@ -2788,6 +2788,7 @@ name = "vulnflow"
 version = "0.8.0.dev0"
 source = { editable = "." }
 dependencies = [
+    { name = "click" },
     { name = "cvss" },
     { name = "jinja2" },
     { name = "jsonschema" },
@@ -2829,6 +2830,7 @@ js = [
 requires-dist = [
     { name = "anthropic", marker = "extra == 'ai'", specifier = ">=2.14" },
     { name = "bandit", marker = "extra == 'analysers'", specifier = ">=1.7.9" },
+    { name = "click", specifier = ">=8.1" },
     { name = "cvss", specifier = ">=3.1" },
     { name = "jinja2", specifier = ">=3.1" },
     { name = "jsonschema", specifier = ">=4.20" },
