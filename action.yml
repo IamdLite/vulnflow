@@ -43,6 +43,7 @@ runs:
         VF_TOOLS: ${{ inputs.tools }}
         VF_BASE: ${{ inputs.diff-base }}
         GH_BASE: ${{ github.base_ref }}
+        COLUMNS: "160"            # wide tables in the job log
       run: |
         set -u
         scope="$RUNNER_TEMP/vulnflow-scope.yml"

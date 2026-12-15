@@ -19,3 +19,21 @@ targets:
   - name: set-value-2.0.0
     source: targets/set-value-2.0.0
     notes: "github.com/jonschlinkert/set-value, added by vulnflow discover"
+  - name: extract-msg
+    source: targets/extract-msg
+    notes: "github.com/TeamMsgExtractor/msg-extractor, added by vulnflow discover"
+  - name: pbs-installer
+    source: targets/pbs-installer
+    notes: "github.com/frostming/pbs-installer, added by vulnflow discover"
+  - name: installer
+    source: targets/installer
+    notes: "github.com/pypa/installer, added by vulnflow discover"
+  - name: langgraph-checkpoint-redis
+    source: targets/langgraph-checkpoint-redis
+    notes: "github.com/redis-developer/langgraph-redis, added by vulnflow discover"
+  - name: orbax-checkpoint
+    source: targets/orbax-checkpoint
+    notes: "github.com/google/orbax, added by vulnflow discover"
+  - name: pydantic-yaml
+    source: targets/pydantic-yaml
+    notes: "github.com/NowanIlfideme/pydantic-yaml, added by vulnflow discover"
