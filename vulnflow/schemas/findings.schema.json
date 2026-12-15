@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/vulnflow/vulnflow/schemas/findings.schema.json",
+  "$id": "https://github.com/IamdLite/vulnflow/schemas/findings.schema.json",
   "title": "VulnFlow findings (vulnflow-findings/1)",
   "description": "Output of `vulnflow findings --json`. Fields are only added within a schema version; removing or changing one bumps it.",
   "type": "object",

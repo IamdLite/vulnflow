@@ -1337,15 +1337,31 @@ def baseline_show(ctx: typer.Context, target: str = typer.Argument(..., help="in
 
 
 @app.command()
-def export(ctx: typer.Context, format: str = typer.Argument(..., help="sarif | defectdojo"),
+def export(ctx: typer.Context, format: str = typer.Argument(..., help="sarif | defectdojo | github"),
            target: Optional[str] = typer.Option(None), output: str = typer.Option("vulnflow.sarif", "-o", "--output"),
            url: str = typer.Option("http://localhost:8080"), product: str = typer.Option("VulnFlow"),
            engagement: str = typer.Option("research"), all_: bool = typer.Option(False, "--all"),
-           per_tool: bool = typer.Option(False, help="also upload each analyser's raw report natively")):
-    """Hand findings to other tools (SARIF file, DefectDojo import)."""
+           per_tool: bool = typer.Option(False, help="also upload each analyser's raw report natively"),
+           fail_on: str = typer.Option("none", "--fail-on", help="github: the gate the summary reports against"),
+           path_prefix: str = typer.Option("", "--path-prefix", help="github: the target's directory in the repository")):
+    """Hand findings to other tools (SARIF file, DefectDojo import, GitHub Actions annotations + job summary)."""
     from .exporters import defectdojo, sarif
     w = ws(ctx)
     fs = w.store.findings(target)
+    if format == "github":
+        from .exporters import github
+        for line in github.annotations(fs, path_prefix):
+            print(line)
+        md = github.summary(fs, target or "all targets", path_prefix, fail_on)
+        dest = os.environ.get("GITHUB_STEP_SUMMARY") if output == "vulnflow.sarif" else output
+        if dest:
+            with open(dest, "a", encoding="utf-8") as fh:
+                fh.write(md)
+        else:
+            print(md)
+        return
+    if format not in ("sarif", "defectdojo"):
+        raise click.BadParameter(f"unknown format {format!r}: sarif | defectdojo | github")
     if not all_:
         fs = [f for f in fs if f.status != TriageStatus.FALSE_POSITIVE]
     doc = sarif.to_sarif(fs)

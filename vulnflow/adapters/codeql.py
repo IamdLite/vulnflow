@@ -18,7 +18,7 @@ PACK = {"python": "python", "javascript-typescript": "javascript", "java-kotlin"
         "ruby": "ruby", "csharp": "csharp"}
 
 
-LIBRARY_PACKS = {"python": Path(__file__).resolve().parents[2] / "rules" / "codeql" / "python-library"}
+LIBRARY_PACKS = {"python": Path(__file__).resolve().parents[1] / "data" / "rules" / "codeql" / "python-library"}
 
 
 def detect_languages(root: Path, min_files: int = 5, min_share: float = 0.15) -> list[str]:

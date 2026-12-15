@@ -87,7 +87,7 @@ TOOLS: dict[str, ToolSpec] = {t.name: t for t in [
     ToolSpec("gitleaks", "secrets", "hard-coded credentials and keys", binary="gitleaks",
              image="zricethezav/gitleaks:v8.21.2", homepage="https://gitleaks.io", download_mb=16, size_note="Docker image"),
     ToolSpec("variants", "variant search", "Semgrep rules mined from the target's published fixes: incomplete fixes, "
-             "sibling call sites", homepage="https://github.com/vulnflow", needs="semgrep + network (OSV.dev/GitHub)",
+             "sibling call sites", homepage="https://github.com/IamdLite/vulnflow", needs="semgrep + network (OSV.dev/GitHub)",
              install="builtin", size_note="uses Semgrep"),
     ToolSpec("codemap", "taint", "VulnFlow attack-surface map: entry points, sources, sinks, flows",
              homepage="(built in)", languages="python", install="builtin"),

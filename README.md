@@ -345,14 +345,14 @@ permissions: {contents: read, security-events: write}
 steps:
   - uses: actions/checkout@v4
     with: {fetch-depth: 0}
-  - uses: <owner>/vulnflow@v0.8.0
+  - uses: IamdLite/vulnflow@main      # or a release tag
     with: {fail-on: high}
 ```
 
 **pre-commit** (detector modules only, about a second per thousand lines; nothing is written to the repository):
 
 ```yaml
-- repo: https://github.com/<owner>/vulnflow
+- repo: https://github.com/IamdLite/vulnflow
   rev: v0.8.0
   hooks: [{id: vulnflow}]
 ```

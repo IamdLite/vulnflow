@@ -12,6 +12,10 @@ Making the output usable by a team; scanning and ranking are unchanged, so bench
 * SARIF output marks suppressed results (`inSource` / `external`); `findings --json` with the versioned schema
   `vulnflow-findings/1`.
 * GitHub Action (`action.yml`) and pre-commit hook (`vulnflow-precommit`).
+* `vulnflow export github`: workflow annotations on the flagged lines and a Markdown job summary (reported
+  findings only; what was left out and why). The action writes both and installs VulnFlow from its own checkout.
+* Fix: VulnFlow's Semgrep rules and CodeQL library pack were not in the wheel (a pip-installed VulnFlow ran Semgrep
+  without them); they now live in `vulnflow/data/rules` (`rules/` is a symlink).
 * `bench run --paired`: hunts the fixed revision too; reports the pair-correct rate (found before the fix, silent in
   the fixed functions after it) and findings per 1,000 lines.
 * Hardening: paths reported by analysers and plugins, and symlinks in the target, can no longer make VulnFlow read

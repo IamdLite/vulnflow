@@ -21,7 +21,9 @@ inputs:
     description: upload the results to GitHub code scanning (needs security-events write permission)
     default: "true"
   version:
-    description: VulnFlow version to install (a pip requirement specifier, e.g. ==0.8.0)
+    description: >
+      VulnFlow to install from PyPI (a pip requirement specifier, e.g. ==0.8.0); empty = the version of this action
+      (the ref in `uses: IamdLite/vulnflow@<ref>`), installed from its own checkout
     default: ""
 runs:
   using: composite
@@ -29,7 +31,10 @@ runs:
     - uses: actions/setup-python@v5
       with: {python-version: "3.12"}
     - shell: bash
-      run: pip install --quiet "vulnflow[analysers]${{ inputs.version }}"
+      env: {VF_VERSION: "${{ inputs.version }}", VF_ACTION: "${{ github.action_path }}"}
+      run: |
+        if [ -n "$VF_VERSION" ]; then pip install --quiet "vulnflow[analysers]$VF_VERSION"
+        else pip install --quiet "$VF_ACTION[analysers]"; fi
     - id: scan
       shell: bash
       env:
@@ -50,6 +55,8 @@ runs:
         rc=0
         vulnflow --plain --scope "$scope" hunt repo "${args[@]}" || rc=$?
         vulnflow --plain --scope "$scope" export sarif --target repo -o "$RUNNER_TEMP/vulnflow.sarif"
+        # annotations on the flagged lines + the job summary (visible to anyone who can see the run)
+        vulnflow --plain --scope "$scope" export github --target repo --fail-on "$VF_FAIL" --path-prefix "$VF_PATH"
         echo "sarif=$RUNNER_TEMP/vulnflow.sarif" >> "$GITHUB_OUTPUT"
         echo "rc=$rc" >> "$GITHUB_OUTPUT"
     - if: inputs.upload-sarif == 'true'

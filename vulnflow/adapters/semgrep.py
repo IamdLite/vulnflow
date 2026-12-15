@@ -7,7 +7,7 @@ from pathlib import Path
 from ..models import Finding, Location, Severity
 from .base import Adapter, norm_cwe, read_snippet, relpath, run_tool
 
-RULES = Path(__file__).resolve().parents[2] / "rules"
+RULES = Path(__file__).resolve().parents[1] / "data" / "rules"
 _SEV = {"ERROR": Severity.HIGH, "WARNING": Severity.MEDIUM, "INFO": Severity.LOW}
 
 

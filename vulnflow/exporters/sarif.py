@@ -42,6 +42,6 @@ def to_sarif(findings: list[Finding]) -> dict:
                            "priority": f.priority, "known_ids": f.known_ids}})
     return {"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",
             "runs": [{"tool": {"driver": {"name": "VulnFlow", "version": __version__,
-                                          "informationUri": "https://github.com/vulnflow/vulnflow",
+                                          "informationUri": "https://github.com/IamdLite/vulnflow",
                                           "rules": list(rules.values())}},
                       "results": results}]}

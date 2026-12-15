@@ -45,7 +45,7 @@ jobs:
           /tmp/wheel/bin/vulnflow --version
           # every subpackage and data file made it into the wheel
           /tmp/wheel/bin/python -c "import vulnflow.prove, vulnflow.certain.engine, vulnflow.modules.python_sinks, vulnflow.ranker; vulnflow.ranker.weights() or exit(1)"
-          /tmp/wheel/bin/python -c "import vulnflow.fixcheck, vulnflow.modules.js, vulnflow.adapters.pysa as p, vulnflow.guards as g; assert g.library(); assert (p.DATA / 'models' / 'vulnflow_web.pysa').is_file() and (p.DATA / 'stubs' / 'flask' / '__init__.pyi').is_file()"
+          /tmp/wheel/bin/python -c "import vulnflow.fixcheck, vulnflow.modules.js, vulnflow.adapters.pysa as p, vulnflow.guards as g; assert g.library(); import vulnflow.adapters.semgrep as s, vulnflow.exporters.github; assert len(list(s.RULES.glob('*.yml'))) == 2; assert (p.DATA / 'models' / 'vulnflow_web.pysa').is_file() and (p.DATA / 'stubs' / 'flask' / '__init__.pyi').is_file()"
       - uses: actions/upload-artifact@v4
         with: {name: dist, path: dist/}
 

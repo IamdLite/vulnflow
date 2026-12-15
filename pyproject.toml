@@ -32,7 +32,8 @@ packages = ["vulnflow", "vulnflow.adapters", "vulnflow.exporters", "vulnflow.mod
 "share/vulnflow/examples/tools" = ["docs/examples/tools/ruff-security.yml", "docs/examples/tools/bandit-json.yml"]
 
 [tool.setuptools.package-data]
-vulnflow = ["templates/*.j2", "schemas/*.json", "data/*.json", "data/pysa/models/*.pysa", "data/pysa/stubs/**/*.pyi"]
+vulnflow = ["templates/*.j2", "schemas/*.json", "data/*.json", "data/pysa/models/*.pysa", "data/pysa/stubs/**/*.pyi",
+            "data/rules/*.yml", "data/rules/codeql/python-library/*"]
 
 [tool.ruff]
 target-version = "py311"

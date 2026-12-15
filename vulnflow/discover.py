@@ -42,7 +42,7 @@ TOP_PYPI = "https://hugovk.github.io/top-pypi-packages/top-pypi-packages-30-days
 PYPI = "https://pypi.org/pypi/{}/json"
 DEPSDEV = "https://api.deps.dev/v3/projects/{}"
 GH = "https://api.github.com"
-UA = {"User-Agent": "vulnflow-discover (+https://github.com/vulnflow)"}
+UA = {"User-Agent": "vulnflow-discover (+https://github.com/IamdLite/vulnflow)"}
 
 # Bug classes VulnFlow's code map and rules can follow from source to sink.
 CLASSES: dict[str, set[str]] = {
