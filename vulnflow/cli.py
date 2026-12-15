@@ -1343,7 +1343,10 @@ def export(ctx: typer.Context, format: str = typer.Argument(..., help="sarif | d
            engagement: str = typer.Option("research"), all_: bool = typer.Option(False, "--all"),
            per_tool: bool = typer.Option(False, help="also upload each analyser's raw report natively"),
            fail_on: str = typer.Option("none", "--fail-on", help="github: the gate the summary reports against"),
-           path_prefix: str = typer.Option("", "--path-prefix", help="github: the target's directory in the repository")):
+           path_prefix: str = typer.Option("", "--path-prefix", help="github: the target's directory in the repository"),
+           omit_suppressed: str = typer.Option("", "--omit-suppressed", help="sarif: leave out results suppressed "
+                                               "for these reasons (inline,baseline); GitHub code scanning ignores "
+                                               "SARIF suppressions")):
     """Hand findings to other tools (SARIF file, DefectDojo import, GitHub Actions annotations + job summary)."""
     from .exporters import defectdojo, sarif
     w = ws(ctx)
@@ -1364,7 +1367,7 @@ def export(ctx: typer.Context, format: str = typer.Argument(..., help="sarif | d
         raise click.BadParameter(f"unknown format {format!r}: sarif | defectdojo | github")
     if not all_:
         fs = [f for f in fs if f.status != TriageStatus.FALSE_POSITIVE]
-    doc = sarif.to_sarif(fs)
+    doc = sarif.to_sarif(fs, tuple(x.strip() for x in omit_suppressed.split(",") if x.strip()))
     if format == "sarif":
         Path(output).write_text(json.dumps(doc, indent=2))
         ui.console.print(f"{len(fs)} findings → {output}")

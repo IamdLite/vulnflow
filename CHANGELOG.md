@@ -14,6 +14,9 @@ Making the output usable by a team; scanning and ranking are unchanged, so bench
 * GitHub Action (`action.yml`) and pre-commit hook (`vulnflow-precommit`).
 * `vulnflow export github`: workflow annotations on the flagged lines and a Markdown job summary (reported
   findings only; what was left out and why). The action writes both and installs VulnFlow from its own checkout.
+* SARIF: the rule id carries the severity (`CWE-78/B602/high`), because GitHub code scanning reads
+  `security-severity` per rule while VulnFlow rates each finding; `export sarif --omit-suppressed inline` leaves out
+  lines reviewed in the code, since GitHub ignores SARIF suppressions (the action uses it).
 * Fix: a hunt reported (and `--fail-on` failed on) findings of earlier hunts in the same workspace whose code had
   since been fixed; it now reports this run's findings (earlier ones stay in the store for history). The benchmark
   uses a fresh store per hunt and is unaffected.

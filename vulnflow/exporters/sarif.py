@@ -19,11 +19,19 @@ def _suppressions(f: Finding) -> dict:
     return {}                       # "unchanged" is a scope, not a judgement: the result stays active
 
 
-def to_sarif(findings: list[Finding]) -> dict:
+def to_sarif(findings: list[Finding], omit_suppressed: tuple[str, ...] = ()) -> dict:
+    """SARIF 2.1.0. ``omit_suppressed``: leave out results suppressed for these reasons ("inline", "baseline").
+
+    The rule id carries the severity (``CWE-78/B602/high``) because consumers such as GitHub code scanning read
+    ``security-severity`` per rule, not per result, and VulnFlow rates each finding on its own: the same Bandit
+    rule can be high on one line (input reaches it) and medium on another.
+    """
     rules: dict[str, dict] = {}
     results: list[dict] = []
     for f in findings:
-        rid = f"{f.cwe[0] if f.cwe else 'CWE-unknown'}/{f.rule_id}"
+        if f.suppressed and f.suppressed.partition(":")[0] in omit_suppressed:
+            continue
+        rid = f"{f.cwe[0] if f.cwe else 'CWE-unknown'}/{f.rule_id}/{f.severity.value}"
         rules.setdefault(rid, {
             "id": rid, "name": f.rule_id, "shortDescription": {"text": f.title},
             # primary CWE only, in the CodeQL tag style most SARIF consumers (DefectDojo, GitHub) parse

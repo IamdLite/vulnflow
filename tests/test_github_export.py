@@ -31,3 +31,15 @@ def test_summary_counts_and_verdict(monkeypatch):
     assert "a \\| b" in md
     ok = github.summary([finding(5, suppressed="baseline")], "repo", fail_on="high")
     assert ":white_check_mark: **no new finding at or above `high`**" in ok
+
+
+def test_sarif_for_github_omits_inline_and_rates_each_result():
+    from vulnflow.exporters.sarif import to_sarif
+    fs = [finding(3), finding(5, sev=Severity.MEDIUM), finding(7, suppressed="inline: allow-listed"),
+          finding(9, suppressed="baseline")]
+    doc = to_sarif(fs, omit_suppressed=("inline",))
+    run = doc["runs"][0]
+    assert [r["locations"][0]["physicalLocation"]["region"]["startLine"] for r in run["results"]] == [3, 5, 9]
+    sev = {r["id"]: r["properties"]["security-severity"] for r in run["tool"]["driver"]["rules"]}
+    assert sev == {"CWE-78/B602/high": "7.5", "CWE-78/B602/medium": "5.0"}
+    assert len(to_sarif(fs)["runs"][0]["results"]) == 4                 # by default nothing is left out

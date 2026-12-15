@@ -55,7 +55,9 @@ runs:
         [ -n "$base" ] && args+=(--diff-base "$base")
         rc=0
         vulnflow --plain --scope "$scope" hunt repo "${args[@]}" || rc=$?
-        vulnflow --plain --scope "$scope" export sarif --target repo -o "$RUNNER_TEMP/vulnflow.sarif"
+        # GitHub ignores SARIF suppressions: lines reviewed in the code (# vulnflow: ignore[...] reason) are left out
+        # of the upload, so they do not open alerts; baseline findings stay (the accepted-debt record on the branch)
+        vulnflow --plain --scope "$scope" export sarif --target repo --omit-suppressed inline -o "$RUNNER_TEMP/vulnflow.sarif"
         # annotations on the flagged lines + the job summary (visible to anyone who can see the run)
         vulnflow --plain --scope "$scope" export github --target repo --fail-on "$VF_FAIL" --path-prefix "$VF_PATH"
         echo "sarif=$RUNNER_TEMP/vulnflow.sarif" >> "$GITHUB_OUTPUT"
