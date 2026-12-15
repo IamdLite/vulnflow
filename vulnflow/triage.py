@@ -82,6 +82,8 @@ def _points(f: Finding, root: Path, ctx: ranker.Context) -> list[tuple[float, st
                     [reach["status"]]))
     if any(r.split(":")[-1] in INFORMATIONAL for r in f.rule_ids) and len(f.rule_ids) == 1:
         out.append((-4.0, "informational rule only"))
+    if f.guarded:
+        out.append((-8.0, f"guarded: {f.guarded}"))
     if f.status in (TriageStatus.KNOWN, TriageStatus.FALSE_POSITIVE):
         out.append((-20.0, "already public" if f.status == TriageStatus.KNOWN else "false positive"))
     return out

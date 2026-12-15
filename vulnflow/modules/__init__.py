@@ -341,7 +341,15 @@ class Ctx:
     def _origin_expr(self, node, env: dict[str, str]) -> str:
         best = ""
         order = {"request": 3, "param": 2, "self": 1, "": 0}
-        for n in ast.walk(node):
+        stack = [node]
+        while stack:
+            n = stack.pop()
+            if isinstance(n, ast.Compare) and n is not node:
+                continue                    # a comparison yields a boolean, not the compared data
+            if isinstance(n, ast.IfExp):
+                stack += [n.body, n.orelse]  # the condition chooses between the branches; it is not the value
+                continue
+            stack.extend(ast.iter_child_nodes(n))
             o = ""
             if isinstance(n, (ast.Attribute, ast.Call)):
                 d = dotted(n if isinstance(n, ast.Attribute) else n.func)

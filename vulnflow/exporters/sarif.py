@@ -39,7 +39,7 @@ def to_sarif(findings: list[Finding], omit_suppressed: tuple[str, ...] = ()) -> 
                            "security-severity": _SEC[f.severity], "all-cwes": f.cwe}})
         results.append({
             "ruleId": rid, "level": _LEVEL[f.severity],
-            "message": {"text": f.message or f.title},
+            "message": {"text": (f.message or f.title) + (f" (guarded: {f.guarded})" if f.guarded else "")},
             "locations": [{"physicalLocation": {
                 "artifactLocation": {"uri": f.location.path},
                 "region": {"startLine": max(f.location.start_line, 1),
@@ -47,7 +47,8 @@ def to_sarif(findings: list[Finding], omit_suppressed: tuple[str, ...] = ()) -> 
             "partialFingerprints": {"vulnflow/v1": f.id},
             **_suppressions(f),
             "properties": {"tools": f.tools, "rule_ids": f.rule_ids, "status": f.status.value,
-                           "priority": f.priority, "known_ids": f.known_ids}})
+                           "priority": f.priority, "known_ids": f.known_ids,
+                           **({"guarded": f.guarded} if f.guarded else {})}})
     return {"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",
             "runs": [{"tool": {"driver": {"name": "VulnFlow", "version": __version__,
                                           "informationUri": "https://github.com/IamdLite/vulnflow",

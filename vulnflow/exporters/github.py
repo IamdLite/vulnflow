@@ -3,11 +3,18 @@
 SARIF uploaded to code scanning is the durable record, but its alerts are visible only to people with write access.
 Annotations (``::error file=...``) show on the pull request diff and the run page for anyone who can see the
 repository, and the job summary is the first thing a reviewer opens. Only *reported* findings are annotated: not
-suppressed (baseline, inline, unchanged code), not known and not false positives -- the same set ``--fail-on`` gates on.
+suppressed (baseline, inline, unchanged code), not guarded by a complete check, not known and not false positives --
+the same set ``--fail-on`` gates on.
+
+The summary also shows what each analyser contributed: its raw results, how many of the merged findings it is part
+of, how many only it found, and how many duplicates the merge removed (one finding per file, line and weakness class,
+whatever number of analysers reported it).
 """
 
+import json
 import os
 from collections import Counter
+from pathlib import Path
 
 from ..models import Finding, Severity, TriageStatus
 
@@ -17,7 +24,7 @@ MAX_ANNOTATIONS = 50        # GitHub keeps at most 50 annotations per job (10 er
 
 
 def reported(findings: list[Finding]) -> list[Finding]:
-    return sorted((f for f in findings if not f.suppressed
+    return sorted((f for f in findings if not f.suppressed and not f.guarded
                    and f.status not in (TriageStatus.KNOWN, TriageStatus.FALSE_POSITIVE)),
                   key=lambda f: (-f.severity.rank, -f.priority, f.location.path, f.location.start_line))
 
@@ -48,10 +55,50 @@ def annotations(findings: list[Finding], prefix: str = "", min_severity: Severit
     return out
 
 
-def summary(findings: list[Finding], target: str, prefix: str = "", fail_on: str = "none", show: int = 25) -> str:
+def last_run(home: Path, target: str) -> dict:
+    """The newest ``runs/<target>-*/summary.json`` the hunt wrote (per-analyser raw counts and the funnel)."""
+    runs = sorted(Path(home, "runs").glob(f"{target}-*/summary.json"), key=lambda p: p.stat().st_mtime)
+    for p in reversed(runs):
+        if p.parent.name.rsplit("-", 1)[0] == target:
+            try:
+                return dict(json.loads(p.read_text()))
+            except (OSError, ValueError):
+                return {}
+    return {}
+
+
+def analysers(findings: list[Finding], run: dict) -> list[str]:
+    """Markdown table: what each analyser reported, and what merging their results removed."""
+    tools: dict = run.get("tools") or {}
+    current = [f for f in findings if f.status != TriageStatus.FALSE_POSITIVE]
+    names = list(tools) + sorted({t for f in current for t in (f.tools or [f.tool])} - set(tools))
+    if not names:
+        return []
+    rows = ["| analyser | raw results | in merged findings | found only by it | confirmed by another | time |",
+            "|---|---:|---:|---:|---:|---:|"]
+    for n in names:
+        mine = [f for f in current if n in (f.tools or [f.tool])]
+        alone = sum(set(f.tools or [f.tool]) == {n} for f in mine)
+        t = tools.get(n, {})
+        status = t.get("status", "ok")
+        raw = t.get("raw", "-") if status == "ok" else f"{status}"
+        secs = f"{t['seconds']:.1f} s" if isinstance(t.get("seconds"), (int, float)) else "-"
+        rows.append(f"| {n} | {raw} | {len(mine)} | {alone} | {len(mine) - alone} | {secs} |")
+    funnel = run.get("funnel") or {}
+    raw_total, unique = funnel.get("raw"), funnel.get("unique", len(current))
+    multi = sum(len(set(f.tools or [f.tool])) > 1 for f in current)
+    head = (f"**{len(names)} analysers, {raw_total} raw results → {unique} findings** "
+            f"({raw_total - unique} duplicate results merged; {multi} confirmed by two or more analysers)."
+            if isinstance(raw_total, int) else f"**{len(names)} analysers → {len(current)} findings.**")
+    return [head, "", *rows, ""]
+
+
+def summary(findings: list[Finding], target: str, prefix: str = "", fail_on: str = "none", show: int = 25,
+            run: dict | None = None) -> str:
     """Markdown for ``$GITHUB_STEP_SUMMARY``: verdict, counts, the reported findings, what was left out and why."""
     rep = reported(findings)
     left_out = Counter(f.suppressed.partition(":")[0] for f in findings if f.suppressed)
+    guarded = sum(bool(f.guarded) and not f.suppressed for f in findings)
     known = sum(f.status == TriageStatus.KNOWN for f in findings)
     by_sev = Counter(f.severity for f in rep)
     failing = [f for f in rep if fail_on != "none" and f.severity.rank >= Severity(fail_on).rank]
@@ -73,10 +120,14 @@ def summary(findings: list[Finding], target: str, prefix: str = "", fail_on: str
     lines = [f"## VulnFlow: `{target}`", "", verdict, "",
              "| reported | critical | high | medium | low | info |", "|---:|---:|---:|---:|---:|---:|",
              f"| {len(rep)} | " + " | ".join(str(by_sev.get(s, 0)) for s in Severity) + " |", ""]
-    if left_out or known:
+    lines += analysers(findings, run or {})
+    if left_out or known or guarded:
         why = {"baseline": "accepted in `.vulnflow-baseline.json`", "unchanged": "in code this change did not touch",
                "inline": "suppressed inline (`# vulnflow: ignore`)"}
         parts = [f"{n} {why.get(k, k)}" for k, n in sorted(left_out.items())]
+        if guarded:
+            parts.append(f"{guarded} behind a complete check (allow-list, path containment, `--`), kept in SARIF "
+                         "as `note`")
         if known:
             parts.append(f"{known} already public (known CVE/advisory)")
         lines += ["Left out: " + "; ".join(parts) + ".", ""]

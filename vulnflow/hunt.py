@@ -227,6 +227,13 @@ def run(target: str, root: Path, home: Path, store, tools: list[str] | None = No
         guards.annotate(merged, root)
     except Exception as exc:  # noqa: BLE001 -- an annotation must never stop a hunt
         ev.stage("guards-failed", f"{type(exc).__name__}: {str(exc)[:120]}")
+    try:                                  # a complete check before the sink already rejects the attack input
+        from . import validated
+        n = validated.apply(merged, root)
+        if n:
+            ev.stage("guarded", f"{n} findings behind a complete check (info, below the review floor)")
+    except Exception as exc:  # noqa: BLE001
+        ev.stage("guarded-failed", f"{type(exc).__name__}: {str(exc)[:120]}")
     ranked = triage.rank(merged, root)
     if "prove" in (tools or []):
         ranked = _prove(target, root, ranked, out, res, ev)
@@ -269,6 +276,7 @@ def run(target: str, root: Path, home: Path, store, tools: list[str] | None = No
         "with_flow": sum(bool(f.flow) for f in code),
         "high_flows": sum(bool(f.flow) and f.flow.get("confidence") == "high" for f in code),
         "multi_tool": sum(len(set(f.tools)) > 1 for f in code),
+        "guarded": sum(bool(f.guarded) for f in code),
         "published": len(res.known.advisories) if res.known else 0,
         "published_affecting": len(res.known.affecting) if res.known else 0,
         "matched_known": counts["known"], "variants": counts["variant"], "related": counts["related"],

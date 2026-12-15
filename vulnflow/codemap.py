@@ -345,15 +345,23 @@ class _Taint(ast.NodeVisitor):
     def origins(self, node: ast.AST | None) -> set:
         if node is None:
             return set()
-        self._skip = set()
+        skip: set = set()
+        for sub in ast.walk(node):          # a condition is not the value: `a if cond else b`, `x == y`
+            if isinstance(sub, ast.IfExp):
+                skip.update(id(n) for n in ast.walk(sub.test))
+            elif isinstance(sub, ast.Compare) and sub is not node:
+                skip.update(id(n) for n in ast.walk(sub))
+        self._skip = skip
         out: set = set()
         for sub in ast.walk(node):
+            if id(sub) in skip:
+                continue
             parent = getattr(sub, "_vf_parent", None)
             if isinstance(parent, ast.Attribute) and parent.value is sub:
                 if isinstance(sub, ast.Name) and sub.id in self.env:
                     out |= self.env[sub.id]
                 continue            # only the outermost attribute chain is matched against sources
-            if isinstance(sub, ast.Attribute) and id(sub) not in self._skip:
+            if isinstance(sub, ast.Attribute) and id(sub) not in skip:
                 dotted = _dotted(sub)
                 if dotted in self.env:
                     out |= self.env[dotted]
@@ -362,11 +370,12 @@ class _Taint(ast.NodeVisitor):
                 classes = SANITISERS.get(cname) or SANITISERS.get(cname.split(".")[-1] if "." in cname else "")
                 if classes:
                     inner = set().union(*(self.origins(a) for a in sub.args)) if sub.args else set()
+                    self._skip = skip
                     tag = "*" if "*" in classes else ",".join(sorted(classes))
                     out |= {o if o.startswith("sanitised[") else f"sanitised[{tag}]{o}" for o in inner}
-                    self._skip.update(id(n) for a in sub.args for n in ast.walk(a))
+                    skip.update(id(n) for a in sub.args for n in ast.walk(a))
                     continue
-            if id(sub) in self._skip:
+            if id(sub) in skip:
                 continue
             if isinstance(sub, ast.Name) and sub.id in self.env:
                 out |= self.env[sub.id]
@@ -510,7 +519,7 @@ class _Taint(ast.NodeVisitor):
                     if key and "()" not in key:
                         self.env[key] = self.env.get(key, set()) | added
         self.fi.calls.append((name, node.lineno, args, kws))
-        self.cm.check_sink(self.mod, self.fi, node, name, args, kws, recv)
+        self.cm.check_sink(self.mod, self.fi, node, name, args, kws, recv, self.origins)
         src = self.cm.match_source(self.mod, node)
         if src:
             self.cm.add_source(self.mod, self.fi, node, src[1], src[0], src[2])
@@ -640,7 +649,7 @@ class Analyzer:
         return bool(ARCHIVE_HINT.search(mod.rel) or ARCHIVE_HINT.search(fi.cls or "") or ARCHIVE_HINT.search(fi.qual))
 
     def check_sink(self, mod, fi, node: ast.Call, name: str, args: list[set], kws: dict[str, set],
-                   recv: set | None = None) -> None:
+                   recv: set | None = None, origins=None) -> None:
         spec = None
         method = node.func.attr if isinstance(node.func, ast.Attribute) else ""
         dangerous: set = set()
@@ -677,7 +686,14 @@ class Analyzer:
                 dangerous = (args[0] if args else set()) | kws.get("args", set())
             else:
                 spec = ("process launch (argument injection)", "CWE-88")
-                dangerous = (args[0] if args else set()) | kws.get("args", set())
+                argv = node.args[0] if node.args else next((k.value for k in node.keywords if k.arg == "args"), None)
+                if origins is not None and isinstance(argv, (ast.List, ast.Tuple)) and any(
+                        isinstance(e, ast.Constant) and e.value == "--" for e in argv.elts):
+                    # after "--" no element can become an option: only what comes before it can inject one
+                    cut = next(i for i, e in enumerate(argv.elts) if isinstance(e, ast.Constant) and e.value == "--")
+                    dangerous = set().union(*(origins(e) for e in argv.elts[:cut])) if cut else set()
+                else:
+                    dangerous = (args[0] if args else set()) | kws.get("args", set())
         elif name == "yaml.load":
             loader = next((k.value for k in node.keywords if k.arg == "Loader"), node.args[1] if len(node.args) > 1 else None)
             lname = _dotted(loader) if loader is not None else ""

@@ -1,8 +1,9 @@
 name: VulnFlow
 description: >
-  Hunt a Python/JS project for injection, path traversal, SSRF, deserialisation and ReDoS weaknesses. In a pull request
-  only code the pull request changed is reported, findings accepted in .vulnflow-baseline.json are left out, and the
-  results go to GitHub code scanning as SARIF.
+  Run several security analysers (VulnFlow modules, Semgrep, Bandit, optionally CodeQL, OSV-Scanner, Trivy, Gitleaks)
+  and merge their results into one deduplicated, ranked list. In a pull request only code the pull request changed is
+  reported, findings accepted in .vulnflow-baseline.json or behind a complete check are left out, and the results go
+  to the job summary, a pull-request comment and GitHub code scanning (SARIF).
 branding: {icon: shield, color: purple}
 inputs:
   path:
@@ -12,7 +13,10 @@ inputs:
     description: fail if a reported finding has this severity or higher (none | info | low | medium | high | critical)
     default: high
   tools:
-    description: analysers (comma-separated); empty = the default set
+    description: >
+      analysers (comma-separated). modules, semgrep, bandit and codemap run from the pip install; codeql uses the
+      runner's CodeQL toolcache; osv-scanner, trivy and gitleaks run from their pinned Docker images. All results are
+      merged into one finding per file, line and weakness class.
     default: "modules,semgrep,bandit"
   diff-base:
     description: git ref to compare with; default in a pull request = its base branch, elsewhere = report everything
@@ -20,6 +24,14 @@ inputs:
   upload-sarif:
     description: upload the results to GitHub code scanning (needs security-events write permission)
     default: "true"
+  comment:
+    description: >
+      in a pull request, post the summary as one comment and update it on every push (needs pull-requests write
+      permission; skipped for pull requests from forks, whose token is read-only)
+    default: "false"
+  github-token:
+    description: token for the pull-request comment
+    default: ${{ github.token }}
   version:
     description: >
       VulnFlow to install from PyPI (a pip requirement specifier, e.g. ==0.8.0); empty = the version of this action
@@ -28,7 +40,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with: {python-version: "3.12"}
     - shell: bash
       env: {VF_VERSION: "${{ inputs.version }}", VF_ACTION: "${{ github.action_path }}"}
@@ -51,19 +63,54 @@ runs:
           "$GITHUB_WORKSPACE/$VF_PATH" > "$scope"
         base="$VF_BASE"
         if [ -z "$base" ] && [ -n "$GH_BASE" ]; then git fetch --quiet origin "$GH_BASE"; base="origin/$GH_BASE"; fi
-        args=(--tools "$VF_TOOLS" --offline --fail-on "$VF_FAIL")
+        # analysers that are not pip packages: CodeQL from the runner's toolcache, the others as pinned Docker images
+        IFS=, read -ra wanted <<< "$VF_TOOLS"
+        for t in "${wanted[@]}"; do
+          t="$(echo "$t" | xargs)"
+          case "$t" in
+            codeql)
+              if ! command -v codeql >/dev/null; then
+                cq="$(ls -d /opt/hostedtoolcache/CodeQL/*/x64/codeql 2>/dev/null | sort -V | tail -1)"
+                if [ -n "$cq" ]; then export PATH="$cq:$PATH"; else vulnflow tools install codeql; fi
+              fi ;;
+            osv-scanner|trivy|gitleaks)
+              docker pull --quiet "$(python -c "from vulnflow.tools import TOOLS; print(TOOLS['$t'].image)")" >/dev/null ;;
+          esac
+        done
+        # --no-known: no published-CVE lookup (rate limits); network analysers (osv-scanner, trivy DB) still run
+        args=(--tools "$VF_TOOLS" --no-known --fail-on "$VF_FAIL")
         [ -n "$base" ] && args+=(--diff-base "$base")
         rc=0
         vulnflow --plain --scope "$scope" hunt repo "${args[@]}" || rc=$?
         # GitHub ignores SARIF suppressions: lines reviewed in the code (# vulnflow: ignore[...] reason) are left out
         # of the upload, so they do not open alerts; baseline findings stay (the accepted-debt record on the branch)
         vulnflow --plain --scope "$scope" export sarif --target repo --omit-suppressed inline -o "$RUNNER_TEMP/vulnflow.sarif"
-        # annotations on the flagged lines + the job summary (visible to anyone who can see the run)
-        vulnflow --plain --scope "$scope" export github --target repo --fail-on "$VF_FAIL" --path-prefix "$VF_PATH"
+        # annotations on the flagged lines + the job summary (visible to anyone who can see the run): every
+        # analyser's raw results, merged and deduplicated, then the findings the gate decides on
+        vulnflow --plain --scope "$scope" export github --target repo --fail-on "$VF_FAIL" --path-prefix "$VF_PATH" \
+          -o "$RUNNER_TEMP/vulnflow.md"
+        cat "$RUNNER_TEMP/vulnflow.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "summary=$RUNNER_TEMP/vulnflow.md" >> "$GITHUB_OUTPUT"
         echo "sarif=$RUNNER_TEMP/vulnflow.sarif" >> "$GITHUB_OUTPUT"
         echo "rc=$rc" >> "$GITHUB_OUTPUT"
+    - if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        MD: ${{ steps.scan.outputs.summary }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        # one comment per pull request, updated in place (found by its hidden marker)
+        body="$(printf '<!-- vulnflow -->\n%s\n\n<sub>[workflow run](%s)</sub>\n' "$(cat "$MD")" "$RUN_URL")"
+        id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+              --jq '.[] | select(.body | startswith("<!-- vulnflow -->")) | .id' | head -1)" || true
+        if [ -n "$id" ]; then gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null \
+          || echo "::warning::could not update the pull-request comment"
+        else gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null \
+          || echo "::warning::could not comment on the pull request (pull-requests: write?)"; fi
     - if: inputs.upload-sarif == 'true'
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       with: {sarif_file: "${{ steps.scan.outputs.sarif }}", category: vulnflow}
     - shell: bash
       run: exit ${{ steps.scan.outputs.rc }}

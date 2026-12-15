@@ -43,3 +43,27 @@ def test_sarif_for_github_omits_inline_and_rates_each_result():
     sev = {r["id"]: r["properties"]["security-severity"] for r in run["tool"]["driver"]["rules"]}
     assert sev == {"CWE-78/B602/high": "7.5", "CWE-78/B602/medium": "5.0"}
     assert len(to_sarif(fs)["runs"][0]["results"]) == 4                 # by default nothing is left out
+
+
+def test_summary_shows_each_analyser_and_the_duplicates_merged(tmp_path):
+    import json
+    a = finding(3)                                                   # bandit + modules on the same line
+    b = finding(5)
+    b.tools = ["semgrep"]
+    g = finding(7)
+    g.guarded = "`name` checked on line 6"
+    run = {"tools": {"bandit": {"raw": 4, "seconds": 1.2, "status": "ok"},
+                     "modules": {"raw": 2, "seconds": 0.4, "status": "ok"},
+                     "semgrep": {"raw": 3, "seconds": 2.0, "status": "ok"},
+                     "codeql": {"raw": 0, "seconds": 0, "status": "missing"}},
+           "funnel": {"raw": 9, "unique": 3}}
+    (tmp_path / "runs" / "t-abc").mkdir(parents=True)
+    (tmp_path / "runs" / "t-abc" / "summary.json").write_text(json.dumps(run))
+    md = github.summary([a, b, g], "t", fail_on="high", run=github.last_run(tmp_path, "t"))
+    assert "**4 analysers, 9 raw results → 3 findings** (6 duplicate results merged; 2 confirmed" in md
+    assert "| bandit | 4 | 2 | 0 | 2 | 1.2 s |" in md
+    assert "| semgrep | 3 | 1 | 1 | 0 | 2.0 s |" in md
+    assert "| codeql | missing |" in md
+    assert "1 behind a complete check" in md
+    assert "app/views.py:7" not in md                                # guarded: not listed, not annotated
+    assert not [ln for ln in github.annotations([g]) if ln]

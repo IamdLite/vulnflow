@@ -1355,7 +1355,8 @@ def export(ctx: typer.Context, format: str = typer.Argument(..., help="sarif | d
         from .exporters import github
         for line in github.annotations(fs, path_prefix):
             print(line)
-        md = github.summary(fs, target or "all targets", path_prefix, fail_on)
+        md = github.summary(fs, target or "all targets", path_prefix, fail_on,
+                            run=github.last_run(w.home, target) if target else {})
         dest = os.environ.get("GITHUB_STEP_SUMMARY") if output == "vulnflow.sarif" else output
         if dest:
             with open(dest, "a", encoding="utf-8") as fh:
