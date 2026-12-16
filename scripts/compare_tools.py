@@ -7,7 +7,7 @@ Every tool runs standalone on the vulnerable revision (parent of the fix commit)
   bandit    Bandit, default profile (every plugin), ``tests/`` excluded as VulnFlow does
   semgrep   Semgrep CE with the registry pack ``p/python`` (fetched once to bench/rules/p-python.yml, not
             redistributed, so every case uses the same rules), ``tests/`` excluded
-  codeql    CodeQL, stock ``python-security-extended`` suite (no VulnFlow library models), --ram 3000
+  codeql    CodeQL, stock ``python-security-extended`` suite (no VulnFlow library models), all cores, --ram 3000
   vulnflow  ``vulnflow hunt -t modules,semgrep,bandit`` (VulnFlow's own rules + Bandit, merged and ranked)
 
 Each tool is scored with the same rule as ``vulnflow bench``: a finding counts when it has the case's weakness class
@@ -40,6 +40,7 @@ from vulnflow.models import Finding  # noqa: E402
 from vulnflow.tools import TOOLS  # noqa: E402
 
 P_PYTHON = ROOT / "bench" / "rules" / "p-python.yml"
+SETS = {"cases", "dev", "heldout", "heldout2", "heldout3", "heldout4"}
 CONF = {"high": 2, "medium": 1, "low": 0}
 
 
@@ -73,7 +74,7 @@ def run_codeql(root: Path, work: Path) -> list[Finding]:
     if not codeql:
         raise RuntimeError("codeql not installed")
     db, sarif = work / "codeql-db", work / "codeql.sarif"
-    common = ["--threads=2", "--ram=3000"]
+    common = ["--threads=0", "--ram=3000"]
     subprocess.run([codeql, "database", "create", str(db), "--language=python", f"--source-root={root}",
                     "--overwrite", *common], check=True, capture_output=True, timeout=1800)
     subprocess.run([codeql, "database", "analyze", str(db),
@@ -123,8 +124,11 @@ def main() -> None:
     ap.add_argument("--no-paired", action="store_true")
     a = ap.parse_args()
     tools = [t for t in a.tools.split(",") if t]
-    cases = bench.load_set(a.set)[: a.limit or None]
-    out = ROOT / "bench" / "results" / f"compare-{a.set}.jsonl"
+    name = a.set
+    if name not in SETS:
+        raise SystemExit(f"unknown set {name!r}: {', '.join(sorted(SETS))}")
+    cases = bench.load_set(name)[: a.limit or None]
+    out = ROOT / "bench" / "results" / f"compare-{name}.jsonl"
     done = set()
     if out.exists():
         done = {(r["case"], r["tool"]) for r in map(json.loads, out.read_text().splitlines()) if r}
@@ -161,7 +165,9 @@ def main() -> None:
             print(f"{i:3}/{len(cases)} {case['id']:28} {t:9} {r.get('error', hit)[:60]:30} "
                   f"{r.get('findings', 0):5} findings {r.get('seconds', 0):6.0f}s"
                   f"{'  after fix: ' + str(r['fixed_flags']) if 'fixed_flags' in r else ''}", flush=True)
+        # vulnflow: ignore[CWE-22] case ids come from the checked-in, checksummed benchmark set (GHSA-/PYSEC- ids)
         shutil.rmtree(work_root / "src" / case["id"], ignore_errors=True)
+        # vulnflow: ignore[CWE-22] same: an id from the benchmark set
         shutil.rmtree(work_root / "src" / f"{case['id']}-fixed", ignore_errors=True)
 
 
