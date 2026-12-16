@@ -103,3 +103,17 @@ targets:
     source: labs/tinyarchive/v1.0
     notes: intentionally vulnerable lab target
 """
+_LAB = "labs/tinyarchive/v1.0"
+
+
+def scope_template(folder: Path) -> str:
+    """The scope file `init` writes: the lab target only where it exists (a checkout of the repository); after a
+    pip install it would make every command fail, so the target list starts with a commented example instead."""
+    if (folder / _LAB).is_dir():
+        return SCOPE_TEMPLATE
+    head = SCOPE_TEMPLATE[:SCOPE_TEMPLATE.index("targets:\n")]
+    return head + ("targets: []\n"
+                   "# add the code you may analyse, for example:\n"
+                   "# targets:\n"
+                   "#   - {name: myapp, source: ./myapp}                       # a local directory\n"
+                   "#   - {name: lib, source: https://github.com/owner/lib}   # a public git repository\n")

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.1 (2026-12-16)
+
+* Published on PyPI: `pip install "vulnflow[analysers]"`. Releases are uploaded by `.github/workflows/release.yml`
+  through PyPI trusted publishing (no stored token).
+* `vulnflow init` / `setup` no longer list the lab target outside a checkout of this repository: after a pip install it
+  made every command fail with a scope error. The scope file then starts with no target and a commented example.
+* README rewritten: short, CI first, current screenshots; the complete manual moved to `docs/GUIDE.md`. The v0.2 demo
+  video, its asciinema recording and the scripts that made them were removed.
+
 ## 0.8.0 (2026-12-16)
 
 Making the output usable by a team; scanning and ranking are unchanged, so benchmark results stay comparable.
