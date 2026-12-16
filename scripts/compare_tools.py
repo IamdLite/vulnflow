@@ -5,8 +5,8 @@
 Every tool runs standalone on the vulnerable revision (parent of the fix commit) of each case:
 
   bandit    Bandit, default profile (every plugin), ``tests/`` excluded as VulnFlow does
-  semgrep   Semgrep CE with the registry pack ``p/python`` (bench/rules/p-python.yml, fetched once so every case
-            uses the same 151 rules), ``tests/`` excluded
+  semgrep   Semgrep CE with the registry pack ``p/python`` (fetched once to bench/rules/p-python.yml, not
+            redistributed, so every case uses the same rules), ``tests/`` excluded
   codeql    CodeQL, stock ``python-security-extended`` suite (no VulnFlow library models), --ram 3000
   vulnflow  ``vulnflow hunt -t modules,semgrep,bandit`` (VulnFlow's own rules + Bandit, merged and ranked)
 
@@ -59,6 +59,11 @@ def run_bandit(root: Path, work: Path) -> list[Finding]:
 
 
 def run_semgrep(root: Path, work: Path) -> list[Finding]:
+    if not P_PYTHON.is_file():     # Semgrep Rules License: fetched, not redistributed with VulnFlow
+        import urllib.request
+        P_PYTHON.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen("https://semgrep.dev/c/p/python", timeout=60) as r:  # noqa: S310 -- fixed URL
+            P_PYTHON.write_bytes(r.read())
     a = SemgrepAdapter([str(P_PYTHON)])
     return a.parse(a.execute(root, work), "t", root)
 
