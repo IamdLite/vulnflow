@@ -783,13 +783,17 @@ def safe_markup(ctx: Ctx):
 @detector("python/xss/response", "Response body or header from data", "CWE-79", "medium", "low",
           bad=("from django.http import HttpResponse\ndef v(request):\n    return HttpResponse(request.GET['q'])\n",
                "class H:\n    def send_error(self, code, reason):\n        self.set_status(code, reason)\n        self.write(reason)\n"),
-          good=("from django.http import HttpResponse\ndef v(request):\n    return HttpResponse('ok')\n",))
+          good=("from django.http import HttpResponse\ndef v(request):\n    return HttpResponse('ok')\n",
+                "from django.http import HttpResponse\ndef v(request):\n    return HttpResponse(request.GET['q'], content_type='text/plain')\n"))
 def response(ctx: Ctx):
     """Request data returned without a template; reason phrases and headers that accept line breaks."""
     for c in ctx.calls:
         n = ctx.name(c.func)
         last = n.split(".")[-1]
-        if last in ("HttpResponse", "HTMLResponse", "make_response", "Response", "HttpResponseBadRequest", "HttpResponseNotFound", "HttpResponseServerError", "PlainTextResponse"):
+        if last in ("HttpResponse", "HTMLResponse", "make_response", "Response", "HttpResponseBadRequest", "HttpResponseNotFound", "HttpResponseServerError"):
+            ctype = ctx.kw(c, "content_type") or ctx.kw(c, "mimetype") or ctx.kw(c, "media_type")
+            if isinstance(ctype, ast.Constant) and isinstance(ctype.value, str) and not re.search(r"html|xml", ctype.value, re.I):
+                continue            # text/plain, application/json: the browser does not parse markup
             a = ctx.arg(c, 0, "content") or ctx.kw(c, "body") or ctx.kw(c, "text")
             if a is not None and ctx.origin(a, c) == "request" and not ESC.search(ast.unparse(a)) and "json" not in ast.unparse(c).lower():
                 yield hit(c, "Request data is returned in the response body.", "medium")

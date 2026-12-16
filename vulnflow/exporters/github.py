@@ -98,8 +98,8 @@ def summary(findings: list[Finding], target: str, prefix: str = "", fail_on: str
     """Markdown for ``$GITHUB_STEP_SUMMARY``: verdict, counts, the reported findings, what was left out and why."""
     rep = reported(findings)
     left_out = Counter(f.suppressed.partition(":")[0] for f in findings if f.suppressed)
-    guarded = sum(bool(f.guarded) and not f.suppressed for f in findings)
-    known = sum(f.status == TriageStatus.KNOWN for f in findings)
+    guarded = sum(bool(f.guarded) and not f.suppressed and f.status != TriageStatus.KNOWN for f in findings)
+    known = sum(f.status == TriageStatus.KNOWN and not f.suppressed for f in findings)
     by_sev = Counter(f.severity for f in rep)
     failing = [f for f in rep if fail_on != "none" and f.severity.rank >= Severity(fail_on).rank]
     repo, sha = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_SHA", "")

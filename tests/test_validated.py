@@ -147,3 +147,20 @@ def test_hunt_guarded_fix_is_quiet_and_vulnerable_version_is_not(tmp_path):
     assert rc == 0
     assert not [f for f in guarded if f.severity.value in ("medium", "high", "critical")]
     assert any(f.guarded for f in guarded)
+
+
+def test_plain_text_response_is_not_markup(tmp_path):
+    flows = _flows(tmp_path, '''
+        from flask import Flask, request
+        from django.http import HttpResponse
+        app = Flask(__name__)
+
+        @app.route("/t")
+        def t():
+            return HttpResponse(request.args["a"], content_type="text/plain")
+
+        @app.route("/h")
+        def h():
+            return HttpResponse(request.args["a"], content_type="text/html")
+    ''')
+    assert [f.sink["line"] for f in flows if f.cwe == "CWE-79"] == [12]

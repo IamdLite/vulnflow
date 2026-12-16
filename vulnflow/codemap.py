@@ -285,6 +285,15 @@ class FuncInfo:
     returns: set[str] = field(default_factory=set)
 
 
+def _not_html(call: ast.Call) -> bool:
+    """A response with a constant non-HTML content type (text/plain, application/json): no markup is parsed."""
+    for k in call.keywords:
+        if k.arg in ("content_type", "mimetype", "media_type") and isinstance(k.value, ast.Constant) \
+                and isinstance(k.value.value, str):
+            return "html" not in k.value.value.lower() and "xml" not in k.value.value.lower()
+    return False
+
+
 def _dotted(node: ast.AST) -> str:
     parts = []
     while isinstance(node, ast.Attribute):
@@ -669,7 +678,7 @@ class Analyzer:
             write = isinstance(mode, ast.Constant) and isinstance(mode.value, str) and OPEN_WRITE.search(mode.value)
             spec = ("file write" if write else "file read", "CWE-22")
             dangerous = set(recv)
-        elif name in SINKS and (new or name not in NEW_SINKS):
+        elif name in SINKS and (new or name not in NEW_SINKS) and not (SINKS[name][1] == "CWE-79" and _not_html(node)):
             kind, cwe, idx, kwn = SINKS[name]
             spec = (kind, cwe)
             for i in idx:
