@@ -31,6 +31,8 @@ def to_sarif(findings: list[Finding], omit_suppressed: tuple[str, ...] = ()) -> 
     for f in findings:
         if f.suppressed and f.suppressed.partition(":")[0] in omit_suppressed:
             continue
+        if f.guarded and "guarded" in omit_suppressed:     # behind a complete check: no alert, no PR comment
+            continue
         rid = f"{f.cwe[0] if f.cwe else 'CWE-unknown'}/{f.rule_id}/{f.severity.value}"
         rules.setdefault(rid, {
             "id": rid, "name": f.rule_id, "shortDescription": {"text": f.title},

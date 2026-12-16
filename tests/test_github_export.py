@@ -67,3 +67,13 @@ def test_summary_shows_each_analyser_and_the_duplicates_merged(tmp_path):
     assert "1 behind a complete check" in md
     assert "app/views.py:7" not in md                                # guarded: not listed, not annotated
     assert not [ln for ln in github.annotations([g]) if ln]
+
+
+def test_sarif_can_leave_out_guarded_findings():
+    from vulnflow.exporters.sarif import to_sarif
+    g = finding(7)
+    g.guarded = "`p` checked on line 6"
+    fs = [finding(3), g]
+    assert len(to_sarif(fs, omit_suppressed=("inline", "guarded"))["runs"][0]["results"]) == 1
+    kept = to_sarif(fs)["runs"][0]["results"]
+    assert len(kept) == 2 and kept[1]["properties"]["guarded"] == "`p` checked on line 6"

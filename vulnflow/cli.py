@@ -1345,7 +1345,7 @@ def export(ctx: typer.Context, format: str = typer.Argument(..., help="sarif | d
            fail_on: str = typer.Option("none", "--fail-on", help="github: the gate the summary reports against"),
            path_prefix: str = typer.Option("", "--path-prefix", help="github: the target's directory in the repository"),
            omit_suppressed: str = typer.Option("", "--omit-suppressed", help="sarif: leave out results suppressed "
-                                               "for these reasons (inline,baseline); GitHub code scanning ignores "
+                                               "for these reasons (inline,baseline,guarded); GitHub code scanning ignores "
                                                "SARIF suppressions")):
     """Hand findings to other tools (SARIF file, DefectDojo import, GitHub Actions annotations + job summary)."""
     from .exporters import defectdojo, sarif

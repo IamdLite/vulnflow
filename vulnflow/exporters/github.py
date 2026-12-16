@@ -126,8 +126,8 @@ def summary(findings: list[Finding], target: str, prefix: str = "", fail_on: str
                "inline": "suppressed inline (`# vulnflow: ignore`)"}
         parts = [f"{n} {why.get(k, k)}" for k, n in sorted(left_out.items())]
         if guarded:
-            parts.append(f"{guarded} behind a complete check (allow-list, path containment, `--`), kept in SARIF "
-                         "as `note`")
+            parts.append(f"{guarded} behind a complete check (allow-list, path containment, `--`): "
+                         "`vulnflow findings --all` lists them")
         if known:
             parts.append(f"{known} already public (known CVE/advisory)")
         lines += ["Left out: " + "; ".join(parts) + ".", ""]

@@ -28,7 +28,10 @@ class OsvScannerAdapter(Adapter):
     def execute(self, root: Path, out_dir: Path) -> str:
         inv = tools.Invocation(["--format", "json", "-r", "/src"], mounts=[tools.Mount(root, "/src")],
                                network=True, ok_codes=(0, 1, 128))
-        return tools.run(self.spec, inv).stdout
+        try:
+            return tools.run(self.spec, inv).stdout
+        except RuntimeError:          # 129+: the OSV.dev query failed (network); one retry before giving up
+            return tools.run(self.spec, inv).stdout
 
     def parse(self, raw: str, target: str, root: Path) -> list[Finding]:
         data = json.loads(raw or "{}")
