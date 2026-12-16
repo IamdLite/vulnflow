@@ -29,6 +29,11 @@ inputs:
       in a pull request, post the summary as one comment and update it on every push (needs pull-requests write
       permission; skipped for pull requests from forks, whose token is read-only)
     default: "false"
+  baseline-artifact:
+    description: >
+      when the gate fails, upload every open finding of the run as `.vulnflow-baseline.json` (artifact
+      vulnflow-baseline): to adopt VulnFlow on an existing code base, review it and commit it
+    default: "true"
   github-token:
     description: token for the pull-request comment
     default: ${{ github.token }}
@@ -91,6 +96,10 @@ runs:
           -o "$RUNNER_TEMP/vulnflow.md"
         cat "$RUNNER_TEMP/vulnflow.md" >> "$GITHUB_STEP_SUMMARY"
         echo "summary=$RUNNER_TEMP/vulnflow.md" >> "$GITHUB_OUTPUT"
+        # adopting on an existing code base: every open finding of this run as a baseline, ready to commit
+        mkdir -p "$RUNNER_TEMP/vulnflow-baseline"
+        vulnflow --plain --scope "$scope" baseline create repo -o "$RUNNER_TEMP/vulnflow-baseline/.vulnflow-baseline.json" \
+          --reason "accepted when VulnFlow was adopted" >/dev/null || true
         echo "sarif=$RUNNER_TEMP/vulnflow.sarif" >> "$GITHUB_OUTPUT"
         echo "rc=$rc" >> "$GITHUB_OUTPUT"
     - if: inputs.comment == 'true' && github.event_name == 'pull_request'
@@ -109,6 +118,13 @@ runs:
           || echo "::warning::could not update the pull-request comment"
         else gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null \
           || echo "::warning::could not comment on the pull request (pull-requests: write?)"; fi
+    - if: inputs.baseline-artifact == 'true' && steps.scan.outputs.rc != '0'
+      uses: actions/upload-artifact@v7
+      with:
+        name: vulnflow-baseline
+        path: ${{ runner.temp }}/vulnflow-baseline/.vulnflow-baseline.json
+        include-hidden-files: true
+        if-no-files-found: ignore
     - if: inputs.upload-sarif == 'true'
       uses: github/codeql-action/upload-sarif@v4
       with: {sarif_file: "${{ steps.scan.outputs.sarif }}", category: vulnflow}
