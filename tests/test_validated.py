@@ -164,3 +164,28 @@ def test_plain_text_response_is_not_markup(tmp_path):
             return HttpResponse(request.args["a"], content_type="text/html")
     ''')
     assert [f.sink["line"] for f in flows if f.cwe == "CWE-79"] == [12]
+
+
+def test_a_parameter_checked_by_every_caller_is_guarded():
+    helper = '''
+def write(path):
+    with open(path, "a") as fh:
+        fh.write("x")
+
+def f():
+    name = request.args["n"]
+    if name not in LOGS:
+        abort(404)
+    write(os.path.join(BASE, name))
+'''
+    assert "in the caller" in _guard(helper, 'open(path, "a")')
+    unchecked = helper + "\ndef g():\n    write(request.args['n'])\n"
+    assert _guard(unchecked, 'open(path, "a")') == ""            # one caller passes an unchecked value
+    callback = helper + "\nHANDLERS = [write]\n"
+    assert _guard(callback, 'open(path, "a")') == ""             # called from elsewhere: callers unknown
+
+
+def test_request_and_argv_are_never_constants():
+    body = ALLOW.replace("return open(os.path.join(BASE, name)).read()",
+                         "return open(os.path.join(BASE, name, sys.argv[1])).read()")
+    assert _guard("import sys\n" + body, "open(") == ""

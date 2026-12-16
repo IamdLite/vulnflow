@@ -28,6 +28,7 @@ analyser that reported the line.
 from __future__ import annotations
 
 import ast
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -39,6 +40,9 @@ INJECTION = PATH | {"CWE-78", "CWE-77", "CWE-88", "CWE-89", "CWE-79", "CWE-94", 
 EXITS = {"abort", "flask.abort", "sys.exit", "exit", "os._exit"}
 RESOLVE = {"realpath", "resolve", "abspath"}          # abspath removes '..' (enough for traversal, not for links)
 FUNC = (ast.FunctionDef, ast.AsyncFunctionDef)
+# attacker-controlled whatever the imports say: never a constant
+SOURCE = re.compile(r"(^|\.)(request|req)(\.|$)|^sys\.argv|environ|^sys\.stdin|get_argument|query_params")
+UNSAFE = "<source>"
 
 
 def _dotted(n: ast.AST) -> str:
@@ -116,8 +120,13 @@ def _names(expr: ast.AST) -> set[str]:
             stack += list(n.args) + [k.value for k in n.keywords]
             if isinstance(n.func, ast.Attribute):          # method on a value: x.strip() carries x
                 stack.append(n.func.value)
+            elif isinstance(n.func, ast.Name) and n.func.id in ("input", "raw_input"):
+                out.add(UNSAFE)
             continue
         if isinstance(n, ast.Attribute):
+            if SOURCE.search(_dotted(n)):
+                out.add(UNSAFE)
+                continue
             root: ast.AST = n
             while isinstance(root, ast.Attribute):
                 root = root.value
@@ -127,7 +136,7 @@ def _names(expr: ast.AST) -> set[str]:
                 stack.append(root)
             continue
         if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
-            out.add(n.id)
+            out.add(UNSAFE if n.id in ("request", "req") else n.id)
             continue
         stack.extend(ast.iter_child_nodes(n))
     return out
@@ -272,21 +281,73 @@ def guard_for(fi: _File, line: int, cwes: set[str]) -> str:
     stmt = _stmt_at(fn, line)
     if stmt is None:
         return ""
-    params = {a.arg for a in [*fn.args.posonlyargs, *fn.args.args, *fn.args.kwonlyargs]}   # type: ignore[attr-defined]
 
-    def ok(expr: ast.AST, at: ast.stmt, depth: int, seen: set[str]) -> list[str] | None:
-        """The checks that make every value in ``expr`` safe at ``at``, or None."""
-        valid = _validated_at(fi, fn, at, cwes)
+    def params(f: ast.AST) -> set[str]:
+        a = f.args  # type: ignore[attr-defined]
+        return {x.arg for x in [*a.posonlyargs, *a.args, *a.kwonlyargs]}
+
+    def from_callers(f: ast.AST, v: str, depth: int, seen: set[str]) -> list[str] | None:
+        """A parameter is checked when every call of its function in this file passes a checked value."""
+        name = getattr(f, "name", "")
+        if not isinstance(fi.parent.get(f), ast.Module):
+            return None                                    # methods and nested functions: callers unknown
+        calls, other_uses = [], 0
+        for n in ast.walk(fi.tree):
+            if isinstance(n, ast.Name) and n.id == name and isinstance(n.ctx, ast.Load):
+                par = fi.parent.get(n)
+                if isinstance(par, ast.Call) and par.func is n:
+                    calls.append(par)
+                else:
+                    other_uses += 1                        # passed as a callback: callers unknown
+        if not calls or other_uses:
+            return None
+        a = f.args  # type: ignore[attr-defined]
+        pos = [x.arg for x in [*a.posonlyargs, *a.args]]
+        defaults = dict(zip(pos[len(pos) - len(a.defaults):], a.defaults))
+        defaults.update({k.arg: d for k, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None})
+        out: list[str] = []
+        for c in calls:
+            if any(isinstance(x, ast.Starred) for x in c.args) or any(k.arg is None for k in c.keywords):
+                return None
+            i = pos.index(v) if v in pos else -1
+            arg = c.args[i] if 0 <= i < len(c.args) else next((k.value for k in c.keywords if k.arg == v), None)
+            if arg is None:
+                if isinstance(defaults.get(v), ast.Constant):
+                    continue
+                return None
+            caller = _function_at(fi, c.lineno)
+            at = _stmt_at(caller, c.lineno) if caller is not None else None
+            if caller is None or at is None:
+                return None
+            sub = ok(caller, arg, at, depth + 1, seen)
+            if sub is None:
+                return None
+            out += [f"{r} in the caller" if "in the caller" not in r else r for r in sub]
+        return out
+
+    def ok(f: ast.AST, expr: ast.AST, at: ast.stmt, depth: int, seen: set[str]) -> list[str] | None:
+        """The checks that make every value in ``expr`` safe at ``at`` (inside function ``f``), or None."""
+        valid = _validated_at(fi, f, at, cwes)
+        ps = params(f)
         reasons: list[str] = []
         for v in _names(expr):
+            key = f"{getattr(f, 'name', '')}.{v}"
             if v in valid:
                 reasons.append(f"`{v}` checked on line {valid[v]}")
                 continue
-            if v in ("self", "cls") or (v in fi.constants and v not in params) or v in fi.imported:
-                continue
-            if v in params or depth >= 3 or v in seen:
+            if v == UNSAFE:
                 return None
-            defs = [a for a in ast.walk(fn) if isinstance(a, (ast.Assign, ast.AnnAssign)) and a.lineno < at.lineno and any(
+            if v in ("self", "cls") or (v in fi.constants and v not in ps) or v in fi.imported:
+                continue
+            if depth >= 4 or key in seen:
+                return None
+            if v in ps:
+                sub = from_callers(f, v, depth, seen | {key})
+                if sub is None:
+                    return None
+                reasons += sub
+                continue
+            defs = [a for a in ast.walk(f) if isinstance(a, (ast.Assign, ast.AnnAssign)) and a.lineno < at.lineno and any(
                 isinstance(t, ast.Name) and t.id == v for t in (a.targets if isinstance(a, ast.Assign) else [a.target]))]
             if not defs:
                 if v in {"True", "False", "None"} or v in dir(__builtins__):
@@ -295,7 +356,7 @@ def guard_for(fi: _File, line: int, cwes: set[str]) -> str:
             last = max(defs, key=lambda a: a.lineno)
             if last.value is None:
                 return None
-            sub = ok(last.value, last, depth + 1, seen | {v})
+            sub = ok(f, last.value, last, depth + 1, seen | {key})
             if sub is None:
                 return None
             reasons += sub
@@ -310,7 +371,7 @@ def guard_for(fi: _File, line: int, cwes: set[str]) -> str:
                 if cut is not None and all(isinstance(e, ast.Constant) for e in elts[:cut]) and not any(
                         k.arg == "shell" for k in call.keywords):
                     return f"argument list ends options with `--` (line {call.lineno})"
-    r = ok(_expr_of(stmt), stmt, 0, set())
+    r = ok(fn, _expr_of(stmt), stmt, 0, set())
     if not r:                     # nothing checked: a constant sink is the analysers' business, not a guard
         return ""
     return "; ".join(dict.fromkeys(r))
