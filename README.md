@@ -338,16 +338,30 @@ Suppressed results are exported to SARIF as suppressions, so GitHub code scannin
 dismissed. `vulnflow findings --json` follows the versioned schema
 [findings.schema.json](vulnflow/schemas/findings.schema.json).
 
-**GitHub Action** (reports changed code in pull requests, uploads SARIF to code scanning):
+**Guarded findings**: a code finding whose sink values were all validated before it, in the same function or by
+every caller in the file, by a check that leaves on failure (an allow-list, `realpath` + `commonpath` containment,
+`is_relative_to`, `startswith(base + os.sep)`, or `--` before every variable argument of a process) drops to `info`
+with the reason, below the review floor and out of any `--fail-on` gate. Incomplete checks are not accepted.
+
+**GitHub Action**: runs several analysers, merges their results (one finding per file, line and weakness class),
+reports only changed code in pull requests, and writes annotations, a job summary with a per-analyser table (raw
+results, merged, found only by it, duplicates removed), an optional pull-request comment updated on every push, and
+SARIF for code scanning. When the gate fails, the run's open findings are uploaded as a ready-to-commit
+`.vulnflow-baseline.json` (artifact `vulnflow-baseline`).
 
 ```yaml
-permissions: {contents: read, security-events: write}
+permissions: {contents: read, security-events: write, pull-requests: write}
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v5
     with: {fetch-depth: 0}
   - uses: IamdLite/vulnflow@main      # or a release tag
-    with: {fail-on: high}
+    with:
+      fail-on: high
+      tools: modules,semgrep,bandit,codeql,osv-scanner,trivy,gitleaks   # default: modules,semgrep,bandit
+      comment: true
 ```
+
+Live example: [IamdLite/pygoat pull request #2](https://github.com/IamdLite/pygoat/pull/2).
 
 **pre-commit** (detector modules only, about a second per thousand lines; nothing is written to the repository):
 
