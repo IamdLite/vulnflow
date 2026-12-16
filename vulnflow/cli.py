@@ -67,7 +67,7 @@ def init(ctx: typer.Context, force: bool = typer.Option(False, "--force")):
     w = ws(ctx)
     if w.scope_path.exists() and not force:
         raise click.UsageError(f"{w.scope_path} exists (use --force)")
-    w.scope_path.write_text(scope_template(w.scope_path.parent))
+    w.scope_path.write_text(scope_template(w.scope_path.parent))  # vulnflow: ignore[CWE-22] the user's own scope file, at the path they chose
     ui.console.print(f"[ok]✓[/] wrote {w.scope_path} -- set [key]researcher[/], add targets, then read ETHICS.md")
 
 
@@ -164,7 +164,7 @@ def setup(ctx: typer.Context,
     # 1. scope file
     if not w.scope_path.exists():
         if not interactive or typer.confirm(f"No scope file at {w.scope_path}. Create one now?", default=True):
-            w.scope_path.write_text(scope_template(w.scope_path.parent))
+            w.scope_path.write_text(scope_template(w.scope_path.parent))  # vulnflow: ignore[CWE-22] the user's own scope file, at the path they chose
             ui.console.print(f"[ok]✓[/] wrote {w.scope_path}: set [key]researcher[/] and read ETHICS.md")
     else:
         ui.console.print(f"[ok]✓[/] scope file {w.scope_path}")
