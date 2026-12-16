@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 (unreleased)
+## 0.8.0 (2026-12-16)
 
 Making the output usable by a team; scanning and ranking are unchanged, so benchmark results stay comparable.
 
@@ -31,6 +31,28 @@ Making the output usable by a team; scanning and ranking are unchanged, so bench
   Python 3.11-3.13 test matrix with coverage, a wheel build check.
 * Dogfooding: VulnFlow's own findings (160, reviewed) are accepted in its `.vulnflow-baseline.json`; the CI self-scan
   fails on any new high-severity finding.
+
+One answer from many analysers in CI:
+
+* The action runs any of VulnFlow's modules, Semgrep, Bandit, CodeQL (from the runner's toolcache), OSV-Scanner,
+  Trivy and Gitleaks (pinned Docker images) in one hunt (`tools:` input) and merges their results into one finding per
+  file, line and weakness class.
+* The job summary and an optional pull-request comment (`comment: true`, updated in place) show, per analyser, its raw
+  results, the merged findings it appears in, what it found alone and what another analyser confirmed, and its time;
+  then why each left-out finding is not reported (baseline, unchanged code, guarded).
+* **Guarded findings** (`vulnflow/validated.py`): a sink whose every variable input passed a complete check before it,
+  in the same function or in every caller in the file, is marked guarded (severity info, ranked down, no annotation,
+  left out of SARIF with `--omit-suppressed guarded`). Complete checks: allow-list membership, path containment of a
+  resolved path (`commonpath`, `is_relative_to`, `startswith(base + os.sep)`), and `--` before variable arguments of a
+  subprocess. Request data, `sys.argv`, the environment, stdin and `input()` are never treated as constants.
+* When the gate fails the action uploads a ready-to-commit `.vulnflow-baseline.json` (artifact `vulnflow-baseline`).
+* Fixes: no XSS on responses with a constant non-HTML content type; a value used only in a condition or comparison no
+  longer taints the sink; arguments after a literal `--` are not argument injection; OSV-Scanner retries once when
+  the OSV.dev query fails.
+* Removed the action's `version` input (it installed from PyPI, where VulnFlow is not published); the action installs
+  the VulnFlow of the ref it is used at (`IamdLite/vulnflow@v0`, `@v0.8.0`).
+* `scripts/compare_tools.py`, `scripts/compare_report.py`: VulnFlow against Bandit, Semgrep `p/python` and CodeQL on the
+  benchmark checkouts, scored the same way.
 
 Proofs instead of suspicions (new analysis; benchmark numbers for the new parts are tuning-set numbers until a fourth
 sealed set is drawn):

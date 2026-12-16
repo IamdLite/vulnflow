@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vulnflow"
-version = "0.8.0.dev0"
+version = "0.8.0"
 description = "Open-source pipeline for responsible CVE discovery: target selection, multi-tool analysis, sandboxed canary PoCs, advisories and coordinated disclosure."
 readme = "README.md"
 license = {text = "Apache-2.0"}

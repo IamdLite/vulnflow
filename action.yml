@@ -1,9 +1,6 @@
 name: VulnFlow
-description: >
-  Run several security analysers (VulnFlow modules, Semgrep, Bandit, optionally CodeQL, OSV-Scanner, Trivy, Gitleaks)
-  and merge their results into one deduplicated, ranked list. In a pull request only code the pull request changed is
-  reported, findings accepted in .vulnflow-baseline.json or behind a complete check are left out, and the results go
-  to the job summary, a pull-request comment and GitHub code scanning (SARIF).
+description: Runs Semgrep, Bandit, CodeQL, Trivy, OSV-Scanner, Gitleaks and own detectors as one ranked, deduplicated list.
+author: IamdLite
 branding: {icon: shield, color: purple}
 inputs:
   path:
@@ -37,21 +34,14 @@ inputs:
   github-token:
     description: token for the pull-request comment
     default: ${{ github.token }}
-  version:
-    description: >
-      VulnFlow to install from PyPI (a pip requirement specifier, e.g. ==0.8.0); empty = the version of this action
-      (the ref in `uses: IamdLite/vulnflow@<ref>`), installed from its own checkout
-    default: ""
 runs:
   using: composite
   steps:
     - uses: actions/setup-python@v6
       with: {python-version: "3.12"}
     - shell: bash
-      env: {VF_VERSION: "${{ inputs.version }}", VF_ACTION: "${{ github.action_path }}"}
-      run: |
-        if [ -n "$VF_VERSION" ]; then pip install --quiet "vulnflow[analysers]$VF_VERSION"
-        else pip install --quiet "$VF_ACTION[analysers]"; fi
+      env: {VF_ACTION: "${{ github.action_path }}"}
+      run: pip install --quiet "$VF_ACTION[analysers]"   # the VulnFlow of this action's ref
     - id: scan
       shell: bash
       env:

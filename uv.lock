@@ -2785,7 +2785,7 @@ wheels = [
 
 [[package]]
 name = "vulnflow"
-version = "0.8.0.dev0"
+version = "0.8.0"
 source = { editable = "." }
 dependencies = [
     { name = "click" },

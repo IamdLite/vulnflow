@@ -354,7 +354,7 @@ permissions: {contents: read, security-events: write, pull-requests: write}
 steps:
   - uses: actions/checkout@v5
     with: {fetch-depth: 0}
-  - uses: IamdLite/vulnflow@main      # or a release tag
+  - uses: IamdLite/vulnflow@v0        # latest 0.x release; or pin @v0.8.0
     with:
       fail-on: high
       tools: modules,semgrep,bandit,codeql,osv-scanner,trivy,gitleaks   # default: modules,semgrep,bandit
