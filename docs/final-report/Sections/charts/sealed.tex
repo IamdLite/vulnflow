@@ -1,0 +1,30 @@
+% Data: tab:sealed (bench/results, sealed sets 1-4, function-level recall).
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[vfchart, width=0.8\linewidth, height=5.4cm, xmin=0, xmax=100, ymin=0.5, ymax=4.6,
+        axis lines*=left, xmajorgrids, xtick={0,20,40,60,80,100}, xticklabel={\pgfmathprintnumber{\tick}\,\%},
+        ytick={1,2,3,4}, yticklabels={set 4 (66), set 3 (68), set 2 (94), set 1 (82)}, y dir=normal,
+        xlabel={function-level recall (bug-fixing function flagged)},
+        legend style={at={(0.0,1.06)}, anchor=south west, legend columns=2}]
+      % improvement lines
+      \draw[vfInk2!50, line width=1pt] (axis cs:30.9,2) -- (axis cs:64.7,2);
+      \draw[vfInk2!50, line width=1pt] (axis cs:11.7,3) -- (axis cs:37.2,3);
+      \addplot[only marks, mark=*, mark size=3pt, mark options={fill=vfGray, draw=white, line width=0.8pt}]
+        coordinates {(30.9,2) (11.7,3)};
+      \addplot[only marks, mark=*, mark size=3pt, mark options={fill=vfA, draw=white, line width=0.8pt}]
+        coordinates {(62.1,1) (64.7,2) (37.2,3) (50.0,4)};
+      \legend{v0.4 (before), version current when the set was drawn}
+      \begin{scope}[font=\scriptsize]
+        \node[anchor=south] at (axis cs:30.9,2.12) {0.4: 30.9\,\%};
+        \node[anchor=south] at (axis cs:64.7,2.12) {0.6: 64.7\,\%};
+        \node[anchor=south] at (axis cs:11.7,3.12) {0.4: 11.7\,\%};
+        \node[anchor=south] at (axis cs:37.2,3.12) {0.5: 37.2\,\%};
+        \node[anchor=south] at (axis cs:50.0,4.12) {0.5: 50.0\,\%};
+        \node[anchor=south] at (axis cs:62.1,1.12) {0.8: 62.1\,\%};
+      \end{scope}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{VulnFlow recall on the four sealed sets (\BM{4}), the line is the gain of one release on unseen bugs.}
+  \label{fig:sealed}
+\end{figure}

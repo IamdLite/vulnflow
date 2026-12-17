@@ -1,0 +1,42 @@
+\chapter{Conclusion and Judgement}\label{chap:conclusion}
+
+\section{Conclusion}
+VulnFlow obviously outperformed the other analysers it was compared against previously. Nonetheless, I will lay my conclusion on its actual performance as a tool. Here are some highlights:
+\begin{itemize}
+  \item \textbf{In CI on a real repository} it ran seven analysers and merged 1\,673 raw results into 776 findings.
+  \item \textbf{On the pull request} it failed exactly the two lines that introduced a command injection and a path
+    traversal, and passed the fix without a single suppression comment. The fork's existing Bandit job failed on both
+    commits, and CodeQL alone still flagged the fixed line.
+  \item \textbf{On \BenchN{} published CVEs} it found the vulnerable function in \VFfunc{} of the projects, against\ifCQ{}
+    \CQfunc{} for CodeQL,\fi{} \BAfunc{} for Bandit and \SGfunc{} for Semgrep, each run on its own.
+  \item \textbf{For researchers} it adds something most analysers don't have, that is, a check against published CVEs, sandboxed canary PoCs,
+    symbolic witnesses, patch verification, and a disclosure workflow.
+\end{itemize}
+
+\section{Judgement}
+\begin{itemize}
+  \item \textbf{Better than the tools it runs, by construction and by measurement.} On the sealed set, every bug that Bandit or
+    Semgrep found on its own, VulnFlow (which runs both) found too\ifCQ, and so did every bug CodeQL found, although
+    VulnFlow did not run CodeQL there\fi; its own modules add most of its recall.
+  \item \textbf{Ranking is the weak point.} The bug is in the first ten findings for about a third of projects. That is
+    better than any single tool here, but a reviewer still reads a queue.
+  \item \textbf{No new CVE yet.} Re-finding published bugs is measured; finding new ones is not yet, though a new bug (dbt-common) was found but needs further investigation.
+  \item \textbf{Speed has a price.} With CodeQL, VulnFlow's gate takes 3--4 minutes but about 40 seconds without it.
+\end{itemize}
+
+\section{Contemplations}
+\begin{itemize}
+  \item \textbf{Restrictions paid off.} The scope guard, canary-only proofs, drafts that are never sent and
+    measured-once benchmarks slowed development each time, and each time prevented a mistake or an overstated claim.
+  \item \textbf{Test where it runs.} Running the tool on a fresh CI runner and a repository it had never seen found
+    more real defects in a day than the unit tests had. So  its important to test a security tool where it will be used.
+\end{itemize}
+
+\section{Future Work}
+\begin{itemize}
+  \item Run \texttt{vulnflow watch} continuously on new PyPI advisories and continuously improve the tool.
+
+\end{itemize}
+
+\section*{Use of AI Assistance}
+Coding and writing of this report was AI-assisted (especially the appendices). The experiments and benchmark tests were automated with an agent. 

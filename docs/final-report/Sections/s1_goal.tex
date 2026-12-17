@@ -1,0 +1,77 @@
+\chapter{Goal and Tasks}\label{chap:intro}
+
+\section{Problem}
+This is how security teams configure CI scans or find vulnerabilities today:
+\begin{itemize}
+  \item \textbf{Some use one 'powerful' analyser}, which like I will demonstrate later can miss whole bug classes. See \cref{sec:h2h}.
+  \item \textbf{Others use several analysers}, which report the same line several times under different names, creating a lot of duplicates and mess to fix.
+  \item \textbf{A false-positive-on-steroids pipeline.} In many cases, the team still has to sort and manually verify each of the findings which is tedious and time consuming.
+\end{itemize}
+
+\section{Goal}
+Build an open-source tool \cite{vulnflowrepo} that runs its native scanners together with \textbf{existing analysers, and makes their combined output usable}:
+\begin{itemize}
+  \item one deduplicated, ranked list instead of one report per analyser;
+  \item findings behind a complete check recognised as safe;
+  \item known CVEs in findings separated from new ones;
+  \item a CI gate that can easily be configured into any pipeline;
+  \item for researchers, sandboxed proof, PoC generator, and a responsible disclosure workflow. \\
+\end{itemize}
+\par
+The project belongs to two categories of the assignment: \emph{DevSecOps} (several SAST tools, results sent to code
+review and GitHub code scanning, and uploaded to DefectDojo through its import API) and \emph{Application Security} (CWE, CVSS, exploitation in Docker, patch
+verification).
+
+\section{Results at a Glance}
+\Cref{tab:glance} summarises what the rest of the report shows. 
+\begin{table}[H]
+  \centering
+  \caption{Why VulnFlow outperforms existing SAST tools}
+  \label{tab:glance}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}X@{}}
+    \toprule
+    Claim & Evidence \\
+    \midrule
+    Finds more real bugs & In a dataset of (\BenchN{} published CVEs): the bug's function is found in \VFfunc{} of projects by
+      VulnFlow, \BAfunc{} by Bandit, \SGfunc{} by Semgrep \texttt{p/python}\ifCQ, \CQfunc{} by CodeQL\fi{} (see \cref{sec:bench-cmp}). \\
+    Merges all analysers into one list & Combines results obtained from 7 SAST tools in one finding (see \cref{sec:hunt}). \\
+    Is silent on a correct fix & Recognizes a fix when it sees one (see \cref{sec:guards}). \\
+    Gates only what a change introduces & Scans only diff across commits for optimal speed (see \cref{sec:ci}). \\
+    Shows the merge in CI & Provides a pull-request comment, updated on every push, lists each analyser's raw results, what was
+      merged and what was left out and why (see \cref{sec:ci}). \\
+    Ready to adopt & Published on the GitHub Marketplace (VulnFlow~0.8.0, category Security) and PyPI (\texttt{pip install vulnflow}). \\
+    Proves what it reports & Generates Canary PoCs and provides patch verification (see \cref{sec:prove}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Tasks and Responsibilities}
+This was a single-member project: Esdras Diffouo Fopa carried out every task in \cref{tab:tasks}.
+
+\begin{table}[H]
+  \centering
+  \caption{Tasks (all by Esdras Diffouo Fopa)}
+  \label{tab:tasks}
+  \small
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+    \toprule
+    Task & Content \\
+    \midrule
+    T1 & Finding model, store, command-line interface, scope guard and audit log. \\
+    T2 & Adapters for Semgrep, Bandit, CodeQL, Pysa, SonarQube, OSV-Scanner, Trivy, Gitleaks and any SARIF tool;
+         60 own detector modules; the taint map (\emph{codemap}). \\
+    T3 & Merging: CWE harmonisation, deduplication, re-check against published CVEs, guard recognition, learned
+         ranking. \\
+    T4 & Evidence: hardened Docker sandbox with canary PoCs, function-level experiments, Z3 symbolic proofs, patch
+         verification. \\
+    T5 & Output: CVSS~3.1, OSV advisories, SARIF, DefectDojo, disclosure tracker (drafts only). \\
+    T6 & CI: baseline, inline suppressions, changed-code scope, GitHub Action with job summary, PR comment and
+         baseline artifact; demonstration on a real repository. \\
+    T7 & Evaluation: recall benchmark with sealed sets; comparison with Bandit, Semgrep and CodeQL. \\
+    T8 & Tests (270), documentation, this report. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Out of scope.} VulnFlow reads source code only: it does not scan or attack running services (see \cref{sec:ethics}).

@@ -1,0 +1,42 @@
+% The comparison on sealed set 4 (\BM{5}) as a vertical flow chart. Numbers come from numbers.tex.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\small,node distance=0.55cm]
+\tikzset{
+  st/.style={draw,rounded corners=6pt,fill=blue!8,align=center,minimum height=0.85cm,text width=4.6cm},
+  io/.style={st,fill=red!10},
+  tool/.style={draw,rounded corners=4pt,fill=white,align=center,minimum height=0.7cm,text width=1.45cm,
+               font=\footnotesize},
+  q/.style={draw,diamond,aspect=2.2,fill=yellow!20,align=center,inner sep=1.5pt},
+  res/.style={st,fill=green!12,text width=5.6cm},
+  note/.style={font=\scriptsize,text=black!60}}
+
+\node[io] (osv) {PyPI advisories (OSV.dev)};
+\node[st,below=of osv] (draw) {Draw 66 CVEs\\[-1pt]{\scriptsize\color{black!60}random, one per repository, sealed}};
+\node[st,below=of draw] (co) {Check out the vulnerable code};
+
+% fan-out to the four tools
+\node[tool,below=0.9cm of co,xshift=-2.85cm] (b) {Bandit};
+\node[tool,below=0.9cm of co,xshift=-0.95cm] (s) {Semgrep};
+\node[tool,below=0.9cm of co,xshift=0.95cm] (c) {CodeQL};
+\node[tool,below=0.9cm of co,xshift=2.85cm,fill=yellow!20] (v) {VulnFlow};
+\node[note,anchor=west] at ([xshift=0.15cm,yshift=-0.2cm]co.south east) {each tool alone};
+
+\node[q,below=1.0cm of co |- b.south] (f) {bug found?};
+\node[st,right=1.0cm of f,text width=2.6cm] (fx) {Run again on the fixed code};
+
+\node[st,below=0.7cm of f] (cmp) {Compare the tools\\[-1pt]{\scriptsize\color{black!60}same cases, same scoring}};
+\node[res,below=of cmp] (r) {\textbf{Bug found}\\[1pt]
+  VulnFlow \textbf{\VFfunc}\\[-1pt]
+  {\footnotesize\ifCQ\mbox{CodeQL \CQfunc}\\[-2pt]\fi\mbox{Bandit \BAfunc{}\quad Semgrep \SGfunc}}};
+
+\draw[->] (osv) -- (draw); \draw[->] (draw) -- (co);
+\foreach \t in {b,s,c,v}{\draw[->] (co.south) -- ++(0,-0.35) -| (\t.north); \draw[->] (\t.south) |- ([yshift=0.35cm]f.north) -- (f.north);}
+\draw[->] (f.east) -- node[note,above] {yes} (fx.west);
+\draw[->] (fx.south) |- (cmp.east);
+\draw[->] (f.south) -- node[note,right] {no} (cmp.north);
+\draw[->] (cmp) -- (r);
+\end{tikzpicture}
+\caption{How the tools were compared on sealed set~4 (\BM{5}). see details in \cref{tab:tools-config} and the list below it.}
+\label{fig:protocol}
+\end{figure}

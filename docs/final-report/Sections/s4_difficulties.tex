@@ -1,0 +1,25 @@
+\chapter{Difficulties and New Skills}\label{chap:difficulties}
+
+\section{Difficulties}
+\begin{description}
+  \item[Tools disagree.] Each analyser has its own CWE numbers, severities and format. Merging required a lot of processing.
+  \item[Silent failures] with no useful error log made debugging tedious.
+  \item[Recognising a correct fix without hiding a bug.] Treating any \texttt{if} before a sink as a guard would hide
+    real bugs (\texttt{startswith(base)} without a separator is the classic incomplete fix). 
+  \item[Local is not CI.] The CI pipeline runs were successful done locally first but created a lot of issues when the run was on Github.
+  \item[Ranking does not move.] Dozens of features and several models changed the cross-validated top ten by at most
+    1.5 points.
+  \item[A 7\,GB RAM laptop bottleneck.] The benchmark runs took several days to complete and in many cases I had to restart it since the computer froze if I attempt to use it while the tests were running.
+\end{description}
+
+\section{New Skills}
+\begin{itemize}
+  \item \textbf{Taint analysis in practice}: Semgrep taint rules, CodeQL and Pysa models, and a Python taint map of my own.
+  \item \textbf{Security standards as data}: CWE, CVSS~3.1, the OSV schema, SARIF~2.1.0 and how GitHub actually reads it.
+  \item \textbf{Container hardening}, verified by tests rather than trusted from configuration.
+  \item \textbf{Safe proofs}: canary PoCs that run on both the vulnerable and the fixed version; symbolic execution with Z3.
+  \item \textbf{Benchmark design}: ground truth from fix commits, sealed sets, McNemar tests, Wilson intervals, fair
+    tool comparison.
+  \item \textbf{GitHub Actions in dept}h: composite actions, annotations, job summaries, PR comments, code scanning,
+    artifacts, permissions.
+\end{itemize}
