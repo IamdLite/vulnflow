@@ -1,0 +1,205 @@
+\chapter{Execution Plan and Methodology}\label{chap:method}
+
+\section{Plan}
+The development of the tool was done following the incremental life cycle model and Agile methodology. This means that work went in short versions, each closed by a useful product and benchmarking, so that every feature was kept, improved, or dropped on evidence
+(\cref{tab:plan}). Each stage was built on a lab library with known bugs first, then run on real code.
+
+\begin{table}[H]
+  \centering
+  \caption{Execution plan}
+  \label{tab:plan}
+  \small
+  \begin{tabularx}{\linewidth}{@{}p{2.4cm}X@{}}
+    \toprule
+    Version & Delivered \\
+    \midrule
+    0.1 (Nov.) & Scope guard, finding model, Semgrep/Bandit/OSV adapters, Docker sandbox with canary PoCs, CVSS, OSV
+      advisories, DefectDojo export, disclosure tracker. \\
+    0.2--0.4 & Seven analysers in parallel, taint map, re-check against published CVEs, recall benchmark. \\
+    0.5--0.6 & 56 detector modules, learned explainable ranking; sealed sets 1--3. \\
+    0.7--0.8 (Dec.) & Sandbox experiments, Z3 ``certain'' mode, patch verification, baseline and changed-code scope,
+      GitHub Action; sealed set 4. \\
+    This report (16~Dec.) & Public CI demonstration; guard recognition; analyser/dedup summary and PR comment; CodeQL,
+      OSV-Scanner, Trivy and Gitleaks in the action; comparison with other tools. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Pipeline}
+VulnFlow in a nutshell is essentially a pipeline that supplies the connections, the finding model, and the safety rules to orchestrate a several SAST tools.
+\Cref{fig:pipeline} shows the stages one is intended to follow when using VulnFlow. Grey labels name the tools and standards each stage reuses (Semgrep \cite{semgrep}, Bandit \cite{bandit}, CodeQL
+\cite{codeql}, Pysa \cite{pysa}, Z3 \cite{z3}, SARIF \cite{sarif}, the OSV format \cite{osv}, DefectDojo
+\cite{defectdojo}). The merge stage (yellow) is where several analysers become one answer.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=0.35cm,>=Stealth,font=\small]
+\tikzset{s/.style={draw,rounded corners,fill=blue!8,align=center,minimum height=1.6cm,text width=3.0cm,font=\footnotesize},
+         t/.style={align=center,font=\scriptsize,text width=3.1cm,text=black!60}}
+\node[s,fill=red!10] (z) {\textbf{0 Scope}\\scope.yml, source code only, audit log};
+\node[s,right=of z] (b) {\textbf{1 Hunt}\\7 analysers + 60 modules + taint map, in parallel};
+\node[s,right=of b,fill=yellow!20] (c) {\textbf{2 Merge}\\CWE harmonise, deduplicate, guards, already public?};
+\node[s,right=of c] (r) {\textbf{3 Rank}\\explainable points, review floor};
+\node[s,below=1.5cm of r] (d) {\textbf{4 Prove}\\canary PoC $3\times$, experiments, Z3 witnesses};
+\node[s,left=of d] (e) {\textbf{5 Report}\\CVSS 3.1, OSV advisory, SARIF, DefectDojo};
+\node[s,left=of e] (f) {\textbf{6 Disclose}\\contacts, embargo, drafts only};
+\node[s,left=of f,fill=green!12] (ci) {\textbf{CI gate}\\stages 1--3 per push / PR; PR comment, annotations, SARIF};
+\foreach \x/\y in {z/b,b/c,c/r,r/d,d/e,e/f}{\draw[->] (\x) -- (\y);}
+\draw[->,dashed] (c.south) -- ++(0,-0.55) -| (ci.north);
+\node[t,above=0.08cm of b] {Semgrep, Bandit, CodeQL, Pysa, OSV-Scanner, Trivy, Gitleaks};
+\node[t,above=0.08cm of c] {OSV.dev and GitHub advisories};
+\node[t,below=0.08cm of d] {Docker, Z3};
+\node[t,below=0.08cm of e] {SARIF 2.1.0, OSV schema};
+\node[t,below=0.08cm of f] {SECURITY.md, RFC 9116};
+\node[t,below=0.08cm of ci] {GitHub Actions, code scanning};
+\end{tikzpicture}}
+\caption{The VulnFlow pipeline.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsubsection{How results are merged.} 
+\begin{enumerate}
+  \item \textbf{Normalise.} Every result of every analyser becomes a \texttt{Finding}. CWE \cite{cwe} numbers are
+    harmonised to a weakness class, then a table maps each rule to its CWE.
+  \item \textbf{Merge.} Code findings are merged by \emph{file, line and class}. Dependency findings by their advisory
+    aliases (OSV-Scanner and Trivy report the same CVE under different ids). A merged finding keeps every analyser and
+    rule that reported it, and agreement raises its rank.
+  \item \textbf{Already public?} A finding of the same class in a file and function that a published fix changed is
+    marked \emph{known}.
+  \item \textbf{Guarded?} A code finding is \emph{guarded} when every non-constant value at the sink was validated
+    earlier, in the function or by every caller in the file, by a check that leaves on failure:
+    \begin{itemize}
+      \item an allow-list (\texttt{if name not in LOGS: raise});
+      \item containment of a resolved path (\texttt{realpath} + \texttt{commonpath}, \texttt{is\_relative\_to},
+        \texttt{startswith(base + os.sep)});
+      \item \texttt{-{}-} before all variable arguments of a process.
+    \end{itemize}
+  A guarded finding drops to \emph{info}, below the review floor.
+  \item \textbf{Rank.} A learned model gives each finding a priority as a sum of named points (see \cref{sec:hunt}).
+\end{enumerate}
+
+\section{Infrastructure}\label{sec:infra}
+\Cref{fig:infra} shows where each part runs. 
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+\tikzset{b/.style={draw,rounded corners,fill=white,align=center,minimum height=0.85cm,text width=3.0cm},
+         g/.style={draw,rounded corners,dashed,inner sep=6pt},
+         l/.style={font=\tiny,fill=white,inner sep=1pt}}
+\node[b,fill=blue!8] (cli) at (0,0) {\textbf{vulnflow CLI}\\explorer, console};
+\node[b] (an) at (0,-1.4) {Semgrep, Bandit, CodeQL, Pysa, modules, taint map};
+\node[b] (st) at (0,-2.85) {\texttt{.vulnflow/}: SQLite store, audit log, PoCs, advisories, outbox};
+\node[b,fill=orange!12] (img) at (5.2,0) {sandbox image\\\texttt{python:3.12-slim} + target};
+\node[b,fill=red!10] (poc) at (5.2,-1.6) {PoC / experiment container};
+\node[b,fill=orange!12] (tools) at (5.2,-3.15) {analyser images\\OSV-Scanner, Trivy, Gitleaks, SonarQube};
+\node[b,fill=green!10] (dd) at (10.4,0) {DefectDojo\\(nginx, uwsgi, PostgreSQL)};
+\node[b,fill=violet!10] (gha) at (10.4,-1.6) {GitHub Actions runner\\VulnFlow Action (7 analysers)};
+\node[b,fill=violet!10] (cs) at (10.4,-3.15) {pull request: comment, annotations, code scanning};
+\node[b] (osv) at (0,2.3) {OSV.dev, GitHub, PyPI\\(public metadata only)};
+\node[b] (mnt) at (10.4,2.3) {maintainers\\(sent by a human)};
+\begin{scope}[on background layer]
+\node[g,fit=(cli)(an)(st),label={[font=\scriptsize\bfseries]below:researcher host}] {};
+\node[g,fit=(img)(poc)(tools),label={[font=\scriptsize\bfseries]below:Docker engine}] {};
+\node[g,fit=(gha)(cs),label={[font=\scriptsize\bfseries]below:GitHub}] {};
+\end{scope}
+\draw[->] (cli) -- (an); \draw[->] (an) -- (st);
+\draw[->] (cli) -- node[l,left]{HTTPS} (osv);
+\draw[->] (cli) -- node[l,above]{build} (img);
+\draw[->] (img) -- (poc);
+\draw[->] (cli.south east) -- node[l,sloped,above]{run, read verdict} (poc.west);
+\draw[->] (an.east) -- ++(0.6,0) |- (tools.west);
+\draw[->] (cli.north east) -- ++(0.3,0.75) -| node[l,pos=0.25,above]{REST import-scan (SARIF + native reports)} (dd.north);
+\draw[->] (gha) -- (cs);
+\draw[->,dashed] (st.south) -- ++(0,-0.7) -| node[l,pos=0.2,below]{draft from the outbox} (12.7,2.3) -- (mnt.east);
+\end{tikzpicture}}
+\caption{Deployment.}
+\label{fig:infra}
+\end{figure}
+
+\textbf{Environment.} Ubuntu 24.04 laptop (4 cores, 7\,GB RAM), Docker 29.10, Python 3.13; Semgrep 1.168.0,
+Bandit 1.9.4, CodeQL 2.20.1 (local) and the runner's CodeQL bundle (CI), OSV-Scanner 1.9.2, Trivy 0.58.1, Gitleaks
+8.21.2, Z3 5.5; GitHub-hosted \texttt{ubuntu-latest} runners.
+
+\section{Ethical Boundaries}\label{sec:ethics}
+The following rules are enforced in code:
+\begin{itemize}
+  \item \textbf{Scope.} Nothing runs unless \texttt{scope.yml} names the researcher, accepts the policy and lists the
+    target.
+  \item \textbf{No live systems.} Anything that looks like a running service is refused and logged. 
+  \item \textbf{Harmless proofs.} PoCs prove impact with random canaries only, in containers without network.
+  \item \textbf{Human disclosure.} Disclosures are drafts that a human may edit and send to the channel the project publishes
+    (RFC~9116 \cite{rfc9116}). \\
+\end{itemize}
+The targets in this report are the project's own lab library, a fork of OWASP PyGoat \cite{pygoat} (deliberately vulnerable), and the public source code of published CVEs and their fixes.
+
+\section{Benchmarks and Metrics}\label{sec:benchmarks}
+To check if the tool meets the state-of-the-art, I tested it against several popular security benchmarks for vulnerability scanners.
+\Cref{tab:benchmarks} lists every benchmark in this report, where it comes from and how its cases were chosen. It's noteworthy that in the subsequent sections of the report the benchmarks are referenced by their IDs only.
+
+\begin{table}[H]
+  \centering
+  \caption{Benchmarks: source, selection and ground truth}
+  \label{tab:benchmarks}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.3cm}@{}}
+    \toprule
+   \textbf{ID} & \textbf{Benchmark} & \textbf{Source} &\textbf{ Selection and ground truth} & \textbf{Used for} \\
+    \midrule
+    \BM{1} & Lab library \texttt{tinyarchive} & created for this project & v1.0 with 3 seeded
+      bugs (CWE-22, 78, 502), which are fixed in v1.1& every stage end to end (\cref{sec:prove}) \\
+    \BM{2} & PyGoat pull request \#2 & OWASP PyGoat \cite{pygoat}, public fork & the PR adds a CWE-78 and a CWE-22, its second
+      commit fixes both & CI gate, head-to-head (\cref{sec:ci,sec:h2h}) \\
+    \BM{3} & Tuning set & OSV.dev PyPI database \cite{osv} and commits fixed on GitHub & 293 advisories: 117 drawn for development, and two other sets after (1 \& 2) & development only \\
+    \BM{4} & Sealed sets 1--4 & same as \BM{3} & 82, 94, 68 and 66 advisories, repos in no earlier set,
+      frozen by SHA-256 & recall of each version, once (\cref{sec:versions}) \\
+    \BM{5} & Tool comparison & sealed set~4 & 66 advisories in 66 repositories & VulnFlow vs.\ Bandit,
+      Semgrep, CodeQL (\cref{sec:bench-cmp}) \\
+    \BM{6} & Recent fixes & GitHub Advisory Database \cite{ghsa}, reviewed PyPI advisories & 30 newest path-traversal fixes with a
+      fix commit & patch verification (\cref{sec:fixcheck}) \\
+    \BM{7} & py7zr 0.20.0 & PyPI release, CVE-2022-44900 in OSV.dev & one release with one published CVE & re-check
+      against published CVEs (\cref{sec:known}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{How the CVE sets were drawn (\BM{3}--\BM{5}).} 
+
+Command ran: \texttt{vulnflow bench build} which:
+\begin{enumerate}
+  \item reads every PyPI advisory in the OSV.dev database;
+  \item keeps those whose CWE maps to one of eleven weakness classes (path traversal, command, code and SQL injection,
+    deserialisation, XSS, XXE, SSRF, open redirect, ReDoS, prototype pollution) and that link exactly one fix commit
+    on GitHub changing 1--6 Python files;
+  \item shuffles each class with a fixed seed and samples the classes in turn, skipping repositories used by an
+    earlier set and repositories above a size limit;
+  \item stores for each case the fix commit, its parent (the vulnerable revision), and the lines and enclosing
+    functions the fix changed (the ground truth);
+  \item freezes the set with a SHA-256 checksum, checked before every run, so it cannot be edited after it is drawn. \\
+\end{enumerate}
+
+Let's walk through a particularly interesting set,
+
+\textbf{Set~4}:
+\begin{itemize}
+  \item drawn with seed 40417, has at most 16 cases per class, one case per repository, repositories
+    up to 400\,MB;
+  \item 66 advisories, 65 with a CVE id, published 2018--2026, in projects of 4 to 3\,312 thousand lines (median 98);
+  \item 9 classes: code injection 16, path traversal 16, XSS 8, command injection 7, deserialisation 6, open
+    redirect, ReDoS and SSRF 4 each, SQL injection 1.
+\end{itemize}
+
+\subsubsection{Some Metrics on \BM{4}/\BM{5}.}
+\begin{itemize}
+  \item \textbf{Found.} A project is found at \emph{function level} when a finding of the CVE's weakness class lies
+    in a function the fix changed, and at \emph{line level} when it lies within 3 lines of a changed line. Each tool
+    is judged by its own CWE labels.
+  \item \textbf{Top 10.} That finding is among the first ten the tool shows: VulnFlow's priority order, or severity
+    then confidence for the others.
+  \item \textbf{Fixed code.} When a tool found the bug, it runs again on the fixed revision. If a finding of the same
+    class left in the fixed function, it is considered as a false positive on correct code.
+  \item \textbf{Statistics.} Wilson 95\,\% intervals and the exact McNemar test for two versions or two tools on the same
+    cases. Severity follows CVSS~3.1 \cite{cvss31} and CVE ids \cite{cve} come from OSV.dev.
+\end{itemize}

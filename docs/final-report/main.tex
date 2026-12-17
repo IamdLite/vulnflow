@@ -1,0 +1,271 @@
+% City University of Macau FDS BCS Bachelor's Thesis LaTeX template
+% LaTeX adaptation based on official Faculty of Data Science guidelines.
+% Official guideline page: https://fds.cityu.edu.mo/upcoming_events/552
+% Supporting English page: https://fds.cityu.edu.mo/en/upcoming_events/309
+% Compile with: pdflatex main -> bibtex main -> pdflatex main -> pdflatex main
+
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------- Thesis metadata ----------
+\newcommand{\thesisprogram}{Bachelor of Computer Science}
+\newcommand{\thesistype}{Bachelor's Thesis}
+\newcommand{\thesistitle}{VulnFlow: One Answer from Many Security Analysers}
+\newcommand{\thesissubtitle}{Subtitle if applicable}
+\newcommand{\thesisshorttitle}{VulnFlow}
+\newcommand{\studentname}{Esdras Diffouo Fopa}
+\newcommand{\studentnumber}{Student Number}
+\newcommand{\facultyname}{Faculty Placeholder}
+\newcommand{\supervisorname}{Supervisor Name}
+\newcommand{\studentemail}{student.number@cityu.edu.mo}
+\newcommand{\submissiondate}{16.12.2026}
+
+% ---------- Page setup ----------
+\usepackage[
+  a4paper,
+  top=2.8cm,
+  bottom=2.5cm,
+  left=3.0cm,
+  right=2.5cm,
+  headheight=15pt,
+  headsep=0.8cm,
+  footskip=1.1cm
+]{geometry}
+
+% ---------- Fonts and language ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[english]{babel}
+
+% ---------- Core packages ----------
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage[amssymbols]{newtxmath}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{threeparttable}
+\usepackage[table]{xcolor}
+\usepackage{longtable}
+\usepackage{siunitx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{bm}
+\usepackage{mathrsfs}
+\usepackage{pdfpages}
+\usepackage{listings}
+\usepackage{acro}
+\usepackage{csquotes}
+\usepackage{xurl}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,shapes.geometric,calc}
+\usepackage{needspace}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+% chart palette (validated: adjacent CVD dE >= 12.6, normal-vision dE >= 28.1)
+\definecolor{vfA}{HTML}{257DE0}   % series 1, blue
+\definecolor{vfB}{HTML}{F47230}   % series 2, orange
+\definecolor{vfC}{HTML}{00B894}   % series 3, aqua
+\definecolor{vfGray}{HTML}{C4C4C4}
+\definecolor{vfGrid}{HTML}{E7E7E7}
+\definecolor{vfInk2}{HTML}{666666}
+\pgfplotsset{vfchart/.style={
+  axis line style={vfInk2!60}, tick style={vfInk2!60}, major tick length=2pt,
+  tick label style={font=\footnotesize, text=black}, label style={font=\footnotesize, text=vfInk2},
+  grid style={vfGrid, line width=0.4pt}, legend style={font=\footnotesize, draw=none, fill=none},
+  legend cell align=left, every axis plot/.append style={line width=0.4pt}}}
+
+% ---------- Tool logos (FIG/logos: each project's own logo, from its repository) ----------
+% VulnFlow has no logo of its own: three inputs merged into one arrow.
+\newcommand{\vfmark}[1][0.6cm]{\begin{tikzpicture}[x=#1, y=#1, baseline=0pt]
+  \fill[vfA, rounded corners=0.2*#1] (0,0) rectangle (1,1);
+  \foreach \y in {0.22,0.5,0.78}{\draw[white, line width=0.075*#1, line cap=round] (0.2,\y) -- (0.5,0.5);}
+  \draw[white, line width=0.1*#1, line cap=round] (0.5,0.5) -- (0.74,0.5);
+  \fill[white] (0.86,0.5) -- (0.68,0.63) -- (0.68,0.37) -- cycle;
+\end{tikzpicture}}
+\newcommand{\toollogo}[2][0.6cm]{\ifcsname vflogo@#2\endcsname\csname vflogo@#2\endcsname{#1}\fi}
+\expandafter\def\csname vflogo@VulnFlow\endcsname#1{\vfmark[#1]}
+\expandafter\def\csname vflogo@Bandit\endcsname#1{\includegraphics[height=#1]{FIG/logos/bandit-mark.png}}
+\newlength{\vflogoh}
+\expandafter\def\csname vflogo@Semgrep\endcsname#1{\setlength{\vflogoh}{0.55\dimexpr#1\relax}\includegraphics[height=\vflogoh]{FIG/logos/semgrep-mark.png}}
+\expandafter\def\csname vflogo@CodeQL\endcsname#1{\includegraphics[height=#1]{FIG/logos/codeql.png}}
+
+% ---------- Text layout ----------
+\onehalfspacing
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\raggedbottom
+\setlist{nosep}
+\renewcommand{\arraystretch}{1.35}   % room between table rows
+\sisetup{detect-all}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  tabsize=2,
+  showstringspaces=false,
+  literate={→}{{$\rightarrow$}}1 {—}{{---}}1 {✓}{{\checkmark}}1
+}
+% ---------- Code boxes (appendix) ----------
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{listings}
+\usepackage{qrcode}   % QR code for the demo video
+\lstdefinestyle{vfshell}{language=bash, basicstyle=\ttfamily\footnotesize, numbers=none, frame=none,
+  morekeywords={vulnflow,pip,pipx,uv,git,python,printf,cd},
+  keywordstyle=\color{vfA!85!black}\bfseries, commentstyle=\color{black!50}\itshape,
+  stringstyle=\color{vfB!85!black}, columns=fullflexible, keepspaces=true, breaklines=true,
+  showstringspaces=false, upquote=true}
+\lstdefinelanguage{vfyaml}{sensitive=true, alsoletter={-_}, morecomment=[l]{\#}, morestring=[b]",
+  keywords={name,on,push,pull_request,workflow_dispatch,branches,permissions,contents,security-events,
+    pull-requests,jobs,runs-on,steps,uses,with,fetch-depth,fail-on,tools,comment,diff-base,path,upload-sarif,
+    baseline-artifact,repos,repo,rev,hooks,id,researcher,policy_accepted,targets,source,sandbox,network}}
+\lstdefinestyle{vfyaml}{style=vfshell, language=vfyaml, keywordstyle=\color{vfA!85!black}}
+\newtcblisting{codebox}[2][]{listing only, enhanced, breakable, colback=black!3, colframe=black!40,
+  boxrule=0.5pt, arc=2pt, left=5pt, right=5pt, top=1pt, bottom=1pt, before skip=6pt, after skip=8pt,
+  colbacktitle=black!8, coltitle=black, fonttitle=\ttfamily\scriptsize, toptitle=1pt, bottomtitle=1pt,
+  title={#2}, listing options={style=vfshell,#1}}
+
+% benchmark IDs, defined in Table 2-2 (tab:benchmarks); each mention links there
+\DeclareRobustCommand{\BM}[1]{\hyperref[tab:benchmarks]{BM#1}}
+\newcommand{\RepoURL}{https://github.com/IamdLite/vulnflow}
+\newcommand{\DemoRepoURL}{https://github.com/IamdLite/pygoat}
+\newcommand{\DemoVideoURL}{https://drive.google.com/file/d/1d3nnF4PfCxuoDlikmUK8mjyF6RFnNydp/view}
+\newcommand{\PRURL}{https://github.com/IamdLite/pygoat/pull/2}
+\input{Sections/numbers.tex}
+\newif\ifPyPI \PyPItrue   % \PyPItrue once https://pypi.org/project/vulnflow/ is live
+\newcommand{\shot}[2][\linewidth]{\includegraphics[width=#1,height=0.5\textheight,keepaspectratio]{#2}}
+
+% ---------- Headings ----------
+\titleformat{\chapter}[block]
+  {\normalfont\bfseries\centering\fontsize{18pt}{27pt}\selectfont}
+  {Chapter \thechapter}
+  {1em}
+  {}
+\titlespacing*{\chapter}{0pt}{0.8cm}{1.5cm}
+
+\titleformat{\section}
+  {\normalfont\bfseries\fontsize{14pt}{21pt}\selectfont}
+  {\thesection}
+  {1em}
+  {}
+\titlespacing*{\section}{0pt}{1.0em}{0.6em}
+
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{13pt}{19.5pt}\selectfont}
+  {\thesubsection}
+  {1em}
+  {}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.5em}
+
+% ---------- Numbering ----------
+\numberwithin{equation}{chapter}
+\renewcommand{\thefigure}{\thechapter-\arabic{figure}}
+\renewcommand{\thetable}{\thechapter-\arabic{table}}
+\renewcommand{\theequation}{\thechapter-\arabic{equation}}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+\renewcommand{\bibname}{References}
+\captionsetup{
+  font=normalsize,
+  labelfont=normalfont,
+  labelsep=space,
+  justification=centering
+}
+
+% ---------- Contents formatting ----------
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+\renewcommand{\cftchappresnum}{Chapter~}
+\renewcommand{\cftchapaftersnum}{\quad}
+\setlength{\cftchapnumwidth}{5.5em}
+\setlength{\cftsecnumwidth}{3em}
+\setlength{\cftsubsecnumwidth}{4em}
+\renewcommand{\cftfigpresnum}{Figure~}
+\renewcommand{\cfttabpresnum}{Table~}
+\setlength{\cftfignumwidth}{5.5em}
+\setlength{\cfttabnumwidth}{5.5em}
+\addto\captionsenglish{\renewcommand{\bibname}{References}}
+
+% ---------- Page style ----------
+\fancypagestyle{cityu}{
+  \fancyhf{}
+  \fancyhead[L]{\small VulnFlow: CVE Discovery and CI Security Gateway}
+  \fancyhead[R]{\small NCS F26}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\fancypagestyle{cityucover}{
+  \fancyhf{}
+  \fancyhead[L]{\small VulnFlow: CVE Discovery and CI Security Gateway}
+  \fancyhead[R]{\small NCS F26}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyhead[L]{\small VulnFlow: CVE Discovery and CI Security Gateway}
+  \fancyhead[R]{\small NCS F26}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+\pagestyle{cityu}
+
+% ---------- Hyperlinks ----------
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\pagenumbering{gobble}
+\input{Sections/cover.tex}
+% \input{Sections/approval.tex}
+
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{Roman}
+\setcounter{page}{1}
+% \input{Sections/declaration.tex}
+\input{Sections/abstract.tex}
+\input{Sections/contents.tex}
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\input{Sections/s1_goal.tex}
+\input{Sections/s2_method.tex}
+\input{Sections/s3_poc.tex}
+\input{Sections/s4_difficulties.tex}
+\input{Sections/s5_conclusion.tex}
+
+\input{Sections/references.tex}
+\input{Sections/appendix.tex}
+
+\end{document}

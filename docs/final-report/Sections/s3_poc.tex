@@ -1,0 +1,428 @@
+\chapter{Development and Proof of Concept}\label{chap:poc}
+
+In this section, I'll walk you through the core functionalities of VulnFlow and how they work. Remember to refer to \cref{tab:benchmarks} to look up the benchmarks.
+
+\begin{tcolorbox}[enhanced, colback=vfA!5, colframe=vfA!60, boxrule=0.6pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+  \begin{tabularx}{\linewidth}{@{}m{2.1cm}X@{}}
+    \qrcode[height=1.9cm]{\DemoVideoURL} &
+    \textbf{Demo video.} A recorded walk-through of the features in this chapter: VulnFlow on the command line
+    and its CI gate on GitHub. Scan the code or open:\newline \url{https://drive.google.com/file/d/1d3nnF4PfCxuoDlikmUK8mjyF6RFnNydp/view} \\
+  \end{tabularx}
+\end{tcolorbox}
+
+\section{Harmonised vulnerability scanning}\label{sec:hunt}
+\texttt{vulnflow hunt} runs the analysers in parallel (\cref{fig:toolchain}) and merges their output into one list.
+
+\input{Sections/charts/toolchain.tex}
+
+I tested the functionality on PyGoat (\cref{fig:hunt}) and obtained the following results:
+\begin{itemize}
+  \item Seven analysers and the taint map returned \textbf{1\,680 raw results}.
+  \item Merging left \textbf{780 findings}: 391 dependency advisories (OSV-Scanner and Trivy report each CVE once
+    together) and 339 open code finding (\cref{fig:show}).
+  \item Nine of the ten highest-ranked findings carried a traced flow from an HTTP request to the sink, and the tenth was a hard-coded AWS key.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \shot[1.0\linewidth]{FIG/hunt-pygoat7-marked.png}
+  \caption{\texttt{vulnflow hunt pygoat} results, ran with seven analysers.}
+  \label{fig:hunt}
+\end{figure}
+
+
+\begin{figure}[H]
+  \centering
+  \shot[1.0\linewidth]{FIG/show-marked.png}
+  \caption{\texttt{vulnflow show}: one finding merged from five analysers, with flow, code and ranking reasons.}
+  \label{fig:show}
+\end{figure}
+
+\section{Recognising a Correct Fix}\label{sec:guards}
+The fixed code of pull request (as shown in \cref{sec:ci}) validates the log name against an allow-list and checks that the
+resolved path stays inside the log directory. When I tested on the PyGoat fork CodeQL, Semgrep and the other modules still reported the \texttt{open} on line
+35 (pull request \#2). Meanwhile VulnFlow did better (\cref{fig:show-guarded}):
+\begin{enumerate}
+  \item merged the three reports into one finding;
+  \item found the checks on lines 30 and 33 (\cref{fig:show-guarded});
+  \item marked the finding \emph{guarded}: $-8$ points, severity \emph{info};
+  \item kept it out of the queue, the CI gate and the SARIF upload, so it didn't open any alert;
+  \item printed the reason (\texttt{findings -{}-all}).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.85\linewidth]{FIG/show-guarded-marked.png}
+  \caption{The CodeQL path-injection alert on the fixed line, merged with Semgrep and the modules and recognised as guarded.}
+  \label{fig:show-guarded}
+\end{figure}
+
+\section{Already Public?}\label{sec:known}
+The tool does not consider findings that match published CVEs as discoveries. After every hunt, VulnFlow fetches the target's advisories
+from OSV.dev and GitHub and compares each fix with the findings. For instance, on py7zr 0.20.0 (\BM{7}), seven findings landed in the
+function that the CVE-2022-44900 fix changed and were marked as \emph{known} and two others as \emph{related}
+(\cref{fig:known}).
+
+\begin{figure}[H]
+  \centering
+  \shot[0.8\linewidth]{FIG/hunt-py7zr-match-marked.png}
+  \caption{End of \texttt{vulnflow hunt py7zr-v0.20.0}: findings matched to the published path-traversal CVE.}
+  \label{fig:known}
+\end{figure}
+
+\section{Proving a Finding}\label{sec:prove}
+\texttt{vulnflow verify} is the command that sets up a canary PoC to confirm a finding. When ran against our custom lab library (\BM{1}), \texttt{vulnflow verify}:
+\begin{enumerate}
+  \item built a sandbox image of the target (no network, read-only root, unprivileged user, no capabilities);
+  \item ran a canary PoC in it three times;
+  \item reported how many runs reproduced the impact. \\
+\end{enumerate}
+
+The zip-slip PoC reproduces 3/3 on version 1.0 and 0/3 on the fixed 1.1 (\cref{fig:verify}), which is proof it works. The same held for the
+command injection and the YAML deserialisation. On the other hand, \texttt{vulnflow prove}:
+
+\begin{enumerate}
+	\item calls single functions with harmless inputs and oracles (\cref{fig:prove}); 
+	\item if enabled, certain mode replays Z3-generated inputs that pass every check and reach the sink. \\
+\end{enumerate}
+
+
+\begin{figure}[H]
+  \centering
+  \shot[0.8\linewidth]{FIG/verify-marked.png}\\[4pt]
+  \shot[0.8\linewidth]{FIG/verify-fixed-marked.png}
+  \caption{The zip-slip PoC: reproduced 3/3 on the vulnerable release (top), 0/3 on the fixed one (bottom).}
+  \label{fig:verify}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.8\linewidth]{FIG/prove-marked.png}
+  \caption{\texttt{vulnflow prove}: each weakness reached with a canary input, and one check that held.}
+  \label{fig:prove}
+\end{figure}
+
+\subsection*{Is a security fix complete?}\label{sec:fixcheck}
+\texttt{vulnflow fixcheck} runs the symbolic engine before and after a fix commit (\cref{fig:fixcheck}). In our case, the command was ran on 30 recent path-traversal fixes (\BM{6}) yielding the following results:
+\begin{itemize}
+  \item 6 fixes proved holding;
+  \item 2 inputs found that pass the fixed checks: one through a parameter a caller validates, and another which after being examined by hand, was found to be not exploitable and hence was not reported;
+  \item 22 of the fixes could not be modelled.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.8\linewidth]{FIG/fixcheck-marked.png}
+  \caption{\texttt{vulnflow fixcheck} on four published fixes.}
+  \label{fig:fixcheck}
+\end{figure}
+
+Verified findings become OSV advisories with a CVSS~3.1 vector (\cref{fig:advisory}), SARIF for code scanning, and DefectDojo uploads through its REST API (\texttt{import-scan}).
+
+\begin{figure}[H]
+  \centering
+  \shot[0.8\linewidth]{FIG/advisory-marked.png}
+  \caption{\texttt{vulnflow advisory}: one schema-valid OSV advisory for the three lab findings.}
+  \label{fig:advisory}
+\end{figure}
+
+\section{CI Gate on a Real Repository}\label{sec:ci}
+\subsubsection{Availability.}
+\begin{itemize}
+  \item \textbf{GitHub Marketplace.} The action is published as \emph{VulnFlow}, release~0.8.0
+    (\cref{fig:marketplace}). Any developer can adopt it without cloning or installing anything. The workflow step pulls the
+    analysers, merges their results and gates the pull request.
+\ifPyPI
+  \item \textbf{PyPI.} The command line is published as \texttt{vulnflow} (\cref{fig:pypi}) and can be installed by
+    \texttt{pip install "vulnflow[analysers]"} in any other CI system or on a laptop.
+\fi
+  \item \textbf{Releases.} There is also a workflow which builds, checks and uploads each tagged release to PyPI through trusted publishing.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.92\linewidth]{FIG/gh-marketplace-marked.png}
+  \caption{The VulnFlow action on the GitHub Marketplace (\url{https://github.com/marketplace/actions/vulnflow}):
+    release v0.8.0, categories Security and Continuous integration.}
+  \label{fig:marketplace}
+\end{figure}
+
+\ifPyPI
+\begin{figure}[H]
+  \centering
+  \shot[0.92\linewidth]{FIG/pypi-marked.png}
+  \caption{VulnFlow~0.8.1 on PyPI (\url{https://pypi.org/project/vulnflow/}).}
+  \label{fig:pypi}
+\end{figure}
+\fi
+
+\subsubsection{CI Pipeline Setup.} 
+
+My fork of OWASP PyGoat (\BM{2}) got one workflow file as shown in the verbatim below. Note that the runs below used
+\texttt{@main}, which is now release~0.8.0, \texttt{@v0}:
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize,frame=single]
+- uses: IamdLite/vulnflow@main
+  with:
+    fail-on: high
+    tools: modules,semgrep,bandit,codeql,osv-scanner,trivy,gitleaks
+    comment: true
+\end{lstlisting}
+On every push the action, this is what happens:
+\begin{enumerate}
+  \item it installs VulnFlow, takes CodeQL from the runner's toolcache and the other analysers from pinned Docker images;
+  \item it runs one hunt;
+  \item it leaves out findings in \texttt{.vulnflow-baseline.json} and guarded ones, and in a pull request every
+    finding outside the changed code;
+  \item it writes annotations, a job summary \cite{ghactions}, a pull-request comment (updated in place) and SARIF for
+    code scanning, and fails the check if a finding at or above \texttt{fail-on} is left.
+\end{enumerate}
+\Cref{tab:ci-runs} and \cref{fig:runs} show the runs on our PyGoat fork. By the way links to each of them are available in the appendix.
+
+\begin{table}[H]
+  \centering
+  \caption{The demonstration, run by run (public: \texttt{IamdLite/pygoat}, workflow \emph{VulnFlow})}
+  \label{tab:ci-runs}
+  \small
+  \begin{tabularx}{\linewidth}{@{}llX@{}}
+    \toprule
+    \textbf{Run} & \textbf{Result} & \textbf{What happened} \\
+    \midrule
+    \#6 master, seven analysers & red & 1\,550 raw results $\rightarrow$ 664 findings; 53 at high or above, and all in the
+      deliberately vulnerable labs. \\
+    \#7 master & red & same; the action uploads every open finding as a ready-to-commit baseline (652 entries,
+      artifact \texttt{vulnflow-baseline}). \\
+    \#8 master, baseline committed & green & existing debt accepted; nothing new. \\
+    \#9 PR \#2, feature commit & \textbf{red} & 1\,673 raw $\rightarrow$ 776; two findings fail the gate, on exactly
+      the injected lines: CWE-78 \emph{critical} on line 16 (Bandit, CodeQL, Semgrep, modules, taint map) and CWE-22
+      \emph{high} on line 24 (CodeQL, Semgrep, modules, taint map) (\cref{fig:pr-red}). \\
+    \#10 PR \#2, fix commit & \textbf{green} & host validated and passed after \texttt{-{}-}; log name allow-listed and
+      path contained. Three findings guarded, two low Bandit notices left; no suppression comment needed
+      (\cref{fig:pr-comment}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.85\linewidth]{FIG/gh-pr2-runs-marked.png}
+  \caption{The VulnFlow workflow runs: adoption (red), baseline (green), pull request (red), fix (green).}
+  \label{fig:runs}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.9\linewidth]{FIG/gh-pr2-run-red-marked.png}
+  \caption{Run \#9 (pull request, feature commit): the gate fails on the two injected lines, shown as annotations.}
+  \label{fig:pr-red}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \shot[0.92\linewidth]{FIG/gh-pr2-comment-marked.png}
+  \caption{The pull-request comment after the fix.}
+  \label{fig:pr-comment}
+\end{figure}
+
+\Cref{fig:merge} charts how this run merged the results of eight analysers and filtered them down to what the
+reviewer reads.
+
+\input{Sections/charts/ci-merge.tex}
+
+\subsubsection{About the pipeline the PyGoat fork already had.} Before VulnFlow, the fork ran Bandit and a container-image scan in CI.
+Both jobs fail on the feature commit \emph{and} on the fix, as on every other commit, because they report all
+52--53 medium-or-higher Bandit issues and every image CVE each time. Nevertheless, Bandit misses the path traversal. 
+
+\section{Comparison with Other Tools}\label{sec:compare}
+How can I conclude whether I built a great tool if I don't directly compare it to what's already out here ? However, the comparison needs to be methodological. For that, I ran VulnFlow (and other contenders) on the
+demonstration pull request (\BM{2}) and on the 66 published CVEs of sealed set~4 (\BM{5}) twice, each of which follow the same protocol.
+
+\subsection{The Protocol}\label{sec:protocol}
+\Cref{fig:protocol} shows the whole process on set~4, from drawing the cases to the results;
+\cref{tab:tools-config} gives the tools as they were run.
+
+\input{Sections/charts/protocol.tex}
+
+\begin{table}[H]
+  \centering
+  \caption{Tools as compared. Every tool runs alone, in standard configurations.}
+  \label{tab:tools-config}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.0cm}@{}}
+    \toprule
+    \textbf{Tool} & \textbf{Version} & \textbf{Configuration} & \textbf{Order a reviewer reads} \\
+    \midrule
+    Bandit \cite{bandit} & 1.9.4 & default profile (every plugin) & severity, confidence, file,
+      line \\
+    Semgrep CE \cite{semgrep} & 1.168.0 & free registry pack \texttt{p/python} (151 rules, fetched once, the same for
+      every case)& same \\
+    CodeQL \cite{codeql} & 2.20.1 & stock \texttt{python-security-extended} suite, no VulnFlow models; all cores,
+      3\,GB RAM & same \\
+    VulnFlow & (0.8 development) & \texttt{hunt -t modules,semgrep,bandit}, plus its own detector
+      modules and Semgrep rules plus Bandit, all merged and ranked&
+      its priority \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{enumerate}
+  \item \textbf{Same input.} For each case, the vulnerable revision (parent of the fix commit) is checked out once
+    and given unchanged to every tool, one tool at a time, on my laptop (see \cref{sec:infra} for specs).
+  \item \textbf{Same budget.} 15 minutes per project for Bandit and Semgrep, 30 minutes per step for CodeQL. A case on
+    which any tool fails is left out for all of them, so every tool is scored on the same projects.
+  \item \textbf{Same scoring.} Only findings in code count (not dependencies, secrets or configuration). A tool
+    \emph{finds} a bug at function or line level as defined in \cref{sec:benchmarks}, judged by its own CWE labels;
+    \emph{top~10} uses the order of \cref{tab:tools-config}.
+  \item \textbf{Fixed code.} When a tool found the bug, it runs again on the fix commit. Any finding of the same class
+    still in the fixed function means it flags correct code (which is not good).
+  \item \textbf{Statistics.} Wilson 95\,\% intervals for each tool and for each pair, the exact McNemar test on the projects that one tool found and the other did not. \\
+\end{enumerate}
+The experiment is absolutely reproducible and the scripts used can be found in the github repository.
+
+\subsection{On the pull request (\BM{2})}\label{sec:h2h}
+\Cref{tab:h2h} runs each tool on its own on the two commits of pull request \#2. \emph{What a reviewer reads} counts
+every code finding a tool reports when run on the repository, as it would be without VulnFlow's filters.
+
+\begin{table}[H]
+  \centering
+  \caption{Each tool alone on pull request \#2 (local runs)}
+  \label{tab:h2h}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}
+    \toprule
+   \textbf{Item} & \textbf{Bandit} & \textbf{Semgrep} & \textbf{CodeQL} & \textbf{VulnFlow} \\
+    \midrule
+    CWE-78 on line 16 & found (high) & found, 3 alerts & found, 2 alerts & found, \textbf{1 finding from 5 analysers} \\
+    CWE-22 on line 24 & \textbf{missed} & \textbf{missed} & found & found \\
+    Fixed code & 3 low & clean & \textbf{high alert on line 35} & clean (3 guarded) \\
+    What a reviewer reads & 132 alerts, repository-wide & 59 & 86 & 4 in the PR, then 2 low \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+I could observe from the results that:
+
+\begin{itemize}
+	\item Only CodeQL and VulnFlow could find both bugs.
+	\item VulnFlow is quiet on the correct fix.
+	\item CodeQL's false positive on the fix is the one shown merged and guarded in \cref{fig:show-guarded}.	
+\end{itemize}
+
+In the CI configuration of \cref{sec:ci}, CodeQL runs
+inside VulnFlow, so a team gets CodeQL's detection without its false positive and without reading CodeQL, Semgrep and
+Bandit alerts for the same line three times (which is a game changer!).
+
+\subsection{Comparison on the 66 published CVEs (\BM{5})}\label{sec:bench-cmp}
+\Cref{tab:bench-cmp,fig:bench} give the results on sealed set~4. \emph{Function}/\emph{line} is the share of
+projects where a finding of the CVE's class is in the fixed function / within 3 lines. \emph{Top 10} are the findings among the first ten shown. \emph{Alerts} show the median per project. \emph{After fix} represents projects where the tool still flags the fixed function, of those where it found the bug. \emph{Only}: projects only this tool found.
+
+\begin{table}[H]
+  \centering
+  \caption{Tools on sealed set~4 (66 published CVEs in 66 Python projects). }
+  \label{tab:bench-cmp}
+  \small
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    \textbf{Tool} & \textbf{Function} & \textbf{Line} & \textbf{Top 10} & \textbf{Alerts} & \textbf{After fix} & \textbf{Only} & \textbf{Time} \\
+    \midrule
+    \BenchRows
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\input{Sections/charts/bench.tex}
+
+\subsubsection{Results.}
+\begin{itemize}
+  \item \textbf{Recall.} VulnFlow flags the vulnerable function in 40 of the \BenchN{} projects compared, CodeQL in 8,
+    Bandit in 6 and Semgrep's registry pack in 3.
+  \item \textbf{Nothing lost.} Every bug that Bandit, Semgrep\ifCQ{} or CodeQL\fi{} found, VulnFlow found too. The
+    projects found by only one of the pair split \BAdisc{} against Bandit (\BAp), \SGdisc{} against Semgrep
+    (\SGp)\ifCQ{} and \CQdisc{} against CodeQL (\CQp)\fi, exact McNemar test.
+  \item \textbf{Source.} Of the 25 projects no other tool found, 23 come from VulnFlow's own detector modules.
+    CodeQL, which VulnFlow does not run in this comparison, found 7 bugs that Bandit and Semgrep missed; VulnFlow
+    found all of them too. 
+\end{itemize}
+\subsubsection{Cost of the extra recall.}
+\begin{itemize}
+  \item \textbf{Volume.} VulnFlow shows a median of 237 findings per project, 160 of them above the review floor,
+    against 181 for Bandit, 9 for CodeQL and 6 for Semgrep.
+  \item \textbf{Fixed code.} In 21 of the 40 projects where it found the bug, a finding of the same class is still in
+    the fixed function meanwhile CodeQL is quieter, 1/8.
+\end{itemize}
+\ifCQ\else CodeQL's pass over the same projects was still running when this was written.\fi
+
+\subsection{Threats to validity}\label{sec:validity}
+\begin{itemize}
+  \item \textbf{Ground truth.} A fix commit can change more than the bug, so function level credits any finding of the
+    right class in a changed function.
+  \item \textbf{Weakness labels.} Each tool is judged by its own CWE labels. A finding in the fixed function under
+    another class does not count: Bandit has 15 such projects, VulnFlow 6, CodeQL 3, Semgrep 2. Counting them raises Bandit to
+    \BAany, CodeQL to \CQany, Semgrep to \SGany{} and VulnFlow to \VFany.
+  \item \textbf{Dependence and tuning.} VulnFlow runs Bandit and its own Semgrep rules, so it cannot lose Bandit's
+    detections. It does not run CodeQL here, so that comparison is independent. However, its modules were written on \BM{3}, which shares no repository with set~4 but does share its source and classes. Set~4 had been measured once before this comparison (\cref{sec:versions}), so for VulnFlow may have been somewhat tuned on it which could potentially influence results.
+  \item \textbf{Scope.} Python only, nine weakness classes, the tools' untuned configurations (a team can write
+    Semgrep or CodeQL rules for its own code), and one run per tool (all four
+    are deterministic).
+\end{itemize}
+
+\subsection{Capabilities}
+\Cref{tab:features} compares what each tool offers a team, as tested in this report.
+
+\begin{table}[H]
+  \centering
+  \caption{Capabilities (\checkmark\ yes, -- no, (\checkmark) partly)}
+  \label{tab:features}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X cccc@{}}
+    \toprule
+    & Bandit & Semgrep CE & CodeQL & VulnFlow \\
+    \midrule
+    Taint from request to sink across functions & -- & (\checkmark) & \checkmark & \checkmark \\
+    Runs and merges other analysers, one finding per line and class & -- & -- & -- & \checkmark \\
+    Recognises allow-list / containment on the fixed PR code & n/a & n/a & -- & \checkmark \\
+    Gate only on what a pull request changed & -- & \checkmark & \checkmark & \checkmark \\
+    Baseline for an existing code base & \checkmark & (\checkmark) & (\checkmark) & \checkmark \\
+    Separates already-published CVEs from new findings & -- & -- & -- & \checkmark \\
+    Sandboxed PoC, symbolic witness, fix verification & -- & -- & -- & \checkmark \\
+    Explains each finding's rank & -- & -- & -- & \checkmark \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{VulnFlow Over Its Versions, and Tests}\label{sec:versions}
+\Cref{tab:sealed,fig:sealed} give VulnFlow's own recall on the four sealed sets, each measured once with the version that was current when it was drawn. 
+\begin{table}[H]
+  \centering
+  \caption{VulnFlow recall on the sealed sets (\BM{4}), each measured once. \emph{Chance}: top~10 for a random order.}
+  \label{tab:sealed}
+  \small
+  \begin{tabular}{@{}lllrrrrr@{}}
+    \toprule
+    Set & Cases & Version & Function & File & Top 10 & Chance & Findings \\
+    \midrule
+    1 & 82 & 0.5 & 50.0\,\% & 61.0\,\% & 37.8\,\% & 20.3\,\% & 50 \\
+    2 & 94 & 0.4 / 0.5 & 11.7 / \textbf{37.2}\,\% & 23.4 / 60.6\,\% & 10.6 / 26.6\,\% & 18.5\,\% & 53 \\
+    3 & 68 & 0.4 / 0.6 & 30.9 / \textbf{64.7}\,\% & 38.2 / 75.0\,\% & 20.6 / 36.8\,\% & 12.8\,\% & 218 \\
+    4 & 66 & 0.8 & \textbf{62.1}\,\% & 71.2\,\% & 30.3\,\% & 6.4\,\% & 240 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\input{Sections/charts/sealed.tex}
+
+\subsubsection{Tests.} 270 automated tests pass offline on Python 3.11--3.13 in VulnFlow's own CI, together with
+\texttt{ruff}, \texttt{mypy}, a clean wheel install, and a self-scan in which VulnFlow gates its own repository (it
+caught two findings in the comparison script written for this report). The tests cover:
+\begin{itemize}
+  \item \textbf{The safety controls}: scope refusal, sandbox isolation, drafts never sent.
+  \item \textbf{Each detector}, against code it must and must not report.
+  \item \textbf{Guard recognition}: complete checks accepted, prefix tests without separator, deny-lists, unresolved paths,
+    and unchecked callers rejected.
+  \item Merging, ranking, baseline and changed-code scope.
+  \item PoCs on the vulnerable and the fixed lab release.
+  \item Every output format against its schema.
+\end{itemize}
+
+\section{Limitations}\label{sec:limits}
+The main limitation of the tool is that it only supports Python and JavaScript code. Future work should extend it to other languages and develop the corresponding scan modules for them.
+

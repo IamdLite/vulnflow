@@ -1,0 +1,228 @@
+\appendix
+
+\chapter{Project Links}\label{app:links}
+
+Everything shown in this report can be opened and re-run from public repositories. The CI demonstration in
+\cref{sec:ci} ran on GitHub's hosted runners; its runs, annotations and pull request stay public.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}X@{}}
+\toprule
+What & Link \\
+\midrule
+Demo video (recorded walk-through) & \url{https://drive.google.com/file/d/1d3nnF4PfCxuoDlikmUK8mjyF6RFnNydp/view} \\
+VulnFlow source code, rules, tests, GitHub Action & \url{https://github.com/IamdLite/vulnflow} \\
+The action on the GitHub Marketplace & \url{https://github.com/marketplace/actions/vulnflow} \\
+Releases (0.8.0 on the Marketplace; 0.8.1) & \url{https://github.com/IamdLite/vulnflow/releases} \\
+\ifPyPI The command line on PyPI & \url{https://pypi.org/project/vulnflow/} \\
+\fi
+VulnFlow's own CI (lint, tests 3.11--3.13, wheel, self-scan) & \url{https://github.com/IamdLite/vulnflow/actions} \\
+Real repository used for the CI demo (OWASP PyGoat fork) & \url{https://github.com/IamdLite/pygoat} \\
+VulnFlow workflow in that repository & \url{https://github.com/IamdLite/pygoat/blob/master/.github/workflows/vulnflow.yml} \\
+All VulnFlow runs (adoption, baseline, PR red, PR green) & \url{https://github.com/IamdLite/pygoat/actions/workflows/vulnflow.yml} \\
+The demonstration pull request (with the VulnFlow comment) & \url{https://github.com/IamdLite/pygoat/pull/2} \\
+Ethics policy and threat model & \texttt{ETHICS.md}, \texttt{docs/THREAT\_MODEL.md} in the repository \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+
+\chapter{Installing and Using VulnFlow}\label{app:cli}
+
+\section{Install from PyPI}\label{app:pypi}
+VulnFlow~0.8.1 is published on PyPI (\url{https://pypi.org/project/vulnflow/}) for Python 3.11 to 3.13. The
+\texttt{analysers} extra brings Semgrep and Bandit; CodeQL, Trivy, OSV-Scanner and Gitleaks are added by
+\texttt{vulnflow setup} (binaries or pinned Docker images, sizes shown before download).
+
+\begin{codebox}{terminal}
+# install with Semgrep and Bandit (or: pipx install "vulnflow[analysers]")
+pip install "vulnflow[analysers]"
+vulnflow --version
+# scope file, Docker check, then choose the analysers to download
+vulnflow setup
+# which analysers and runtimes are ready
+vulnflow doctor
+\end{codebox}
+
+\begin{table}[H]
+  \centering
+  \caption{Optional extras of the PyPI package}
+  \label{tab:extras}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily}lX@{}}
+    \toprule
+    \normalfont Extra & Adds \\
+    \midrule
+    analysers & Semgrep and Bandit, run in-process; \texttt{pip-audit} for dependencies \\
+    certain & Z3, for certain mode, symbolic witnesses and \texttt{fixcheck} \\
+    js & tree-sitter, for the JavaScript and TypeScript code map and modules \\
+    ai & the Anthropic SDK, for the opt-in \texttt{ai-triage} (never runs by itself) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{A first hunt}
+VulnFlow analyses only code listed in the scope file. \texttt{vulnflow init} writes one; add the code to scan:
+
+\begin{codebox}[style=vfyaml]{scope.yml}
+researcher: "Your Name <you@example.org>"
+# accepting the policy in ETHICS.md: source code only, sandboxed proofs
+policy_accepted: vulnflow-cvd-1.0
+targets:
+  - {name: myapp, source: ./myapp}                     # a local directory
+  - {name: lib, source: https://github.com/owner/lib}  # a public repository
+\end{codebox}
+
+\begin{codebox}{terminal}
+# every installed analyser and the taint map, merged and ranked
+vulnflow hunt myapp
+# or choose the analysers
+vulnflow hunt myapp -t modules,semgrep,bandit,codeql
+# one finding: data flow, code, why it ranks where it does
+vulnflow show <id>
+# gate a change: exit code 1 on a new finding of severity high or above
+vulnflow hunt myapp --diff-base origin/main --fail-on high
+# SARIF for code scanning or DefectDojo
+vulnflow export sarif --target myapp -o vulnflow.sarif
+\end{codebox}
+
+\section{In GitHub Actions}\label{app:action}
+The action is listed on the GitHub Marketplace (\url{https://github.com/marketplace/actions/vulnflow}). This is the
+workflow of the demonstration in \cref{sec:ci}, pinned to a release:
+
+\begin{codebox}[style=vfyaml]{.github/workflows/vulnflow.yml}
+name: VulnFlow
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+  security-events: write   # SARIF to code scanning
+  pull-requests: write     # the pull-request comment
+jobs:
+  vulnflow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}   # history for the diff
+      - uses: IamdLite/vulnflow@v0.8.1
+        with:
+          fail-on: high
+          tools: modules,semgrep,bandit,codeql,osv-scanner,trivy,gitleaks
+          comment: true
+\end{codebox}
+
+\begin{table}[H]
+  \centering
+  \caption{Inputs of the action}
+  \label{tab:action-inputs}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily}l>{\ttfamily\raggedright\arraybackslash}p{3.6cm}X@{}}
+    \toprule
+    \normalfont Input & \normalfont Default & Meaning \\
+    \midrule
+    tools & modules,semgrep,\allowbreak bandit & analysers to run and merge; CodeQL from the runner's toolcache, OSV-Scanner,
+      Trivy and Gitleaks from pinned Docker images \\
+    fail-on & high & fail the job when a reported finding has this severity or higher (\texttt{none} to report only) \\
+    comment & false & post the summary as a pull-request comment, updated in place on every push \\
+    diff-base & \normalfont{base branch in a PR} & git ref to compare with; outside a PR everything is reported \\
+    path & . & directory to scan, relative to the repository root \\
+    upload-sarif & true & upload the results to GitHub code scanning \\
+    baseline-artifact & true & when the gate fails, upload a ready-to-commit \texttt{.vulnflow-baseline.json} \\
+    github-token & \normalfont{the job token} & token for the pull-request comment \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Each run writes annotations on the flagged lines, a job summary with the per-analyser table, the pull-request
+comment if enabled, and SARIF for code scanning. To adopt the gate on a repository with existing findings, let the
+first run fail, download its \texttt{vulnflow-baseline} artifact and commit it:
+
+\begin{codebox}{terminal}
+# the baseline the failed run uploaded
+# (locally instead: vulnflow baseline create <target>)
+gh run download <run-id> -n vulnflow-baseline
+git add .vulnflow-baseline.json
+git commit -m "VulnFlow: accept existing findings"
+\end{codebox}
+
+A single reviewed line can be accepted in the code, with a reason that is shown in every report:
+
+\begin{codebox}[language=Python]{app/views.py}
+# vulnflow: ignore[CWE-22] name was checked against LOGS above
+path = os.path.join(BASE, name)
+\end{codebox}
+
+\section{Other CI systems and pre-commit}
+Any CI system with Python can run the same gate from the PyPI package:
+
+\begin{codebox}{ci step (shell)}
+pip install "vulnflow[analysers]"
+cat > scope.yml <<'EOF'
+researcher: ci <ci@example.org>
+policy_accepted: vulnflow-cvd-1.0
+targets: [{name: repo, source: .}]
+EOF
+vulnflow --plain hunt repo --no-known --diff-base origin/main --fail-on high
+vulnflow --plain export sarif --target repo -o vulnflow.sarif
+\end{codebox}
+
+\begin{codebox}[style=vfyaml]{.pre-commit-config.yaml}
+repos:
+  - repo: https://github.com/IamdLite/vulnflow
+    rev: v0.8.1
+    # detector modules on the staged changes; fails on a new high finding
+    hooks: [{id: vulnflow}]
+\end{codebox}
+
+\section{Command reference}
+\begin{table}[H]
+  \centering
+  \caption[VulnFlow commands]{VulnFlow commands (\texttt{vulnflow COMMAND -{}-help} for options; \texttt{vulnflow manual} for the man page)}
+  \label{tab:commands}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}l>{\ttfamily\raggedright\arraybackslash}p{4.2cm}X@{}}
+    \toprule
+    Stage & \normalfont Commands & What they do \\
+    \midrule
+    Set up & init, setup, doctor, tools, targets & scope file; analysers and their downloads; readiness; in-scope
+      targets \\
+    Hunt & hunt, sweep, modules, console & run and merge the analysers on one target or several; detector modules \\
+    Investigate & findings, show, explore, triage & the ranked queue; one finding with its flow and rank; full-screen
+      explorer; triage status \\
+    Gate & baseline, export & accepted findings; SARIF, DefectDojo, GitHub annotations and summary \\
+    Already public? & known, reach & published CVEs of a target; does it call a vulnerable dependency? \\
+    Prove & poc, verify, prove, certain, fuzz, selftest & canary PoC in the sandbox; experiments; Z3 witnesses;
+      fuzzing; sandbox self-test \\
+    Fixes & fixcheck, watch, variants & is a security fix complete; new advisories daily; siblings of past fixes \\
+    Disclose & advisory, case & CVSS~3.1 and OSV advisory; disclosure tracker that only writes drafts \\
+    Research & discover, brief, ai-triage, bench & targets worth auditing; their past fixes; opt-in AI second
+      opinion; recall on published CVEs \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\chapter{Reproducing the Results}\label{app:repro}
+\begin{codebox}{terminal}
+git clone https://github.com/IamdLite/vulnflow && cd vulnflow
+uv sync --extra analysers --extra dev
+# 270 tests
+uv run pytest -q
+
+# Sections 3.1-3.4: lab library, PyGoat, py7zr (scope.yml lists the targets)
+uv run vulnflow hunt pygoat --baseline none --no-known \
+    -t modules,semgrep,bandit,codeql,osv-scanner,trivy,gitleaks
+uv run vulnflow verify <id> --runs 3 --against tinyarchive-fixed
+
+# Section 3.5: the CI runs and the pull request are public
+#   https://github.com/IamdLite/pygoat/actions/workflows/vulnflow.yml
+#   https://github.com/IamdLite/pygoat/pull/2
+
+# Section 3.6: Bandit, Semgrep p/python, CodeQL and VulnFlow on sealed set 4 (resumable)
+python scripts/compare_tools.py heldout4
+python scripts/compare_report.py heldout4
+
+# Section 3.7: VulnFlow 0.8 on sealed set 4, measured once
+uv run vulnflow bench report "bench/results/20261205-2321-heldout4 v0.8.json"
+\end{codebox}

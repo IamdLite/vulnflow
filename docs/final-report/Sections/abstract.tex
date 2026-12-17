@@ -1,0 +1,18 @@
+\chapter*{TL;DR}
+\phantomsection
+\addcontentsline{toc}{chapter}{TL;DR}
+
+I attended a workshop on how to find and responsibly disclose CVEs two months ago. This is how the process the expert shared looked like: find a popular open source project and then run a couple of SAST scans on it with several tools, one after the other. I immediately identified a problem while the session was going on, which is, there were a lot of duplicate findings across the scans with lots of false positives. In that case, the security analyst has to manually verify each of the findings and remove duplicates until they find something worth exploring, usually a taint from a source that reaches an exploitable sink. \\
+
+So I created VulnFlow to avoid doing the dirty work by myself. VulnFlow is an open-source tool that runs most of the analysers security teams already trust (Semgrep, Bandit, CodeQL, Pysa, OSV-Scanner, Trivy, Gitleaks) together with 60 of
+its own detector modules and a taint map, and merges everything into one ranked list. Additionally, it classifies the findings, factors out known CVEs, and adds sandboxed canary PoCs, Z3 witnesses, patch verification, CVSS~3.1, OSV advisories and a disclosure tracker. \\
+
+The Primary Instructor hinted at the possibility of using it as a CI security gateway tool, which I must say, was a brilliant idea. I developed and published in the GitHub  marketplace a GitHub Action that developers can easily add to their CI pipelines for a robust and complete SAST scan. VulnFlow CLI is also available in PyPI.
+
+
+\vspace{0.4cm}
+\noindent\textbf{Demo video:} \url{https://drive.google.com/file/d/1d3nnF4PfCxuoDlikmUK8mjyF6RFnNydp/view}
+
+\vspace{0.4cm}
+\noindent\textbf{Key Words:} SAST, taint analysis, deduplication, DevSecOps, GitHub Actions, SARIF, CWE, CVE, CVSS,
+sandboxing, symbolic execution, coordinated disclosure.

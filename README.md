@@ -93,7 +93,7 @@ it analyses only code listed in the scope file, never running services, and neve
 ## Documentation
 
 [Full guide](https://github.com/IamdLite/vulnflow/blob/main/docs/GUIDE.md) · [detector modules](https://github.com/IamdLite/vulnflow/blob/main/docs/MODULES.md) · [threat model](https://github.com/IamdLite/vulnflow/blob/main/docs/THREAT_MODEL.md) ·
-[changelog](https://github.com/IamdLite/vulnflow/blob/main/CHANGELOG.md) · `vulnflow manual`
+[changelog](https://github.com/IamdLite/vulnflow/blob/main/CHANGELOG.md) · [final project report (PDF)](https://github.com/IamdLite/vulnflow/blob/main/docs/final-report/Esdras_Final_Project_Report.pdf) · `vulnflow manual`
 
 Development: `uv sync --extra dev`, then `pytest`, `ruff check`, `mypy`. CI runs them on Python 3.11 to 3.13, builds
 the wheel and scans VulnFlow with itself.

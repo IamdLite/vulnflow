@@ -1,0 +1,57 @@
+% Data: pull-request comment of run #10 (IamdLite/pygoat PR #2, fix commit), see fig:pr-comment.
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{\linewidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[vfchart, xbar stacked, width=0.82\linewidth, height=6.4cm, bar width=8pt,
+          xmin=0, xmax=760, axis lines*=left, xmajorgrids, enlarge y limits=0.08,
+          symbolic y coords={codemap,semgrep,modules,codeql,bandit,gitleaks,osv-scanner,trivy}, ytick=data,
+          y tick label style={font=\footnotesize\ttfamily},
+          xlabel={raw results in run \#10},
+          legend style={at={(1,0.02)}, anchor=south east, legend columns=1},
+          every axis plot/.append style={draw=white, line width=0.6pt}]
+        \addplot[fill=vfA] coordinates {(1,codemap) (0,semgrep) (29,modules) (47,codeql) (109,bandit) (148,gitleaks) (31,osv-scanner) (27,trivy)};
+        \addplot[fill=vfB] coordinates {(13,codemap) (11,semgrep) (17,modules) (14,codeql) (12,bandit) (3,gitleaks) (360,osv-scanner) (363,trivy)};
+        \addplot[fill=vfGray] coordinates {(0,codemap) (4,semgrep) (3,modules) (1,codeql) (12,bandit) (1,gitleaks) (220,osv-scanner) (239,trivy)};
+        \node[font=\scriptsize, anchor=west, xshift=2pt] at (axis cs:14,codemap) {14 $\to$ 14};
+        \node[font=\scriptsize, anchor=west, xshift=2pt] at (axis cs:15,semgrep) {15 $\to$ 11};
+        \node[font=\scriptsize, anchor=west, xshift=2pt] at (axis cs:49,modules) {49 $\to$ 46};
+        \node[font=\scriptsize, anchor=west, xshift=2pt] at (axis cs:62,codeql) {62 $\to$ 61};
+        \node[font=\scriptsize, anchor=west, xshift=2pt] at (axis cs:133,bandit) {133 $\to$ 121};
+        \node[font=\scriptsize, anchor=west, xshift=2pt] at (axis cs:152,gitleaks) {152 $\to$ 151};
+        \node[font=\scriptsize, anchor=west, xshift=2pt] at (axis cs:611,osv-scanner) {611 $\to$ 391};
+        \node[font=\scriptsize, anchor=west, xshift=2pt] at (axis cs:629,trivy) {629 $\to$ 390};
+        \legend{found only by this analyser, also found by another analyser, repeat of its own result (merged)}
+      \end{axis}
+    \end{tikzpicture}
+    \caption{What each analyser reported and what remained after merging (labels: raw $\to$ findings it appears in).
+      The 777 findings hold 1\,185 analyser entries: 408 of them are a second or third analyser confirming the same bug.}
+    \label{fig:merge-analysers}
+  \end{subfigure}
+
+  \vspace{0.5cm}
+  \begin{subfigure}[t]{\linewidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[vfchart, xbar, width=0.82\linewidth, height=4.6cm, bar width=9pt,
+          xmin=0, xmax=1950, axis lines*=left, xmajorgrids, enlarge y limits=0.14,
+          symbolic y coords={reported,changed,new,merged,raw}, ytick=data,
+          yticklabels={raw results, merged findings, not in the baseline, in changed code, reported},
+          xlabel={count in run \#10},
+          nodes near coords, point meta=explicit symbolic,
+          every node near coord/.append style={font=\scriptsize, text=black, anchor=west, xshift=1pt}]
+        \addplot[fill=vfA, draw=none] coordinates {
+          (1665,raw) [1\,665 from 8 analysers]
+          (777,merged) [777: 888 duplicates merged]
+          (113,new) [113: 664 accepted as known debt]
+          (5,changed) [5: 108 in code the PR did not touch]
+          (2,reported) [2 low: 3 guarded by a complete check]};
+      \end{axis}
+    \end{tikzpicture}
+    \caption{From raw results to what the reviewer reads in the pull-request comment.}
+    \label{fig:merge-funnel}
+  \end{subfigure}
+  \caption{Pull request \#2, fix commit (run \#10): showing how VulnFlow merges and filters the results of eight analysers.}
+  \label{fig:merge}
+\end{figure}

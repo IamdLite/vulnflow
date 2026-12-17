@@ -10,6 +10,12 @@ docs/**/*.aux
 docs/**/*.log
 docs/**/*.out
 docs/**/*.toc
+docs/**/*.lof
+docs/**/*.lot
+docs/**/*.bbl
+docs/**/*.blg
+docs/**/*.listing
+docs/**/*.synctex.gz
 
 # third-party clones made by `vulnflow targets add`
 targets/

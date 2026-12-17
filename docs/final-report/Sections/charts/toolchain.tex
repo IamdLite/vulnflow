@@ -1,0 +1,51 @@
+% The analysers one hunt runs, by logo (FIG/logos: each project's own logo, from its repository).
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize,
+      grp/.style={draw=vfInk2!45, rounded corners=3pt, fill=white, inner sep=5pt},
+      hd/.style={font=\scriptsize\bfseries, text=vfInk2, anchor=south west, inner sep=1pt, yshift=1pt},
+      lg/.style={inner sep=1pt, anchor=west},
+      arr/.style={-{Stealth[length=5pt]}, line width=0.8pt, vfInk2}]
+    % code analysers
+    \node[lg] (sg) at (0,0) {\includegraphics[height=0.34cm]{FIG/logos/semgrep.png}};
+    \node[lg] (ba) at (2.75,0) {\includegraphics[height=0.42cm]{FIG/logos/bandit.png}};
+    \node[lg] (cq) at (0,-0.8) {\includegraphics[height=0.55cm]{FIG/logos/codeql.png}\,CodeQL};
+    \node[lg] (py) at (2.75,-0.8) {\includegraphics[height=0.42cm]{FIG/logos/pyre.png}\,Pysa};
+    \node[lg] (md) at (0,-1.6) {\vfmark[0.5cm]\,\ 60 own detector modules + taint map};
+    \coordinate (right) at (4.95,0);
+    \begin{scope}[on background layer]
+      \node[grp, fit=(sg)(ba)(cq)(py)(md)(right)] (code) {};
+    \end{scope}
+    \node[hd] at (code.north west) {CODE};
+    \coordinate (edge) at ($(code.east)+(-5pt,0)$);
+    % dependency analysers
+    \node[lg] (osv) at (0,-3.25) {\includegraphics[height=0.55cm]{FIG/logos/osv-scanner.png}};
+    \node[lg] (tv) at (3.4,-3.25) {\includegraphics[height=0.8cm]{FIG/logos/trivy.png}};
+    \begin{scope}[on background layer]
+      \node[grp, fit=(osv)(tv)(edge |- osv)] (dep) {};
+    \end{scope}
+    \node[hd] at (dep.north west) {DEPENDENCIES};
+    % secrets
+    \node[lg] (gl) at (0,-4.95) {\includegraphics[height=0.85cm]{FIG/logos/gitleaks.png}\,\ Gitleaks};
+    \begin{scope}[on background layer]
+      \node[grp, fit=(gl)(edge |- gl)] (sec) {};
+    \end{scope}
+    \node[hd] at (sec.north west) {SECRETS};
+    % VulnFlow
+    \node[draw=vfA, line width=1pt, rounded corners=4pt, fill=vfA!7, align=center, inner sep=6pt, text width=2.6cm]
+      (vf) at ($(code.east |- dep.center)+(2.0,0)$)
+      {\vfmark[0.9cm]\\[3pt]{\normalsize\bfseries VulnFlow}\\[4pt]normalise\\$\downarrow$\\merge\\$\downarrow$\\already public?\\
+        $\downarrow$\\guarded?\\$\downarrow$\\rank};
+    \foreach \g in {code, dep, sec}{\draw[arr] (\g.east) -- (vf.west |- \g.east);}
+    % outputs
+    \node[lg, align=left] (gh) at ($(vf.east |- code.center)+(0.9,0)$)
+      {\includegraphics[height=0.6cm]{FIG/logos/github.png}\ \ \shortstack[l]{pull-request comment,\\annotations, code\\scanning (SARIF)}};
+    \node[lg, align=left] (dd) at ($(vf.east |- dep.center)+(0.9,0)$)
+      {\shortstack[l]{\includegraphics[height=0.3cm]{FIG/logos/defectdojo.png}\\[2pt]findings import}};
+    \node[lg, align=left] (adv) at ($(vf.east |- sec.center)+(0.9,0)$)
+      {\shortstack[l]{OSV advisory, CVSS~3.1,\\disclosure draft}};
+    \foreach \o in {gh, dd, adv}{\draw[arr] (vf.east |- \o.west) -- (\o.west);}
+  \end{tikzpicture}
+  \caption{\texttt{vulnflow hunt} workflow.}
+  \label{fig:toolchain}
+\end{figure}
